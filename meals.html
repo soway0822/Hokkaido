@@ -341,7 +341,7 @@
       </div>
 
       <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- 來源拆分統計：個人自記 vs 共同分帳歸屬 -->
+        <!-- 來源拆分統計與待收付小計 -->
         <div id="personalBreakdownCards" class="lg:col-span-5 grid grid-cols-2 gap-2.5"></div>
 
         <!-- 依類別小計 -->
@@ -1620,7 +1620,7 @@
     // ==================== 共同分帳 CRUD ====================
     function startEditMeal(mealId) {
       const meal = state.meals.find(m => m.id === mealId);
-      if (!meal) return;
+      if (!meal || meal.settled) return;
 
       document.getElementById('editingMealId').value = meal.id;
       document.getElementById('mealDate').value = meal.date;
@@ -1769,9 +1769,18 @@
 
     async function toggleMealChecked(id) {
       const target = state.meals.find(m => m.id === id);
+      if (!target || target.settled) return;
+      target.checked = !target.checked;
+      renderAll();
+      await syncStateToCloud();
+    }
+
+    async function toggleMealSettled(id) {
+      const target = state.meals.find(m => m.id === id);
       if (target) {
-        target.checked = !target.checked;
+        target.settled = !Boolean(target.settled);
         renderAll();
+        if (MEMBERS.includes(activeTab)) renderPersonalView();
         await syncStateToCloud();
       }
     }
@@ -1783,6 +1792,8 @@
     }
 
     async function deleteMeal(id) {
+      const target = state.meals.find(m => m.id === id);
+      if (!target || target.settled) return;
       const confirmed = await showConfirm('確定要刪除這筆共同分帳紀錄嗎？刪除後將同步更新雲端帳本。', '刪除分帳紀錄', '確認刪除', 'danger');
       if (!confirmed) return;
       state.meals = state.meals.filter(m => m.id !== id);
@@ -1837,18 +1848,13 @@
 
     function calculateSettlement(meals, mode, targetCurr) {
       const net = { A: 0, B: 0, C: 0, D: 0 };
-      const pairNet = {
-        A: { A: 0, B: 0, C: 0, D: 0 },
-        B: { A: 0, B: 0, C: 0, D: 0 },
-        C: { A: 0, B: 0, C: 0, D: 0 },
-        D: { A: 0, B: 0, C: 0, D: 0 }
-      };
+      const itemizedMeals = [];
 
       let totalAmount = 0;
       let checkedCount = 0;
 
       meals.forEach(meal => {
-        if (!meal.checked) return;
+        if (!meal.checked || meal.settled) return;
         checkedCount++;
         const origCurr = meal.currency === 'JPY' ? 'JPY' : 'TWD';
         const rate = Number(meal.fxRate || currentThreeDayAvgRate);
@@ -1858,30 +1864,40 @@
         net[meal.payer] += amtInTarget;
 
         const origShares = getMealMemberOrigShares(meal);
+        const mealOffsetLines = [];
+        let mealOffsetSum = 0;
+
         meal.splits.forEach(person => {
           const personShareInTarget = convertRecordAmount(origShares[person] || 0, origCurr, rate, targetCurr);
           net[person] -= personShareInTarget;
-          if (person !== meal.payer) {
-            pairNet[person][meal.payer] += personShareInTarget;
+          if (person !== meal.payer && personShareInTarget > 0.01) {
+            const roundedShare = Math.round(personShareInTarget);
+            mealOffsetLines.push({
+              from: person,
+              to: meal.payer,
+              rawAmount: personShareInTarget,
+              amount: roundedShare
+            });
+            mealOffsetSum += personShareInTarget;
           }
+        });
+
+        itemizedMeals.push({
+          id: meal.id,
+          date: meal.date,
+          place: meal.place,
+          category: meal.category || '用餐',
+          payer: meal.payer,
+          origCurr,
+          origAmount: Number(meal.amount) || 0,
+          amtInTarget,
+          lines: mealOffsetLines,
+          offsetSum: mealOffsetSum
         });
       });
 
       if (mode === 'itemized') {
-        const itemizedTransfers = [];
-        for (let i = 0; i < MEMBERS.length; i++) {
-          for (let j = i + 1; j < MEMBERS.length; j++) {
-            const m1 = MEMBERS[i];
-            const m2 = MEMBERS[j];
-            const diff = pairNet[m1][m2] - pairNet[m2][m1];
-            if (diff > 0.5) {
-              itemizedTransfers.push({ from: m1, to: m2, amount: Math.round(diff) });
-            } else if (diff < -0.5) {
-              itemizedTransfers.push({ from: m2, to: m1, amount: Math.round(Math.abs(diff)) });
-            }
-          }
-        }
-        return { totalAmount, checkedCount, transfers: itemizedTransfers };
+        return { totalAmount, checkedCount, transfers: [], itemizedMeals };
       }
 
       const debtors = [];
@@ -1910,7 +1926,7 @@
         if (creditors[j].amount < 0.01) j++;
       }
 
-      return { totalAmount, checkedCount, transfers };
+      return { totalAmount, checkedCount, transfers, itemizedMeals };
     }
 
     function renderSettlementPanel() {
@@ -1940,7 +1956,62 @@
         `已勾選 ${summary.checkedCount} 筆，${currLabel} 總額 ${formatMoney(summary.totalAmount, summaryCurrency)}`;
 
       const listEl = document.getElementById('settlementList');
-      if (summary.transfers.length === 0) {
+      if (settlementMode === 'itemized') {
+        const items = summary.itemizedMeals || [];
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-400">目前無未結清且已勾選的費用紀錄。</div>';
+        } else {
+          let grandOffsetTotal = 0;
+          const cardsHtml = items.map(it => {
+            grandOffsetTotal += it.offsetSum;
+            const payerTheme = MEMBER_THEMES[it.payer] || MEMBER_THEMES.A;
+            const formulaLines = it.lines.length > 0
+              ? it.lines.map(l => {
+                  const fTheme = MEMBER_THEMES[l.from] || MEMBER_THEMES.A;
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-xs py-1 border-b border-dashed border-slate-200/80 last:border-b-0">
+                      <span class="flex items-center gap-1 flex-wrap">
+                        <span class="px-1.5 py-0.5 rounded font-bold border ${fTheme.chip}">${escapeHtml(memberName(l.from))}</span>
+                        <span class="text-slate-500">應付</span>
+                        <span class="px-1.5 py-0.5 rounded font-bold border ${payerTheme.chip}">${escapeHtml(memberName(it.payer))}</span>
+                      </span>
+                      <span class="font-mono font-semibold text-slate-800 shrink-0">${formatMoney(l.rawAmount, summaryCurrency)}</span>
+                    </div>
+                  `;
+                }).join('')
+              : `<div class="text-xs text-slate-400 py-0.5">由 ${escapeHtml(memberName(it.payer))} 全額自付，無需向他人互抵</div>`;
+
+            const formulaExpr = it.lines.length > 0
+              ? `${it.lines.map(l => Math.round(l.rawAmount).toLocaleString()).join(' + ')} = ${formatMoney(it.offsetSum, summaryCurrency)}`
+              : `${formatMoney(0, summaryCurrency)}`;
+
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                    <span class="font-mono text-[11px] text-slate-500">${escapeHtml(it.date)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[11px]">${escapeHtml(it.category)}</span>
+                    <strong class="text-slate-800 truncate">${escapeHtml(it.place)}</strong>
+                  </div>
+                  <span class="font-mono text-[11px] text-slate-500 shrink-0">總額 ${formatMoney(it.amtInTarget, summaryCurrency)}</span>
+                </div>
+                <div>${formulaLines}</div>
+                <div class="pt-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-indigo-900 bg-indigo-50/70 px-2.5 py-1.5 rounded-lg">
+                  <span>本筆互抵算式：</span>
+                  <span class="font-mono text-right">${formulaExpr}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.innerHTML = cardsHtml + `
+            <div class="p-3 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+              <span>逐筆互抵應付總和（${summary.checkedCount} 筆）</span>
+              <span class="font-mono text-emerald-400">${formatMoney(grandOffsetTotal, summaryCurrency)}</span>
+            </div>
+          `;
+        }
+      } else if (summary.transfers.length === 0) {
         listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-400">目前無待結算轉帳金額。</div>';
       } else {
         listEl.innerHTML = summary.transfers.map(t => {
@@ -2011,6 +2082,7 @@
 
           const otherCurr = origCurr === 'JPY' ? 'TWD' : 'JPY';
           const dualAmtHint = formatMoney(convertRecordAmount(meal.amount, origCurr, rate, otherCurr), otherCurr);
+          const isSettled = Boolean(meal.settled);
 
           const subtotalHtml = lines.length
             ? lines.map(l => {
@@ -2045,15 +2117,17 @@
           ` : '';
 
           return `
-            <article class="bg-white rounded-2xl border ${meal.checked ? 'border-slate-200' : 'border-slate-200/70 opacity-60 bg-slate-50/60'} shadow-2xs p-4 sm:p-5 transition">
+            <article class="rounded-2xl border ${isSettled ? 'bg-slate-100 border-slate-300 text-slate-500 grayscale opacity-80' : (meal.checked ? 'bg-white border-slate-200' : 'bg-slate-50/60 border-slate-200/70 opacity-60')} shadow-2xs p-4 sm:p-5 transition">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-start gap-3 min-w-0">
-                  <input type="checkbox" ${meal.checked ? 'checked' : ''} onchange="toggleMealChecked('${meal.id}')"
-                    class="w-5 h-5 mt-0.5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+                  <input type="checkbox" ${meal.checked ? 'checked' : ''} ${isSettled ? 'disabled' : ''} onchange="toggleMealChecked('${meal.id}')"
+                    title="${isSettled ? '已結清紀錄無法變更勾選' : '勾選納入總結算'}"
+                    class="w-5 h-5 mt-0.5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 ${isSettled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} shrink-0" />
                   <div class="min-w-0 space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(meal.date)}</span>
                       <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(category)}</span>
+                      ${isSettled ? '<span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 border border-slate-300">✓ 已結清（已排除計算）</span>' : ''}
                       <h3 class="font-bold text-slate-900 text-base truncate">${escapeHtml(meal.place)}</h3>
                     </div>
 
@@ -2088,7 +2162,26 @@
                   </div>
                 </div>
 
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" role="switch" aria-checked="${isSettled ? 'true' : 'false'}"
+                    onclick="toggleMealSettled('${meal.id}')"
+                    title="開啟表示已結清，相關費用計算將略過此筆"
+                    class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${isSettled ? 'bg-blue-50 text-blue-800 border-blue-200' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'}">
+                    <span>已結清</span>
+                    <span class="relative inline-block h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${isSettled ? 'bg-blue-600' : 'bg-slate-300'}">
+                      <span class="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${isSettled ? 'translate-x-4' : 'translate-x-0'}"></span>
+                    </span>
+                  </button>
+                  ${isSettled ? `
+                  <button type="button" disabled
+                    class="p-2 text-slate-300 bg-slate-100/80 rounded-xl cursor-not-allowed" title="已結清紀錄無法編輯">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" disabled
+                    class="p-2 text-slate-300 bg-slate-100/80 rounded-xl cursor-not-allowed" title="已結清紀錄無法刪除">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                  ` : `
                   <button type="button" onclick="startEditMeal('${meal.id}')"
                     class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition cursor-pointer" title="編輯此筆">
                     <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -2097,6 +2190,7 @@
                     class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer" title="刪除此筆">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>
+                  ` }
                 </div>
               </div>
 
@@ -2121,6 +2215,39 @@
     function setPersonalSummaryCurrency(curr) {
       personalSummaryCurrency = curr === 'JPY' ? 'JPY' : 'TWD';
       renderPersonalView();
+    }
+
+    async function openPendingSettlementModal(kind) {
+      const info = window.__lastPersonalSettlementInfo;
+      if (!info) return;
+      const isPayable = kind === 'PAYABLE';
+      const title = isPayable
+        ? `${memberTabDisplay(info.memberCode)} — 待支出明細（需付給各成員）`
+        : `${memberTabDisplay(info.memberCode)} — 待收款明細（各成員需付給本人）`;
+
+      const mapObj = isPayable ? info.payableByMember : info.receivableByMember;
+      const entries = MEMBERS.filter(m => m !== info.memberCode).map(m => ({
+        member: m,
+        amount: Number(mapObj[m] || 0)
+      }));
+
+      const nonZero = entries.filter(e => e.amount > 0.5);
+      let bodyText = '';
+      if (nonZero.length === 0) {
+        bodyText = isPayable ? '目前沒有待支出的未結清款項。' : '目前沒有待收款的未結清款項。';
+      } else {
+        const lines = entries.map(e => {
+          const amtStr = formatMoney(e.amount, info.currency);
+          if (isPayable) {
+            return `• 需付給 ${memberName(e.member)}：${amtStr}`;
+          }
+          return `• ${memberName(e.member)} 需付給 ${memberName(info.memberCode)}：${amtStr}`;
+        });
+        const totalVal = isPayable ? info.totalPayable : info.totalReceivable;
+        bodyText = `${lines.join('\n')}\n\n${isPayable ? '待支出合計' : '待收款合計'}：${formatMoney(totalVal, info.currency)} (${info.currency})`;
+      }
+
+      await showNotice(bodyText, title);
     }
 
     function setPersonalListUnit(unit) {
@@ -2306,6 +2433,7 @@
 
       const sharedAssignedList = [];
       (state.meals || []).forEach(meal => {
+        if (meal.settled) return;
         if (!Array.isArray(meal.splits) || !meal.splits.includes(memberCode)) return;
         const shares = getMealMemberOrigShares(meal);
         const myShare = Number(shares[memberCode]) || 0;
@@ -2419,6 +2547,51 @@
       document.getElementById('personalSummaryStats').textContent =
         `共 ${allCombined.length} 筆・${personalSummaryCurrency} 總支出 ${formatMoney(grandTotal, personalSummaryCurrency)}`;
 
+      // 計算個人對各成員之「待支出」（本人需付給墊付人）與「待收款」（其他成員需付給本人），排除已結清費用
+      const payableByMember = { A: 0, B: 0, C: 0, D: 0 };
+      const receivableByMember = { A: 0, B: 0, C: 0, D: 0 };
+      let totalPayable = 0;
+      let totalReceivable = 0;
+
+      (state.meals || []).forEach(meal => {
+        if (meal.settled) return;
+        const origCurr = meal.currency === 'JPY' ? 'JPY' : 'TWD';
+        const rate = Number(meal.fxRate || currentThreeDayAvgRate);
+        const origShares = getMealMemberOrigShares(meal);
+        const splits = Array.isArray(meal.splits) ? meal.splits : [];
+
+        // 1. 本人需付給墊付人
+        if (meal.payer !== memberCode && splits.includes(memberCode)) {
+          const shareInCurr = convertRecordAmount(origShares[memberCode] || 0, origCurr, rate, personalSummaryCurrency);
+          if (shareInCurr > 0.01) {
+            payableByMember[meal.payer] = (payableByMember[meal.payer] || 0) + shareInCurr;
+            totalPayable += shareInCurr;
+          }
+        }
+
+        // 2. 其他成員需付給本人（本人為墊付人）
+        if (meal.payer === memberCode) {
+          splits.forEach(p => {
+            if (p !== memberCode) {
+              const shareInCurr = convertRecordAmount(origShares[p] || 0, origCurr, rate, personalSummaryCurrency);
+              if (shareInCurr > 0.01) {
+                receivableByMember[p] = (receivableByMember[p] || 0) + shareInCurr;
+                totalReceivable += shareInCurr;
+              }
+            }
+          });
+        }
+      });
+
+      window.__lastPersonalSettlementInfo = {
+        memberCode,
+        currency: personalSummaryCurrency,
+        payableByMember,
+        receivableByMember,
+        totalPayable,
+        totalReceivable
+      };
+
       document.getElementById('personalBreakdownCards').innerHTML = `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
           <div class="text-[11px] font-semibold text-slate-400">個人自記支出</div>
@@ -2428,6 +2601,22 @@
           <div class="text-[11px] font-semibold text-indigo-600">共同分帳歸屬</div>
           <div class="text-sm sm:text-base font-bold text-indigo-900 mt-0.5">${formatMoney(sharedTotal, personalSummaryCurrency)}</div>
         </div>
+        <button type="button" onclick="openPendingSettlementModal('PAYABLE')"
+          class="p-3 rounded-xl bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200 text-left transition cursor-pointer group">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-rose-700">待支出小計</span>
+            <span class="text-[10px] text-rose-500 group-hover:underline">明細 →</span>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-rose-800 mt-0.5">${formatMoney(totalPayable, personalSummaryCurrency)}</div>
+        </button>
+        <button type="button" onclick="openPendingSettlementModal('RECEIVABLE')"
+          class="p-3 rounded-xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-left transition cursor-pointer group">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-emerald-700">待收款小計</span>
+            <span class="text-[10px] text-emerald-500 group-hover:underline">明細 →</span>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-emerald-800 mt-0.5">${formatMoney(totalReceivable, personalSummaryCurrency)}</div>
+        </button>
       `;
 
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
@@ -2655,6 +2844,7 @@
           category: cat,
           currency: m.currency === 'JPY' ? 'JPY' : 'TWD',
           fxRate: Number(m.fxRate) > 0 ? Number(m.fxRate) : currentThreeDayAvgRate,
+          settled: Boolean(m.settled),
           receiptUrls: Array.isArray(m.receiptUrls) ? m.receiptUrls : (m.receiptUrl ? [m.receiptUrl] : [])
         };
       });
