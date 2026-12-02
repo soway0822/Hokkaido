@@ -290,6 +290,12 @@
               </button>
             </div>
 
+            <button type="button" id="sharedSortOrderBtn" onclick="toggleSharedSortOrder()"
+              class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-xl transition cursor-pointer" title="切換日期順排或逆排">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+              <span id="sharedSortOrderLabel">日期：由新到舊</span>
+            </button>
+
             <button type="button" onclick="toggleAllMeals(true)"
               class="px-3 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl transition cursor-pointer">
               全部勾選
@@ -357,7 +363,7 @@
               目前為此裝置預設分頁
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">單獨儲存於雲端 <code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">personal_expenses.json</code>，費用總表自動整合共同分帳歸屬金額</p>
+
         </div>
       </div>
 
@@ -498,6 +504,13 @@
                 共同分帳
               </button>
             </div>
+
+            <!-- 日期順排/逆排 -->
+            <button type="button" id="personalSortOrderBtn" onclick="togglePersonalSortOrder()"
+              class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 rounded-lg transition cursor-pointer" title="切換日期順排或逆排">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+              <span id="personalSortOrderLabel">日期：由新到舊</span>
+            </button>
 
             <!-- 顯示幣別 -->
             <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg text-xs">
@@ -712,6 +725,7 @@
     let summaryCurrency = 'TWD';
     let itemSubtotalUnit = 'ORIG';
     let activeCategoryFilter = 'ALL';
+    let sharedDateSort = 'desc'; // 'desc' (新到舊/逆排) | 'asc' (舊到新/順排)
     let pendingPhotos = [];
 
     // 個人記帳頁狀態
@@ -719,6 +733,7 @@
     let personalListUnit = 'ORIG';
     let personalSourceFilter = 'ALL'; // 'ALL' | 'SELF' | 'SHARED'
     let personalCategoryFilter = 'ALL';
+    let personalDateSort = 'desc'; // 'desc' (新到舊/逆排) | 'asc' (舊到新/順排)
     let pendingPersonalPhotos = [];
 
     let currentThreeDayAvgRate = 0.205;
@@ -1964,9 +1979,18 @@
       renderMemberSelectors();
       renderItemSubtotalUnitButtons();
 
-      const filteredMeals = activeCategoryFilter === 'ALL'
-        ? state.meals
-        : state.meals.filter(m => (m.category || '用餐') === activeCategoryFilter);
+      const sortLabelEl = document.getElementById('sharedSortOrderLabel');
+      if (sortLabelEl) {
+        sortLabelEl.textContent = sharedDateSort === 'asc' ? '日期：順排（舊→新）' : '日期：逆排（新→舊）';
+      }
+
+      const filteredMeals = (activeCategoryFilter === 'ALL'
+        ? [...state.meals]
+        : state.meals.filter(m => (m.category || '用餐') === activeCategoryFilter)
+      ).sort((a, b) => {
+        const cmp = String(a.date || '').localeCompare(String(b.date || ''));
+        return sharedDateSort === 'asc' ? cmp : -cmp;
+      });
 
       const container = document.getElementById('mealsContainer');
       if (filteredMeals.length === 0) {
@@ -2101,6 +2125,16 @@
 
     function setPersonalListUnit(unit) {
       personalListUnit = unit;
+      renderPersonalView();
+    }
+
+    function toggleSharedSortOrder() {
+      sharedDateSort = sharedDateSort === 'asc' ? 'desc' : 'asc';
+      renderAll();
+    }
+
+    function togglePersonalSortOrder() {
+      personalDateSort = personalDateSort === 'asc' ? 'desc' : 'asc';
       renderPersonalView();
     }
 
@@ -2297,7 +2331,10 @@
       });
 
       const combined = [...selfList, ...sharedAssignedList];
-      combined.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      combined.sort((a, b) => {
+        const cmp = String(a.date || '').localeCompare(String(b.date || ''));
+        return personalDateSort === 'asc' ? cmp : -cmp;
+      });
       return combined;
     }
 
@@ -2352,6 +2389,11 @@
       document.getElementById('pSrcAllBtn').className = personalSourceFilter === 'ALL' ? activePill : idlePill;
       document.getElementById('pSrcSelfBtn').className = personalSourceFilter === 'SELF' ? activePill : idlePill;
       document.getElementById('pSrcSharedBtn').className = personalSourceFilter === 'SHARED' ? activePill : idlePill;
+
+      const pSortLabelEl = document.getElementById('personalSortOrderLabel');
+      if (pSortLabelEl) {
+        pSortLabelEl.textContent = personalDateSort === 'asc' ? '日期：順排（舊→新）' : '日期：逆排（新→舊）';
+      }
 
       document.getElementById('pUnitOrigBtn').className = personalListUnit === 'ORIG' ? activePill : idlePill;
       document.getElementById('pUnitTwdBtn').className = personalListUnit === 'TWD' ? activePill : idlePill;
