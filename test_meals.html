@@ -248,8 +248,27 @@
           });
 
           await check('回收箱還原紀錄與重新納入計算', async () => {
-            const trashedMeal = app.shared.meals.find(m => m.trashed);
-            if (!trashedMeal) throw new Error('找不到回收箱測試紀錄');
+            let trashedMeal = app.shared.meals.find(m => m.trashed);
+            if (!trashedMeal) {
+              trashedMeal = {
+                id: 'test_meal_trash_restore',
+                date: '2026-12-03',
+                place: '回收箱待還原測試',
+                category: '用餐',
+                currency: 'TWD',
+                fxRate: 0.205,
+                payer: 'A',
+                amount: 900,
+                splits: ['A', 'B'],
+                splitAmounts: { A: 450, B: 450 },
+                checked: true,
+                settled: false,
+                trashed: true,
+                editHistory: [],
+                receiptUrls: []
+              };
+              app.shared.meals.unshift(trashedMeal);
+            }
             const origConfirm = win.showConfirm;
             win.showConfirm = async () => true;
             await win.restoreFromTrash('SHARED', trashedMeal.id);
