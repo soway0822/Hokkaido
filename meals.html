@@ -745,6 +745,12 @@
       lightbox: { photos: [], index: 0, title: '照片檢視' }
     };
 
+    const refreshIcons = () => {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (_) {}
+      }
+    };
+
     // ==================== 3. 白天／黑夜模式（本機瀏覽器偏好） ====================
     function getSavedTheme() {
       try {
@@ -762,7 +768,7 @@
       const label = document.getElementById('themeLabel');
       if (icon) icon.setAttribute('data-lucide', app.themeMode === 'dark' ? 'sun' : 'moon');
       if (label) label.textContent = app.themeMode === 'dark' ? '白天模式' : '黑夜模式';
-      lucide.createIcons();
+      refreshIcons();
     }
 
     const toggleThemeMode = () => applyThemeMode(app.themeMode === 'dark' ? 'light' : 'dark');
@@ -814,7 +820,7 @@
         btn.onclick = () => { document.getElementById('noticeModal').classList.add('hidden'); resolve(true); };
         document.getElementById('noticeActions').replaceChildren(btn);
         document.getElementById('noticeModal').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
       });
     }
 
@@ -838,7 +844,7 @@
 
         document.getElementById('noticeActions').replaceChildren(cancelBtn, okBtn);
         document.getElementById('noticeModal').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
       });
     }
 
@@ -1491,7 +1497,7 @@
         }).join('');
       }
       document.getElementById('cardHistoryModal').classList.remove('hidden');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     const closeCardHistoryModal = () => document.getElementById('cardHistoryModal').classList.add('hidden');
@@ -1639,7 +1645,7 @@
       renderTopTabs();
       if (app.activeTab === 'SHARED') renderSharedView();
       else if (app.activeTab === 'TRASH') renderTrashView();
-      else if (app.activeTab === 'SETTINGS') { renderLegendAndNicknames(); renderGasEnvCard(); renderActivityLogs(); lucide.createIcons(); }
+      else if (app.activeTab === 'SETTINGS') { renderLegendAndNicknames(); renderGasEnvCard(); renderActivityLogs(); refreshIcons(); }
       else renderPersonalView();
     }
 
@@ -1886,7 +1892,7 @@
       container.innerHTML = visibleCards.length
         ? visibleCards.join('') + tMoreBtnHtml
         : '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2"><p class="text-sm font-semibold text-slate-600">回收箱目前沒有凍結中的費用紀錄</p><p class="text-xs text-slate-400">刪除共同或個人費用卡片後，紀錄會自動移至此處並凍結（不納入計算）。</p></div>';
-      lucide.createIcons();
+      refreshIcons();
     }
 
     // ==================== 10. 共同分帳功能 ====================
@@ -2421,7 +2427,7 @@
         }).join('') + moreBtnHtml;
       }
       renderSettlement();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     // ==================== 11. 個人記帳功能 ====================
@@ -2559,7 +2565,6 @@
     function renderPersonalView() {
       if (!CONFIG.MEMBERS.includes(app.activeTab)) return;
       const m = app.activeTab;
-      const t = THEMES[m];
       renderCategories();
 
       document.getElementById('personalSummaryHeading').textContent = `${memberTabDisplay(m)} 費用總表`;
@@ -2698,7 +2703,7 @@
           </article>`;
         }).join('') + pMoreHtml;
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     // ==================== 12. 照片壓縮、上傳與燈箱 ====================
@@ -2706,8 +2711,8 @@
     const onPersonalCurrencyChange = () => { document.getElementById('personalCurrencyPrefix').textContent = document.getElementById('personalCurrency').value === 'JPY' ? '¥' : '$'; };
     const toggleSharedSortOrder = () => { app.shared.sortOrder = app.shared.sortOrder === 'asc' ? 'desc' : 'asc'; renderSharedView(); };
     const togglePersonalSortOrder = () => { app.personal.sortOrder = app.personal.sortOrder === 'asc' ? 'desc' : 'asc'; renderPersonalView(); };
-    const setSettlementMode = (m) => { app.shared.settlementMode = m; renderSettlement(); lucide.createIcons(); };
-    const setSummaryCurrency = (c) => { app.shared.summaryCurrency = c === 'JPY' ? 'JPY' : 'TWD'; renderSettlement(); lucide.createIcons(); };
+    const setSettlementMode = (m) => { app.shared.settlementMode = m; renderSettlement(); refreshIcons(); };
+    const setSummaryCurrency = (c) => { app.shared.summaryCurrency = c === 'JPY' ? 'JPY' : 'TWD'; renderSettlement(); refreshIcons(); };
     const setItemSubtotalUnit = (u) => { app.shared.subtotalUnit = u; renderSharedView(); };
     const setPersonalSummaryCurrency = (c) => { app.personal.summaryCurrency = c === 'JPY' ? 'JPY' : 'TWD'; renderPersonalView(); };
     const setPersonalListUnit = (u) => { app.personal.listUnit = u; renderPersonalView(); };
@@ -2766,7 +2771,7 @@
           <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-[10px] font-semibold text-white">#${i + 1}</span>
           <button type="button" onclick="removePendingPhoto('${scope}','${p.id}')" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow-xs transition cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
         </div>`).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     async function uploadPhotos(items) {
@@ -2796,7 +2801,7 @@
       app.lightbox = { photos: urls, index: Math.max(0, Math.min(idx, urls.length - 1)), title: `${rec.date}｜${rec.place || rec.title}` };
       updateLightbox();
       document.getElementById('imageModal').classList.remove('hidden');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function openPendingGallery(scope, idx = 0) {
@@ -2805,7 +2810,7 @@
       app.lightbox = { photos: arr, index: Math.max(0, Math.min(idx, arr.length - 1)), title: '待儲存照片預覽' };
       updateLightbox();
       document.getElementById('imageModal').classList.remove('hidden');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function stepLightbox(delta) {
@@ -2860,6 +2865,9 @@
     onCurrencyChange();
     onPersonalCurrencyChange();
     switchActiveTab(getSavedDefaultTab());
+    window.app = app;
+    window.switchActiveTab = switchActiveTab;
+
     const __isEmbeddedTestFrame = (window.parent && window.parent !== window);
     if (!__isEmbeddedTestFrame) {
       fetchThreeDayAvgJpyRate(false);
