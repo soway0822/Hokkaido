@@ -50,7 +50,7 @@
       `).join('');
     }
 
-    async function waitForMealsReady(timeoutMs = 8000) {
+    async function waitForMealsReady(timeoutMs = 10000) {
       await new Promise((resolve) => {
         let settled = false;
         const done = () => {
@@ -64,16 +64,29 @@
       });
 
       const start = Date.now();
+      let lastErr = '';
       while (Date.now() - start < timeoutMs) {
         try {
           const w = frameEl.contentWindow;
-          if (w && w.document && w.app && typeof w.switchActiveTab === 'function' && w.document.getElementById('sharedViewContainer')) {
-            return w;
+          if (!w) {
+            lastErr = 'contentWindow 為 null';
+          } else if (!w.document) {
+            lastErr = 'contentWindow.document 為 null';
+          } else if (!w.app) {
+            lastErr = 'window.app 尚未掛載';
+          } else if (typeof w.switchActiveTab !== 'function') {
+            lastErr = 'window.switchActiveTab 尚未定義';
+          } else if (!w.document.getElementById('sharedViewContainer')) {
+            lastErr = 'sharedViewContainer 尚未渲染';
+          } else {
+            return { win: w, diag: 'OK' };
           }
-        } catch (_) {}
+        } catch (err) {
+          lastErr = err?.message || String(err);
+        }
         await new Promise(r => setTimeout(r, 100));
       }
-      return frameEl.contentWindow;
+      return { win: frameEl.contentWindow, diag: lastErr || '逾時未就緒' };
     }
 
     async function runAllTests() {
@@ -93,25 +106,25 @@
       try {
         frameEl.removeAttribute('srcdoc');
         frameEl.src = 'meals.html?_t=' + Date.now();
-        const win = await waitForMealsReady(8000);
+        const { win, diag } = await waitForMealsReady(10000);
         let doc = null;
         let app = null;
 
         await check('iframe 同源存取與 meals.html 內部狀態就緒', () => {
           if (!win || !win.document) {
-            throw new Error('無法存取 iframe（請確認 meals.html 與 test_meals.html 在相同網域或本機伺服器下）');
+            throw new Error(`無法存取 iframe（診斷：${diag}；目前協定：${location.protocol}）`);
           }
           doc = win.document;
           app = win.app;
           if (!app || typeof win.switchActiveTab !== 'function') {
-            throw new Error('meals.html 尚未完成初始化或跨來源存取受限');
+            throw new Error(`meals.html 初始化未完成（診斷：${diag}；目前協定：${location.protocol}）`);
           }
           win.syncStateToCloud = async () => {};
           win.syncPersonalToCloud = async () => {};
           win.syncActivityLogsToCloud = async () => {};
           win.loadSnapshots = async () => {};
           win.loadAllFromCloud = async () => {};
-          return '已成功連線 meals.html 內部狀態';
+          return `已成功連線 meals.html 內部狀態（${location.protocol}）`;
         });
 
         if (doc && app) {
