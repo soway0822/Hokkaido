@@ -560,11 +560,39 @@
         </p>
       </section>
 
-      <section id="snapshotCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
-        <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
-          <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
-          <h2 class="font-bold text-slate-800 text-base">雲端快照還原（全站共同分帳＋個人記帳）</h2>
+
+    </div>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <button type="button" onclick="toggleCollapsible('activityLogBody', 'activityLogChevron')"
+        class="w-full px-5 py-4 bg-slate-50/90 hover:bg-slate-100/80 transition flex items-center justify-between gap-3 cursor-pointer text-left">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="scroll-text" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          <div class="min-w-0">
+            <h2 class="font-bold text-slate-800 text-base truncate">操作記錄檢視</h2>
+            <p id="activityLogSummary" class="text-xs text-slate-500 truncate">共 0 筆操作記錄（點擊展開／收合）</p>
+          </div>
         </div>
+        <i id="activityLogChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+      </button>
+      <div id="activityLogBody" class="hidden border-t border-slate-100 p-5 space-y-2.5">
+        <div id="activityLogList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <section id="snapshotCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <button type="button" onclick="toggleCollapsible('snapshotCardBody', 'snapshotCardChevron')"
+        class="w-full px-5 py-4 bg-slate-50/90 hover:bg-slate-100/80 transition flex items-center justify-between gap-3 cursor-pointer text-left">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="history" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <div class="min-w-0">
+            <h2 class="font-bold text-slate-800 text-base truncate">雲端快照還原（全站共同分帳＋個人記帳）</h2>
+            <p class="text-xs text-slate-500 truncate">同步還原共同分帳、個人記帳與收據照片（點擊展開／收合）</p>
+          </div>
+        </div>
+        <i id="snapshotCardChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+      </button>
+      <div id="snapshotCardBody" class="hidden border-t border-slate-100 p-5 space-y-4">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <select id="snapshotSelect"
             class="flex-1 min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
@@ -584,23 +612,45 @@
         <p class="text-xs text-slate-500 leading-relaxed">
           還原此日期快照將同步還原<strong>共同分帳（meals.json）</strong>、<strong>個人記帳（personal_expenses.json）</strong>及所有收據照片，並在還原前自動建立安全備份。
         </p>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-      <button type="button" onclick="toggleCollapsible('activityLogBody', 'activityLogChevron')"
+    <section id="browserCacheCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <button type="button" onclick="toggleCollapsible('browserCacheCardBody', 'browserCacheCardChevron')"
         class="w-full px-5 py-4 bg-slate-50/90 hover:bg-slate-100/80 transition flex items-center justify-between gap-3 cursor-pointer text-left">
         <div class="flex items-center gap-2.5 min-w-0">
-          <i data-lucide="scroll-text" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          <i data-lucide="database-zap" class="w-4 h-4 text-rose-600 shrink-0"></i>
           <div class="min-w-0">
-            <h2 class="font-bold text-slate-800 text-base truncate">操作記錄檢視</h2>
-            <p id="activityLogSummary" class="text-xs text-slate-500 truncate">共 0 筆操作記錄（點擊展開／收合）</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-bold text-slate-800 text-base truncate">瀏覽器本機快取管理（localStorage）</h2>
+              <span id="browserCacheUsageBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">0 KB</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">檢視與清理本機瀏覽器快取，不影響雲端資料（點擊展開／收合）</p>
           </div>
         </div>
-        <i id="activityLogChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+        <i id="browserCacheCardChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
       </button>
-      <div id="activityLogBody" class="hidden border-t border-slate-100 p-5 space-y-2.5">
-        <div id="activityLogList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+      <div id="browserCacheCardBody" class="hidden border-t border-slate-100 p-5 space-y-4">
+        <div id="browserCacheDetail" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1">
+          <div>正在統計本機快取項目...</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="clearDataCacheBtn" onclick="clearBrowserDataCache(false)"
+            class="py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+            <span>清理帳本與記錄快取</span>
+          </button>
+          <button type="button" id="clearAllBrowserCacheBtn" onclick="clearBrowserDataCache(true)"
+            class="py-2.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>清理全部本機快取</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          僅清除本機瀏覽器 <code>localStorage</code> 快取，<strong>不會刪除 Google 雲端硬碟／GAS 上的正式資料</strong>；清理後可按「重新同步」或重新載入從雲端抓回資料。
+        </p>
       </div>
     </section>
   </section>
@@ -895,6 +945,88 @@
         localStorage.setItem(CONFIG.CACHE_PERSONAL, JSON.stringify({ records: app.personal.records }));
         localStorage.setItem(CONFIG.CACHE_LOGS, JSON.stringify(app.logs.slice(0, CONFIG.LOG_MAX)));
       } catch (_) {}
+    }
+
+    function getBrowserCacheSummary() {
+      const dataKeys = [
+        { key: CONFIG.CACHE_SHARED, label: '共同分帳快取' },
+        { key: CONFIG.CACHE_PERSONAL, label: '個人記帳快取' },
+        { key: CONFIG.CACHE_LOGS, label: '操作記錄快取' }
+      ];
+      const prefKeys = [
+        { key: CONFIG.CACHE_DEFAULT_TAB, label: '預設分頁設定' },
+        { key: CONFIG.CACHE_THEME, label: '白天／黑夜模式' },
+        { key: CONFIG.CACHE_GAS_ENV, label: 'GAS 環境設定' },
+        { key: CONFIG.CACHE_TEST_GAS_URL, label: '測試 GAS 網址' }
+      ];
+      let totalBytes = 0;
+      const items = [...dataKeys, ...prefKeys].map(item => {
+        let raw = '';
+        try { raw = localStorage.getItem(item.key) || ''; } catch (_) {}
+        const bytes = new Blob([raw]).size;
+        totalBytes += bytes;
+        return { ...item, bytes, hasData: raw.length > 0 };
+      });
+      return { totalBytes, items };
+    }
+
+    function renderBrowserCacheCard() {
+      const badge = document.getElementById('browserCacheUsageBadge');
+      const detail = document.getElementById('browserCacheDetail');
+      if (!badge || !detail) return;
+      const info = getBrowserCacheSummary();
+      const kb = (info.totalBytes / 1024).toFixed(1);
+      badge.textContent = `${kb} KB`;
+      detail.innerHTML = info.items.map(it => {
+        const itemKb = (it.bytes / 1024).toFixed(1);
+        return `<div class="flex items-center justify-between gap-2">
+          <span class="truncate">${escapeHtml(it.label)} <code class="text-[11px] text-slate-400">(${escapeHtml(it.key)})</code></span>
+          <span class="font-mono text-[11px] font-semibold shrink-0 ${it.hasData ? 'text-slate-700' : 'text-slate-400'}">${itemKb} KB</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function clearBrowserDataCache(includePreferences = false) {
+      const title = includePreferences ? '確認清理全部本機快取' : '確認清理帳本與記錄快取';
+      const msg = includePreferences
+        ? '確定要清除本機瀏覽器中所有系統快取（包含共同分帳、個人記帳、操作記錄、預設分頁、外觀模式與 GAS 測試設定）嗎？\n雲端資料不受影響。'
+        : '確定要清除本機瀏覽器中的「共同分帳快取」、「個人記帳快取」與「操作記錄快取」嗎？\n雲端資料不受影響，清理後可重新從雲端同步。';
+      const ok = await showConfirm(msg, title, '確認清理', includePreferences ? 'danger' : 'warning');
+      if (!ok) return;
+
+      const keysToRemove = [CONFIG.CACHE_SHARED, CONFIG.CACHE_PERSONAL, CONFIG.CACHE_LOGS];
+      if (includePreferences) {
+        keysToRemove.push(CONFIG.CACHE_DEFAULT_TAB, CONFIG.CACHE_THEME, CONFIG.CACHE_GAS_ENV, CONFIG.CACHE_TEST_GAS_URL);
+      }
+
+      keysToRemove.forEach(k => {
+        try { localStorage.removeItem(k); } catch (_) {}
+      });
+
+      app.shared.meals = [];
+      app.shared.deletedIds = [];
+      app.personal.records = { A: [], B: [], C: [], D: [] };
+      app.personal.deletedIds = [];
+      app.logs = [];
+      app.logVisibleLimit = CONFIG.LOG_PAGE_SIZE;
+
+      if (includePreferences) {
+        app.gasEnv = 'PROD';
+        app.testGasUrl = '';
+        applyThemeMode('light');
+      }
+
+      cancelEdit();
+      cancelPersonalEdit();
+      renderCurrentView();
+      renderBrowserCacheCard();
+
+      await showNotice(
+        includePreferences
+          ? '已清理本機瀏覽器全部快取（雲端資料不受影響）。'
+          : '已清理本機帳本與操作記錄快取（雲端資料不受影響）。',
+        '本機快取已清理'
+      );
     }
 
     function loadCache() {
@@ -1645,7 +1777,7 @@
       renderTopTabs();
       if (app.activeTab === 'SHARED') renderSharedView();
       else if (app.activeTab === 'TRASH') renderTrashView();
-      else if (app.activeTab === 'SETTINGS') { renderLegendAndNicknames(); renderGasEnvCard(); renderActivityLogs(); refreshIcons(); }
+      else if (app.activeTab === 'SETTINGS') { renderLegendAndNicknames(); renderGasEnvCard(); renderBrowserCacheCard(); renderActivityLogs(); refreshIcons(); }
       else renderPersonalView();
     }
 
@@ -2867,6 +2999,131 @@
     switchActiveTab(getSavedDefaultTab());
     window.app = app;
     window.switchActiveTab = switchActiveTab;
+    if (typeof getSavedTheme !== 'undefined') window.getSavedTheme = getSavedTheme;
+    if (typeof applyThemeMode !== 'undefined') window.applyThemeMode = applyThemeMode;
+    if (typeof showNotice !== 'undefined') window.showNotice = showNotice;
+    if (typeof showConfirm !== 'undefined') window.showConfirm = showConfirm;
+    if (typeof normalizeShared !== 'undefined') window.normalizeShared = normalizeShared;
+    if (typeof normalizePersonal !== 'undefined') window.normalizePersonal = normalizePersonal;
+    if (typeof saveCache !== 'undefined') window.saveCache = saveCache;
+    if (typeof getBrowserCacheSummary !== 'undefined') window.getBrowserCacheSummary = getBrowserCacheSummary;
+    if (typeof renderBrowserCacheCard !== 'undefined') window.renderBrowserCacheCard = renderBrowserCacheCard;
+    if (typeof clearBrowserDataCache !== 'undefined') window.clearBrowserDataCache = clearBrowserDataCache;
+    if (typeof loadCache !== 'undefined') window.loadCache = loadCache;
+    if (typeof setStatus !== 'undefined') window.setStatus = setStatus;
+    if (typeof setCloudProgress !== 'undefined') window.setCloudProgress = setCloudProgress;
+    if (typeof mergeById !== 'undefined') window.mergeById = mergeById;
+    if (typeof loadActivityLogsFromCloud !== 'undefined') window.loadActivityLogsFromCloud = loadActivityLogsFromCloud;
+    if (typeof syncActivityLogsToCloud !== 'undefined') window.syncActivityLogsToCloud = syncActivityLogsToCloud;
+    if (typeof loadAllFromCloud !== 'undefined') window.loadAllFromCloud = loadAllFromCloud;
+    if (typeof scheduleDebouncedSharedSync !== 'undefined') window.scheduleDebouncedSharedSync = scheduleDebouncedSharedSync;
+    if (typeof syncStateToCloud !== 'undefined') window.syncStateToCloud = syncStateToCloud;
+    if (typeof scheduleDebouncedPersonalSync !== 'undefined') window.scheduleDebouncedPersonalSync = scheduleDebouncedPersonalSync;
+    if (typeof syncPersonalToCloud !== 'undefined') window.syncPersonalToCloud = syncPersonalToCloud;
+    if (typeof loadSnapshots !== 'undefined') window.loadSnapshots = loadSnapshots;
+    if (typeof restoreSelectedSnapshot !== 'undefined') window.restoreSelectedSnapshot = restoreSelectedSnapshot;
+    if (typeof getSavedGasEnv !== 'undefined') window.getSavedGasEnv = getSavedGasEnv;
+    if (typeof getSavedTestGasUrl !== 'undefined') window.getSavedTestGasUrl = getSavedTestGasUrl;
+    if (typeof getActiveGasUrl !== 'undefined') window.getActiveGasUrl = getActiveGasUrl;
+    if (typeof syncGasEndpoint !== 'undefined') window.syncGasEndpoint = syncGasEndpoint;
+    if (typeof saveTestGasUrl !== 'undefined') window.saveTestGasUrl = saveTestGasUrl;
+    if (typeof renderGasEnvCard !== 'undefined') window.renderGasEnvCard = renderGasEnvCard;
+    if (typeof switchGasEnvironment !== 'undefined') window.switchGasEnvironment = switchGasEnvironment;
+    if (typeof applyAndSyncGasEnv !== 'undefined') window.applyAndSyncGasEnv = applyAndSyncGasEnv;
+    if (typeof seedTest500Expenses !== 'undefined') window.seedTest500Expenses = seedTest500Expenses;
+    if (typeof measureTestFluidity500 !== 'undefined') window.measureTestFluidity500 = measureTestFluidity500;
+    if (typeof clearTest500Expenses !== 'undefined') window.clearTest500Expenses = clearTest500Expenses;
+    if (typeof runStressTest500FromUi !== 'undefined') window.runStressTest500FromUi = runStressTest500FromUi;
+    if (typeof clearStressTest500FromUi !== 'undefined') window.clearStressTest500FromUi = clearStressTest500FromUi;
+    if (typeof appendCardHistory !== 'undefined') window.appendCardHistory = appendCardHistory;
+    if (typeof openCardHistoryModal !== 'undefined') window.openCardHistoryModal = openCardHistoryModal;
+    if (typeof recordActivityLog !== 'undefined') window.recordActivityLog = recordActivityLog;
+    if (typeof renderActivityLogs !== 'undefined') window.renderActivityLogs = renderActivityLogs;
+    if (typeof fetchSpotJpy !== 'undefined') window.fetchSpotJpy = fetchSpotJpy;
+    if (typeof fetchThreeDayAvgJpyRate !== 'undefined') window.fetchThreeDayAvgJpyRate = fetchThreeDayAvgJpyRate;
+    if (typeof setDefaultTab !== 'undefined') window.setDefaultTab = setDefaultTab;
+    if (typeof switchActiveTab !== 'undefined') window.switchActiveTab = switchActiveTab;
+    if (typeof renderCurrentView !== 'undefined') window.renderCurrentView = renderCurrentView;
+    if (typeof getTrashCount !== 'undefined') window.getTrashCount = getTrashCount;
+    if (typeof renderTopTabs !== 'undefined') window.renderTopTabs = renderTopTabs;
+    if (typeof restoreFromTrash !== 'undefined') window.restoreFromTrash = restoreFromTrash;
+    if (typeof renderTrashView !== 'undefined') window.renderTrashView = renderTrashView;
+    if (typeof getMealShares !== 'undefined') window.getMealShares = getMealShares;
+    if (typeof recalcSplits !== 'undefined') window.recalcSplits = recalcSplits;
+    if (typeof onManualSplitInput !== 'undefined') window.onManualSplitInput = onManualSplitInput;
+    if (typeof resetEvenSplit !== 'undefined') window.resetEvenSplit = resetEvenSplit;
+    if (typeof selectPayer !== 'undefined') window.selectPayer = selectPayer;
+    if (typeof toggleSplitMember !== 'undefined') window.toggleSplitMember = toggleSplitMember;
+    if (typeof setAllSplits !== 'undefined') window.setAllSplits = setAllSplits;
+    if (typeof updateLivePerPerson !== 'undefined') window.updateLivePerPerson = updateLivePerPerson;
+    if (typeof renderMemberSelectors !== 'undefined') window.renderMemberSelectors = renderMemberSelectors;
+    if (typeof renderLegendAndNicknames !== 'undefined') window.renderLegendAndNicknames = renderLegendAndNicknames;
+    if (typeof applyMembers !== 'undefined') window.applyMembers = applyMembers;
+    if (typeof renderCategories !== 'undefined') window.renderCategories = renderCategories;
+    if (typeof addCustomCategory !== 'undefined') window.addCustomCategory = addCustomCategory;
+    if (typeof startEditMeal !== 'undefined') window.startEditMeal = startEditMeal;
+    if (typeof cancelEdit !== 'undefined') window.cancelEdit = cancelEdit;
+    if (typeof toggleMealChecked !== 'undefined') window.toggleMealChecked = toggleMealChecked;
+    if (typeof toggleMealSettled !== 'undefined') window.toggleMealSettled = toggleMealSettled;
+    if (typeof toggleAllMeals !== 'undefined') window.toggleAllMeals = toggleAllMeals;
+    if (typeof deleteMeal !== 'undefined') window.deleteMeal = deleteMeal;
+    if (typeof computeSettlement !== 'undefined') window.computeSettlement = computeSettlement;
+    if (typeof renderSettlement !== 'undefined') window.renderSettlement = renderSettlement;
+    if (typeof renderSharedView !== 'undefined') window.renderSharedView = renderSharedView;
+    if (typeof startEditPersonal !== 'undefined') window.startEditPersonal = startEditPersonal;
+    if (typeof cancelPersonalEdit !== 'undefined') window.cancelPersonalEdit = cancelPersonalEdit;
+    if (typeof deletePersonalRecord !== 'undefined') window.deletePersonalRecord = deletePersonalRecord;
+    if (typeof openPendingSettlementModal !== 'undefined') window.openPendingSettlementModal = openPendingSettlementModal;
+    if (typeof renderPersonalView !== 'undefined') window.renderPersonalView = renderPersonalView;
+    if (typeof compressImage !== 'undefined') window.compressImage = compressImage;
+    if (typeof appendPhotos !== 'undefined') window.appendPhotos = appendPhotos;
+    if (typeof removePendingPhoto !== 'undefined') window.removePendingPhoto = removePendingPhoto;
+    if (typeof renderPhotoPreviews !== 'undefined') window.renderPhotoPreviews = renderPhotoPreviews;
+    if (typeof uploadPhotos !== 'undefined') window.uploadPhotos = uploadPhotos;
+    if (typeof openGallery !== 'undefined') window.openGallery = openGallery;
+    if (typeof openPendingGallery !== 'undefined') window.openPendingGallery = openPendingGallery;
+    if (typeof stepLightbox !== 'undefined') window.stepLightbox = stepLightbox;
+    if (typeof updateLightbox !== 'undefined') window.updateLightbox = updateLightbox;
+    if (typeof refreshIcons !== 'undefined') window.refreshIcons = refreshIcons;
+    if (typeof toggleThemeMode !== 'undefined') window.toggleThemeMode = toggleThemeMode;
+    if (typeof escapeHtml !== 'undefined') window.escapeHtml = escapeHtml;
+    if (typeof memberName !== 'undefined') window.memberName = memberName;
+    if (typeof memberTabDisplay !== 'undefined') window.memberTabDisplay = memberTabDisplay;
+    if (typeof getPhotos !== 'undefined') window.getPhotos = getPhotos;
+    if (typeof formatMoney !== 'undefined') window.formatMoney = formatMoney;
+    if (typeof convertAmount !== 'undefined') window.convertAmount = convertAmount;
+    if (typeof toggleCollapsible !== 'undefined') window.toggleCollapsible = toggleCollapsible;
+    if (typeof meals !== 'undefined') window.meals = meals;
+    if (typeof kb !== 'undefined') window.kb = kb;
+    if (typeof itemKb !== 'undefined') window.itemKb = itemKb;
+    if (typeof postGas !== 'undefined') window.postGas = postGas;
+    if (typeof measure !== 'undefined') window.measure = measure;
+    if (typeof normalizeOpTag !== 'undefined') window.normalizeOpTag = normalizeOpTag;
+    if (typeof clipVal !== 'undefined') window.clipVal = clipVal;
+    if (typeof buildDiffs !== 'undefined') window.buildDiffs = buildDiffs;
+    if (typeof nowTimeStr !== 'undefined') window.nowTimeStr = nowTimeStr;
+    if (typeof closeCardHistoryModal !== 'undefined') window.closeCardHistoryModal = closeCardHistoryModal;
+    if (typeof getSavedDefaultTab !== 'undefined') window.getSavedDefaultTab = getSavedDefaultTab;
+    if (typeof setCurrentPersonalAsDefault !== 'undefined') window.setCurrentPersonalAsDefault = setCurrentPersonalAsDefault;
+    if (typeof buildTab !== 'undefined') window.buildTab = buildTab;
+    if (typeof setTrashScope !== 'undefined') window.setTrashScope = setTrashScope;
+    if (typeof saveMembers !== 'undefined') window.saveMembers = saveMembers;
+    if (typeof list !== 'undefined') window.list = list;
+    if (typeof rec !== 'undefined') window.rec = rec;
+    if (typeof selfItems !== 'undefined') window.selfItems = selfItems;
+    if (typeof onCurrencyChange !== 'undefined') window.onCurrencyChange = onCurrencyChange;
+    if (typeof onPersonalCurrencyChange !== 'undefined') window.onPersonalCurrencyChange = onPersonalCurrencyChange;
+    if (typeof toggleSharedSortOrder !== 'undefined') window.toggleSharedSortOrder = toggleSharedSortOrder;
+    if (typeof togglePersonalSortOrder !== 'undefined') window.togglePersonalSortOrder = togglePersonalSortOrder;
+    if (typeof setSettlementMode !== 'undefined') window.setSettlementMode = setSettlementMode;
+    if (typeof setSummaryCurrency !== 'undefined') window.setSummaryCurrency = setSummaryCurrency;
+    if (typeof setItemSubtotalUnit !== 'undefined') window.setItemSubtotalUnit = setItemSubtotalUnit;
+    if (typeof setPersonalSummaryCurrency !== 'undefined') window.setPersonalSummaryCurrency = setPersonalSummaryCurrency;
+    if (typeof setPersonalListUnit !== 'undefined') window.setPersonalListUnit = setPersonalListUnit;
+    if (typeof setPersonalSourceFilter !== 'undefined') window.setPersonalSourceFilter = setPersonalSourceFilter;
+    if (typeof arr !== 'undefined') window.arr = arr;
+    if (typeof closeModal !== 'undefined') window.closeModal = closeModal;
+    if (typeof __isEmbeddedTestFrame !== 'undefined') window.__isEmbeddedTestFrame = __isEmbeddedTestFrame;
 
     const __isEmbeddedTestFrame = (window.parent && window.parent !== window);
     if (!__isEmbeddedTestFrame) {
