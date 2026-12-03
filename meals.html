@@ -315,11 +315,17 @@
           </div>
         </div>
 
-        <div class="flex items-center bg-white/10 p-1 rounded-xl text-xs font-medium shrink-0">
-          <button type="button" id="pCurrTwdBtn" onclick="setPersonalSummaryCurrency('TWD')"
-            class="py-1.5 px-3 rounded-lg bg-indigo-600 text-white shadow-2xs font-semibold transition cursor-pointer">台幣總計 (TWD)</button>
-          <button type="button" id="pCurrJpyBtn" onclick="setPersonalSummaryCurrency('JPY')"
-            class="py-1.5 px-3 rounded-lg text-slate-200 hover:bg-white/10 transition cursor-pointer">日幣總計 (JPY)</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="setDefaultTabBtn" onclick="setCurrentPersonalAsDefault()" title="設為此裝置預設分頁" aria-label="設為此裝置預設分頁"
+            class="inline-flex items-center justify-center p-2 rounded-xl border transition cursor-pointer shrink-0">
+            <i data-lucide="pin" class="w-4 h-4"></i>
+          </button>
+          <div class="flex items-center bg-white/10 p-1 rounded-xl text-xs font-medium shrink-0">
+            <button type="button" id="pCurrTwdBtn" onclick="setPersonalSummaryCurrency('TWD')"
+              class="py-1.5 px-3 rounded-lg bg-indigo-600 text-white shadow-2xs font-semibold transition cursor-pointer">台幣總計 (TWD)</button>
+            <button type="button" id="pCurrJpyBtn" onclick="setPersonalSummaryCurrency('JPY')"
+              class="py-1.5 px-3 rounded-lg text-slate-200 hover:bg-white/10 transition cursor-pointer">日幣總計 (JPY)</button>
+          </div>
         </div>
       </div>
 
@@ -331,22 +337,6 @@
         </div>
       </div>
     </section>
-
-    <div id="personalHeaderBanner" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <span id="personalAvatarBadge" class="w-10 h-10 rounded-2xl bg-blue-600 text-white font-bold text-base flex items-center justify-center shrink-0">A</span>
-        <div class="min-w-0 flex items-center gap-2 flex-wrap">
-          <h2 id="personalPageTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">成員 A 的個人記帳本</h2>
-          <span id="personalDefaultBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">目前為此裝置預設分頁</span>
-        </div>
-      </div>
-
-      <button type="button" id="setDefaultTabBtn" onclick="setCurrentPersonalAsDefault()"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition cursor-pointer shrink-0">
-        <i data-lucide="pin" class="w-3.5 h-3.5"></i>
-        <span>設為此手機預設分頁</span>
-      </button>
-    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-5 space-y-6">
@@ -693,7 +683,7 @@
         visibleLimit: 30,
         pendingPhotos: []
       },
-      trash: { scope: 'ALL' },
+      trash: { scope: 'ALL', visibleLimit: 30 },
       logVisibleLimit: 50,
       logs: [],
       lightbox: { photos: [], index: 0, title: '照片檢視' }
@@ -1402,7 +1392,7 @@
       document.getElementById('defaultTabHint').textContent = `預設分頁：${defLabel}（雙擊任一分頁可變更）`;
     }
 
-    const setTrashScope = (scope) => { app.trash.scope = scope; renderTrashView(); };
+    const setTrashScope = (scope) => { app.trash.scope = scope; app.trash.visibleLimit = CONFIG.PAGE_SIZE; renderTrashView(); };
 
     async function restoreFromTrash(scope, id, memberCode = '') {
       if (scope === 'SHARED') {
@@ -1570,9 +1560,16 @@
         });
       }
 
+      const totalTrash = cards.length;
+      const tLimit = app.trash.visibleLimit || CONFIG.PAGE_SIZE;
+      const visibleCards = cards.slice(0, tLimit);
+      const tMoreBtnHtml = totalTrash > tLimit
+        ? `<button type="button" onclick="app.trash.visibleLimit += ${CONFIG.PAGE_SIZE}; renderTrashView();" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-indigo-600 transition cursor-pointer">顯示更多紀錄（目前顯示 ${visibleCards.length} / ${totalTrash} 筆）</button>`
+        : '';
+
       const container = document.getElementById('trashListContainer');
-      container.innerHTML = cards.length
-        ? cards.join('')
+      container.innerHTML = visibleCards.length
+        ? visibleCards.join('') + tMoreBtnHtml
         : '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2"><p class="text-sm font-semibold text-slate-600">回收箱目前沒有凍結中的費用紀錄</p><p class="text-xs text-slate-400">刪除共同或個人費用卡片後，紀錄會自動移至此處並凍結（不納入計算）。</p></div>';
       lucide.createIcons();
     }
@@ -2250,11 +2247,15 @@
       const t = THEMES[m];
       renderCategories();
 
-      document.getElementById('personalAvatarBadge').className = `w-10 h-10 rounded-2xl ${t.activeBadge} font-bold text-base flex items-center justify-center shrink-0`;
-      document.getElementById('personalAvatarBadge').textContent = m;
-      document.getElementById('personalPageTitle').textContent = `${memberTabDisplay(m)} 的個人記帳本`;
       document.getElementById('personalSummaryHeading').textContent = `${memberTabDisplay(m)} 費用總表`;
-      document.getElementById('personalDefaultBadge').classList.toggle('hidden', getSavedDefaultTab() !== m);
+      const isDef = getSavedDefaultTab() === m;
+      const pinBtn = document.getElementById('setDefaultTabBtn');
+      if (pinBtn) {
+        pinBtn.className = isDef
+          ? 'inline-flex items-center justify-center p-2 rounded-xl bg-amber-400 text-slate-950 border border-amber-300 shadow-2xs transition cursor-pointer shrink-0'
+          : 'inline-flex items-center justify-center p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 transition cursor-pointer shrink-0';
+        pinBtn.title = isDef ? '目前為此裝置預設分頁（點擊可再次確認）' : '設為此裝置預設分頁';
+      }
 
       const cats = app.shared.categories.length ? app.shared.categories : CONFIG.CATEGORIES;
       document.getElementById('personalCategoryFilterBar').innerHTML = ['ALL', ...cats].map(f => `
