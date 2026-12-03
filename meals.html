@@ -510,6 +510,43 @@
           class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition cursor-pointer">更新成員暱稱並同步</button>
       </section>
 
+      <section id="gasEnvCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <i data-lucide="server-cog" class="w-4 h-4 text-emerald-600"></i>
+            <h2 class="font-bold text-slate-800 text-base">GAS 環境切換（正式／測試）</h2>
+          </div>
+          <span id="gasEnvBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">正式環境</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="envProdBtn" onclick="switchGasEnvironment('PROD')"
+            class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>正式 GAS</span>
+          </button>
+          <button type="button" id="envTestBtn" onclick="switchGasEnvironment('TEST')"
+            class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>測試 GAS</span>
+          </button>
+        </div>
+
+        <div>
+          <label for="testGasUrlInput" class="block text-xs font-semibold text-slate-500 mb-1">測試用 GAS Web App 網址（/exec）</label>
+          <div class="flex items-center gap-2">
+            <input type="url" id="testGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+              oninput="saveTestGasUrl(this.value)"
+              class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            <button type="button" onclick="applyAndSyncGasEnv()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+              套用並同步
+            </button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          切換至「測試 GAS」後，系統會改向測試部署網址讀寫資料，避免測試操作影響正式 Google 共用資料夾。
+        </p>
+      </section>
+
       <section id="snapshotCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
         <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
           <i data-lucide="history" class="w-4 h-4 text-amber-600"></i>
@@ -622,13 +659,17 @@
 
   <script>
     // ==================== 1. 常數與核心設定 ====================
+    const PROD_GAS_URL = 'https://script.google.com/macros/s/AKfycbynM6aUDjR3fyzCn9Vm84bL4CExlJWkfAPpCvUrtTZBu_VqFfPsLeq378IsZ9EIA9UJ_w/exec';
     const CONFIG = Object.freeze({
-      GAS_URL: 'https://script.google.com/macros/s/AKfycbynM6aUDjR3fyzCn9Vm84bL4CExlJWkfAPpCvUrtTZBu_VqFfPsLeq378IsZ9EIA9UJ_w/exec',
+      PROD_GAS_URL,
+      GAS_URL: PROD_GAS_URL,
       CACHE_SHARED: 'abcd_split_cache_v3',
       CACHE_PERSONAL: 'abcd_personal_cache_v1',
       CACHE_DEFAULT_TAB: 'abcd_default_active_tab_v1',
       CACHE_LOGS: 'abcd_activity_logs_v1',
       CACHE_THEME: 'abcd_theme_mode_v1',
+      CACHE_GAS_ENV: 'abcd_gas_env_v1',
+      CACHE_TEST_GAS_URL: 'abcd_test_gas_url_v1',
       LOG_MAX: 1000,
       LOG_PAGE_SIZE: 50,
       PAGE_SIZE: 30,
@@ -648,6 +689,8 @@
     const app = {
       activeTab: 'SHARED',
       themeMode: 'light',
+      gasEnv: 'PROD',
+      testGasUrl: '',
       fxRate: CONFIG.DEFAULT_FX_RATE,
       shared: {
         members: { A: 'A', B: 'B', C: 'C', D: 'D' },
@@ -888,7 +931,7 @@
       text.textContent = `${p}%`;
     }
 
-    const postGas = async (bodyObj) => (await fetch(CONFIG.GAS_URL, { method: 'POST', body: JSON.stringify(bodyObj) })).json();
+    const postGas = async (bodyObj) => (await fetch(getActiveGasUrl(), { method: 'POST', body: JSON.stringify(bodyObj) })).json();
 
     function mergeById(localArr, cloudArr) {
       const map = new Map();
@@ -898,7 +941,7 @@
     }
 
     async function loadActivityLogsFromCloud() {
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       try {
         const json = await postGas({ action: 'getActivityLogs' });
         if (json?.ok && Array.isArray(json.logs)) {
@@ -913,7 +956,7 @@
 
     async function syncActivityLogsToCloud() {
       saveCache();
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       try {
         const json = await postGas({ action: 'saveActivityLogs', logs: app.logs.slice(0, CONFIG.LOG_MAX) });
         if (json?.ok && Array.isArray(json.logs)) {
@@ -927,7 +970,7 @@
     }
 
     async function loadAllFromCloud(showAlert = false) {
-      if (!CONFIG.GAS_URL) {
+      if (!getActiveGasUrl()) {
         setCloudProgress(0, false);
         setStatus('尚未設定 GAS 網址（顯示本機快取）', 'warn');
         renderCurrentView();
@@ -937,7 +980,7 @@
       setCloudProgress(15, true);
       try {
         const [sharedJson, personalJson] = await Promise.all([
-          fetch(CONFIG.GAS_URL).then(async r => { const j = await r.json(); setCloudProgress(55, true); return j; }),
+          fetch(getActiveGasUrl()).then(async r => { const j = await r.json(); setCloudProgress(55, true); return j; }),
           postGas({ action: 'getPersonalState' }).then(j => { setCloudProgress(85, true); return j; }).catch(() => null)
         ]);
         loadActivityLogsFromCloud();
@@ -971,7 +1014,7 @@
 
     function scheduleDebouncedSharedSync(delayMs = 600) {
       saveCache();
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       setStatus('同步進度（等待合併）', 'syncing');
       setCloudProgress(20, true);
       if (app.shared.syncTimer) clearTimeout(app.shared.syncTimer);
@@ -981,7 +1024,7 @@
     async function syncStateToCloud() {
       if (app.shared.syncTimer) { clearTimeout(app.shared.syncTimer); app.shared.syncTimer = null; }
       saveCache();
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       if (app.shared.syncInFlight) { app.shared.syncQueued = true; return; }
 
       app.shared.syncInFlight = true;
@@ -1021,7 +1064,7 @@
 
     function scheduleDebouncedPersonalSync(delayMs = 600) {
       saveCache();
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       setStatus('背景同步進度（等待合併）', 'syncing');
       setCloudProgress(20, true);
       if (app.personal.syncTimer) clearTimeout(app.personal.syncTimer);
@@ -1031,7 +1074,7 @@
     async function syncPersonalToCloud() {
       if (app.personal.syncTimer) { clearTimeout(app.personal.syncTimer); app.personal.syncTimer = null; }
       saveCache();
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       if (app.personal.syncInFlight) { app.personal.syncQueued = true; return; }
 
       app.personal.syncInFlight = true;
@@ -1064,7 +1107,7 @@
 
     async function loadSnapshots(showAlert = false) {
       const sel = document.getElementById('snapshotSelect');
-      if (!CONFIG.GAS_URL) return;
+      if (!getActiveGasUrl()) return;
       try {
         const json = await postGas({ action: 'listSnapshots' });
         if (!json?.ok) throw new Error(json?.error || '讀取快照清單失敗');
@@ -1109,6 +1152,198 @@
       } finally {
         btn.disabled = false;
       }
+    }
+
+    // ==================== 6B. 正式／測試 GAS 環境切換 ====================
+    function getSavedGasEnv() {
+      try {
+        const v = localStorage.getItem(CONFIG.CACHE_GAS_ENV);
+        if (v === 'TEST' || v === 'PROD') return v;
+      } catch (_) {}
+      return 'PROD';
+    }
+
+    function getSavedTestGasUrl() {
+      try {
+        return String(localStorage.getItem(CONFIG.CACHE_TEST_GAS_URL) || '').trim();
+      } catch (_) {}
+      return '';
+    }
+
+    function getActiveGasUrl() {
+      return app.gasEnv === 'TEST' ? (app.testGasUrl || '') : PROD_GAS_URL;
+    }
+
+    function syncGasEndpoint() {
+      app.gasEnv = getSavedGasEnv();
+      app.testGasUrl = getSavedTestGasUrl();
+      renderGasEnvCard();
+    }
+
+    function saveTestGasUrl(val) {
+      const cleaned = String(val || '').trim();
+      app.testGasUrl = cleaned;
+      try { localStorage.setItem(CONFIG.CACHE_TEST_GAS_URL, cleaned); } catch (_) {}
+    }
+
+    function renderGasEnvCard() {
+      const prodBtn = document.getElementById('envProdBtn');
+      const testBtn = document.getElementById('envTestBtn');
+      const badge = document.getElementById('gasEnvBadge');
+      const inp = document.getElementById('testGasUrlInput');
+      if (inp && document.activeElement !== inp) inp.value = app.testGasUrl || '';
+
+      const isTest = app.gasEnv === 'TEST';
+      if (prodBtn) {
+        prodBtn.className = !isTest
+          ? 'py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold bg-emerald-600 text-white border-emerald-600 shadow-2xs transition cursor-pointer flex items-center justify-center gap-1.5'
+          : 'py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition cursor-pointer flex items-center justify-center gap-1.5';
+      }
+      if (testBtn) {
+        testBtn.className = isTest
+          ? 'py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold bg-amber-500 text-white border-amber-500 shadow-2xs transition cursor-pointer flex items-center justify-center gap-1.5'
+          : 'py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition cursor-pointer flex items-center justify-center gap-1.5';
+      }
+      if (badge) {
+        badge.textContent = isTest ? '測試環境' : '正式環境';
+        badge.className = isTest
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+    }
+
+    async function switchGasEnvironment(env) {
+      const nextEnv = env === 'TEST' ? 'TEST' : 'PROD';
+      app.gasEnv = nextEnv;
+      try { localStorage.setItem(CONFIG.CACHE_GAS_ENV, nextEnv); } catch (_) {}
+      renderGasEnvCard();
+      if (nextEnv === 'TEST' && !app.testGasUrl) {
+        setStatus('已切至測試 GAS（請先填入測試 GAS 網址）', 'warn');
+        await showNotice('已切換為「測試 GAS」模式，請先輸入測試部署的 Web App 網址（/exec）後再按「套用並同步」。', '尚未設定測試網址');
+        return;
+      }
+      await loadAllFromCloud(false);
+      await loadSnapshots(false);
+    }
+
+    async function applyAndSyncGasEnv() {
+      const inp = document.getElementById('testGasUrlInput');
+      if (inp) saveTestGasUrl(inp.value);
+      if (app.gasEnv === 'TEST' && !app.testGasUrl) {
+        await showNotice('請先輸入有效的測試 GAS Web App 網址（/exec）。', '網址空白');
+        return;
+      }
+      await loadAllFromCloud(true);
+      await loadSnapshots(false);
+    }
+
+    // ==================== 6C. 測試環境 500 筆壓力測試與流暢度量測 ====================
+    function seedTest500Expenses(options = {}) {
+      if (app.gasEnv !== 'TEST') {
+        throw new Error('安全保護：500 筆壓力測試僅限在「測試 GAS（TEST）」環境執行，請先切換至測試環境。');
+      }
+      const sharedCount = Number(options.sharedCount ?? 250);
+      const personalPerMember = Number(options.personalPerMember ?? 62);
+      const categories = app.shared.categories.length ? app.shared.categories : CONFIG.CATEGORIES;
+      const samplePhoto = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#eef2ff"/><text x="40" y="45" font-size="14" text-anchor="middle" fill="#4338ca">TEST</text></svg>');
+
+      const t0 = performance.now();
+      const meals = [];
+      for (let i = 0; i < sharedCount; i++) {
+        const dayOffset = i % 60;
+        const d = new Date(Date.now() - dayOffset * 86400000).toISOString().slice(0, 10);
+        const curr = i % 2 === 0 ? 'TWD' : 'JPY';
+        const amt = curr === 'JPY' ? 1200 + (i % 15) * 300 : 240 + (i % 20) * 60;
+        const payer = CONFIG.MEMBERS[i % CONFIG.MEMBERS.length];
+        const splits = [...CONFIG.MEMBERS];
+        const per = Math.round((amt / splits.length) * 100) / 100;
+        const splitAmounts = { A: per, B: per, C: per, D: Math.round((amt - per * 3) * 100) / 100 };
+        meals.push({
+          id: `stress_m_${i}_${Date.now()}`,
+          date: d,
+          place: `壓力測試共同項目 #${i + 1}`,
+          category: categories[i % categories.length],
+          currency: curr,
+          fxRate: app.fxRate,
+          payer,
+          amount: amt,
+          splits,
+          splitAmounts,
+          checked: i % 5 !== 0,
+          settled: i % 8 === 0,
+          trashed: i % 15 === 0,
+          editHistory: [],
+          receiptUrls: i % 3 === 0 ? [samplePhoto] : [],
+          receiptUrl: i % 3 === 0 ? samplePhoto : ''
+        });
+      }
+
+      const personalRecords = { A: [], B: [], C: [], D: [] };
+      let pSeq = 0;
+      CONFIG.MEMBERS.forEach((m, mIdx) => {
+        const cnt = personalPerMember + (mIdx < 2 ? 1 : 0);
+        for (let k = 0; k < cnt; k++) {
+          pSeq++;
+          const dayOffset = pSeq % 60;
+          const d = new Date(Date.now() - dayOffset * 86400000).toISOString().slice(0, 10);
+          const curr = pSeq % 2 === 0 ? 'JPY' : 'TWD';
+          const amt = curr === 'JPY' ? 800 + (pSeq % 12) * 250 : 150 + (pSeq % 18) * 45;
+          personalRecords[m].push({
+            id: `stress_p_${m}_${k}_${Date.now()}`,
+            date: d,
+            title: `壓力測試${memberTabDisplay(m)}支出 #${pSeq}`,
+            category: categories[pSeq % categories.length],
+            currency: curr,
+            fxRate: app.fxRate,
+            amount: amt,
+            trashed: pSeq % 16 === 0,
+            editHistory: [],
+            receiptUrls: pSeq % 4 === 0 ? [samplePhoto] : [],
+            receiptUrl: pSeq % 4 === 0 ? samplePhoto : ''
+          });
+        }
+      });
+
+      app.shared.meals = meals;
+      app.personal.records = personalRecords;
+      app.shared.visibleLimit = CONFIG.PAGE_SIZE;
+      app.personal.visibleLimit = CONFIG.PAGE_SIZE;
+      app.trash.visibleLimit = CONFIG.PAGE_SIZE;
+      saveCache();
+      renderCurrentView();
+      const t1 = performance.now();
+
+      const totalPersonal = CONFIG.MEMBERS.reduce((s, m) => s + (personalRecords[m]?.length || 0), 0);
+      return {
+        sharedCount: meals.length,
+        personalCount: totalPersonal,
+        totalCount: meals.length + totalPersonal,
+        renderMs: Number((t1 - t0).toFixed(1))
+      };
+    }
+
+    async function measureTestFluidity500() {
+      if (app.gasEnv !== 'TEST') {
+        throw new Error('安全保護：流暢度壓測僅限在「測試 GAS（TEST）」環境執行。');
+      }
+      const seeded = seedTest500Expenses({ sharedCount: 250, personalPerMember: 62 });
+      const metrics = { seeded, steps: {} };
+
+      const measure = (label, fn) => {
+        const s = performance.now();
+        fn();
+        metrics.steps[label] = Number((performance.now() - s).toFixed(1));
+      };
+
+      measure('switch_shared', () => switchActiveTab('SHARED'));
+      measure('filter_category_shared', () => { app.shared.categoryFilter = '用餐'; renderSharedView(); app.shared.categoryFilter = 'ALL'; renderSharedView(); });
+      measure('sort_order_shared', () => { toggleSharedSortOrder(); toggleSharedSortOrder(); });
+      measure('switch_personal_A', () => switchActiveTab('A'));
+      measure('switch_trash', () => switchActiveTab('TRASH'));
+      measure('load_more_trash', () => { app.trash.visibleLimit += CONFIG.PAGE_SIZE; renderTrashView(); });
+      measure('back_to_shared', () => switchActiveTab('SHARED'));
+
+      return metrics;
     }
 
     // ==================== 7. 操作記錄與單筆卡片修改紀錄 ====================
@@ -1324,7 +1559,7 @@
       renderTopTabs();
       if (app.activeTab === 'SHARED') renderSharedView();
       else if (app.activeTab === 'TRASH') renderTrashView();
-      else if (app.activeTab === 'SETTINGS') { renderLegendAndNicknames(); renderActivityLogs(); lucide.createIcons(); }
+      else if (app.activeTab === 'SETTINGS') { renderLegendAndNicknames(); renderGasEnvCard(); renderActivityLogs(); lucide.createIcons(); }
       else renderPersonalView();
     }
 
@@ -2459,7 +2694,7 @@
       for (let i = 0; i < items.length; i++) {
         if (items[i].uploadedUrl) out.push(items[i].uploadedUrl);
         else if (items[i].newBase64) {
-          if (!CONFIG.GAS_URL) out.push(items[i].newBase64);
+          if (!getActiveGasUrl()) out.push(items[i].newBase64);
           else {
             setStatus(`正在上傳照片 (${i + 1}/${items.length}) 至 Google 資料夾...`, 'syncing');
             const j = await postGas({ action: 'uploadReceipt', imageBase64: items[i].newBase64 });
@@ -2540,6 +2775,7 @@
     });
 
     applyThemeMode(getSavedTheme());
+    syncGasEndpoint();
     loadCache();
     onCurrencyChange();
     onPersonalCurrencyChange();

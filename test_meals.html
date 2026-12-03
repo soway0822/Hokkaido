@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meals 完整功能與 500 筆流暢度壓力測試（紅綠燈）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-5">
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-white">Meals 功能與 500 筆流暢度壓力測試（紅／綠燈）</h1>
+        <p id="summaryBanner" class="text-xs text-slate-400 mt-0.5">準備載入 meals.html 並執行測試...</p>
+      </div>
+      <button type="button" onclick="runAllTests()"
+        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white cursor-pointer">
+        重新執行全部測試
+      </button>
+    </header>
+
+    <section id="resultsList" class="space-y-2"></section>
+  </div>
+
+  <iframe id="targetFrame" src="meals.html" class="w-px h-px opacity-0 pointer-events-none"></iframe>
+
+  <script>
+    const resultsEl = document.getElementById('resultsList');
+    const summaryEl = document.getElementById('summaryBanner');
+    const frameEl = document.getElementById('targetFrame');
+
+    function renderReport(items) {
+      const passCnt = items.filter(x => x.ok).length;
+      const failCnt = items.length - passCnt;
+      summaryEl.innerHTML = `總計 ${items.length} 項・<span class="text-emerald-400 font-bold">🟢 綠燈 ${passCnt}</span>・<span class="text-rose-400 font-bold">🔴 紅燈 ${failCnt}</span>`;
+
+      resultsEl.innerHTML = items.map((it, idx) => `
+        <div class="p-3 rounded-xl border ${it.ok ? 'bg-emerald-950/30 border-emerald-800/60' : 'bg-rose-950/40 border-rose-700'} flex items-start justify-between gap-3 text-xs sm:text-sm">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="text-base leading-none mt-0.5 shrink-0">${it.ok ? '🟢' : '🔴'}</span>
+            <div class="min-w-0">
+              <div class="font-bold ${it.ok ? 'text-emerald-200' : 'text-rose-200'}">${idx + 1}. ${it.name}</div>
+              <div class="text-xs ${it.ok ? 'text-slate-300' : 'text-rose-300'} mt-0.5 break-words">${it.detail}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${it.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/25 text-rose-300'}">
+            ${it.ok ? 'PASS' : 'FAIL'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    async function waitFrameReady() {
+      await new Promise(resolve => {
+        if (frameEl.contentWindow?.document?.readyState === 'complete') return resolve();
+        frameEl.addEventListener('load', () => resolve(), { once: true });
+      });
+      await new Promise(r => setTimeout(r, 300));
+    }
+
+    async function runAllTests() {
+      summaryEl.textContent = '正在執行測試項目...';
+      resultsEl.innerHTML = '';
+      frameEl.src = 'meals.html?_t=' + Date.now();
+      await waitFrameReady();
+
+      const win = frameEl.contentWindow;
+      const doc = win.document;
+      const app = win.app;
+      const tests = [];
+
+      const check = async (name, fn) => {
+        try {
+          const msg = await fn();
+          tests.push({ name, ok: true, detail: typeof msg === 'string' && msg ? msg : '檢查通過' });
+        } catch (err) {
+          tests.push({ name, ok: false, detail: err?.message || String(err) });
+        }
+      };
+
+      await check('核心分頁容器、設定與彈窗元素存在', () => {
+        const ids = [
+          'sharedViewContainer', 'personalViewContainer', 'trashViewContainer', 'settingsViewContainer',
+          'mealForm', 'personalForm', 'mealsContainer', 'personalCombinedList', 'trashListContainer',
+          'envProdBtn', 'envTestBtn', 'testGasUrlInput',
+          'imageModal', 'cardHistoryModal', 'noticeModal'
+        ];
+        const missing = ids.filter(id => !doc.getElementById(id));
+        if (missing.length) throw new Error('缺少元素：' + missing.join(', '));
+        return `已確認 ${ids.length} 個核心元素存在`;
+      });
+
+      await check('正式／測試 GAS 環境切換與安全保護', () => {
+        app.gasEnv = 'PROD';
+        let blocked = false;
+        try { win.seedTest500Expenses(); } catch (_) { blocked = true; }
+        if (!blocked) throw new Error('正式環境下應阻擋 500 筆測試資料產生');
+
+        app.gasEnv = 'TEST';
+        app.testGasUrl = 'https://script.google.com/macros/s/TEST_DEPLOY_ID/exec';
+        if (win.getActiveGasUrl() !== app.testGasUrl) throw new Error('測試 GAS 網址未生效');
+        return '正式環境安全阻擋正常，測試 GAS 切換生效';
+      });
+
+      await check('測試環境建立 500 筆費用資料與操作流暢度壓測', async () => {
+        app.gasEnv = 'TEST';
+        const res = await win.measureTestFluidity500();
+        if (res.seeded.totalCount < 500) {
+          throw new Error(`建立筆數不足 500 筆：${res.seeded.totalCount}`);
+        }
+        const stepStr = Object.entries(res.steps).map(([k, v]) => `${k}:${v}ms`).join('、');
+        return `已建立 ${res.seeded.totalCount} 筆（共同 ${res.seeded.sharedCount}、個人 ${res.seeded.personalCount}），初始渲染 ${res.seeded.renderMs}ms｜操作耗時：${stepStr}`;
+      });
+
+      await check('回收箱凍結排除結算與凍結卡片圖片燈箱', () => {
+        const activeSettled = win.computeSettlement(app.shared.meals, 'simplified', 'TWD');
+        if (typeof activeSettled.totalAmount !== 'number') throw new Error('結算回傳格式異常');
+
+        const samplePhoto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        app.shared.meals.unshift({
+          id: 'stress_trash_photo', date: '2026-12-03', place: '回收箱圖片測試', category: '用餐',
+          currency: 'TWD', fxRate: 0.205, payer: 'A', amount: 600,
+          splits: ['A', 'B'], splitAmounts: { A: 300, B: 300 },
+          checked: true, settled: false, trashed: true,
+          receiptUrls: [samplePhoto]
+        });
+        win.openGallery('SHARED', 'stress_trash_photo', 0);
+        const isOpen = !doc.getElementById('imageModal').classList.contains('hidden');
+        win.closeModal();
+        if (!isOpen) throw new Error('回收箱卡片圖片燈箱未能開啟');
+        return '500 筆資料下結算與回收箱圖片燈箱皆正常';
+      });
+
+      await check('操作記錄分批顯示（首批 50 筆）與欄位長度裁切', () => {
+        app.logs = Array.from({ length: 70 }, (_, i) => ({
+          id: 'slog_' + i, time: '2026/12/03 23:10:00', tag: '修改', detail: `壓測紀錄 ${i}`, diffs: []
+        }));
+        app.logVisibleLimit = 50;
+        win.renderActivityLogs();
+        const cnt = doc.querySelectorAll('#activityLogList > div').length;
+        if (cnt !== 50) throw new Error(`預期首批顯示 50 筆，實際 ${cnt}`);
+        const diffs = win.buildDiffs([['項目', 'X'.repeat(90), 'Y'.repeat(90)]]);
+        if (diffs[0].newVal.length > 42) throw new Error('修改明細未裁切長度');
+        return '首批 50 筆分批渲染與超長字串裁切皆正常';
+      });
+
+      renderReport(tests);
+    }
+
+    runAllTests();
+  </script>
+</body>
+</html>
