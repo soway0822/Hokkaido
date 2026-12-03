@@ -50,9 +50,15 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">多人分帳與個人記帳系統</h1>
-          <div class="flex items-center gap-1.5 text-xs text-slate-500">
+          <div class="flex items-center gap-2 text-xs text-slate-500">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="syncStatus" class="truncate">正在連線 Google 雲端資料夾...</span>
+            <div id="cloudLoadProgressWrap" class="hidden items-center gap-1.5 shrink-0">
+              <div class="w-20 sm:w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="cloudLoadProgressBar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-300"></div>
+              </div>
+              <span id="cloudLoadProgressText" class="font-mono text-[10px] font-semibold text-indigo-600">0%</span>
+            </div>
           </div>
         </div>
       </div>
@@ -584,6 +590,27 @@
         </p>
       </section>
     </div>
+
+    <!-- 操作記錄檢視區塊（預設收合） -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <button type="button" onclick="toggleCollapsible('activityLogBody', 'activityLogChevron')"
+        class="w-full px-5 py-4 bg-slate-50/90 hover:bg-slate-100/80 transition flex items-center justify-between gap-3 cursor-pointer text-left">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="scroll-text" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          <div class="min-w-0">
+            <h2 class="font-bold text-slate-800 text-base truncate">操作記錄檢視</h2>
+            <p id="activityLogSummary" class="text-xs text-slate-500 truncate">共 0 筆操作記錄（點擊展開／收合）</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <i id="activityLogChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200"></i>
+        </div>
+      </button>
+
+      <div id="activityLogBody" class="hidden border-t border-slate-100 p-5 space-y-2.5">
+        <div id="activityLogList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
   </section>
 
   <!-- 多張照片燈箱檢視 Modal -->
@@ -707,6 +734,8 @@
       categories: [...DEFAULT_CATEGORIES],
       meals: []
     };
+    let deletedMealIds = [];
+    let deletedPersonalIds = [];
 
     // 個人記帳獨立狀態（對應雲端獨立 personal_expenses.json）
     let personalState = {
@@ -1203,6 +1232,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-lg ${theme.activeBadge} text-xs font-bold flex items-center justify-center shrink-0">${m}</span>
             <input type="text" id="nick_${m}" value="${escapeHtml(val)}" placeholder="${m} 暱稱（選填）"
+              oninput="applyMembersFromInputs(false)"
               class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 ${theme.inputRing}" />
           </div>
         `;
@@ -1604,17 +1634,38 @@
       return finalUrls;
     }
 
-    // ==================== 成員暱稱更新 ====================
-    async function saveMembers() {
-      state.members = {
+    // ==================== 成員暱稱更新（支援輸入防抖與批次同步） ====================
+    function applyMembersFromInputs(immediate = false) {
+      const oldMembersStr = Object.values(state.members).join('、');
+      const nextMembers = {
         A: document.getElementById('nick_A').value.trim() || 'A',
         B: document.getElementById('nick_B').value.trim() || 'B',
         C: document.getElementById('nick_C').value.trim() || 'C',
         D: document.getElementById('nick_D').value.trim() || 'D'
       };
-      renderAll();
+      const newMembersStr = Object.values(nextMembers).join('、');
+      state.members = nextMembers;
+      saveLocalCache();
+      renderTopTabs();
       if (MEMBERS.includes(activeTab)) renderPersonalView();
-      await syncStateToCloud();
+      if (immediate) {
+        const prevMap = {};
+        oldMembersStr.split('、').forEach((v, idx) => { prevMap[MEMBERS[idx]] = v; });
+        const memDiffs = buildFieldDiffs(MEMBERS.map(m => [`成員 ${m} 暱稱`, prevMap[m] || m, nextMembers[m]]));
+        recordActivityLog('修改', '更新成員暱稱設定', {
+          oldValue: oldMembersStr,
+          newValue: newMembersStr,
+          diffs: memDiffs
+        });
+        renderAll();
+        syncStateToCloud();
+      } else {
+        scheduleDebouncedSharedSync(700);
+      }
+    }
+
+    async function saveMembers() {
+      applyMembersFromInputs(true);
     }
 
     // ==================== 共同分帳 CRUD ====================
@@ -1738,10 +1789,31 @@
           receiptUrl: finalUrls[0] || ''
         };
 
+        const wasEditing = Boolean(editId);
+        let oldMealSummary = '';
+        let mealDiffs = [];
+        const newMealSummary = `${date}｜${category}｜${place}｜${formatMoney(amount, currency)} (${currency})`;
+
         if (editId) {
           const idx = state.meals.findIndex(m => m.id === editId);
           if (idx !== -1) {
-            state.meals[idx] = { ...state.meals[idx], ...recordPayload };
+            const prev = state.meals[idx];
+            const prevCurr = prev.currency === 'JPY' ? 'JPY' : 'TWD';
+            oldMealSummary = `${prev.date}｜${prev.category || '用餐'}｜${prev.place}｜${formatMoney(prev.amount, prevCurr)} (${prevCurr})`;
+            const prevSplitsStr = (Array.isArray(prev.splits) ? prev.splits : []).map(memberName).join('、');
+            const nextSplitsStr = selectedSplits.map(memberName).join('、');
+            mealDiffs = buildFieldDiffs([
+              ['日期', prev.date, date],
+              ['類別', prev.category || '用餐', category],
+              ['地點／項目', prev.place, place],
+              ['幣別', prevCurr, currency],
+              ['金額', formatMoney(prev.amount, prevCurr), formatMoney(amount, currency)],
+              ['匯率', Number(prev.fxRate || currentThreeDayAvgRate).toFixed(4), Number(fxRate).toFixed(4)],
+              ['墊付人', memberName(prev.payer), memberName(selectedPayer)],
+              ['分攤人員', prevSplitsStr, nextSplitsStr],
+              ['照片數量', `${getRecordPhotos(prev).length} 張`, `${finalUrls.length} 張`]
+            ]);
+            state.meals[idx] = { ...prev, ...recordPayload };
           }
         } else {
           state.meals.unshift({
@@ -1751,7 +1823,15 @@
           });
         }
 
-        const wasEditing = Boolean(editId);
+        if (wasEditing) {
+          recordActivityLog('修改', `共同分帳：${place}`, {
+            oldValue: oldMealSummary,
+            newValue: newMealSummary,
+            diffs: mealDiffs
+          });
+        } else {
+          recordActivityLog('新增', `共同分帳：${newMealSummary}`);
+        }
         cancelEdit();
         renderAll();
         await syncStateToCloud();
@@ -1767,28 +1847,34 @@
       }
     });
 
-    async function toggleMealChecked(id) {
+    function toggleMealChecked(id) {
       const target = state.meals.find(m => m.id === id);
       if (!target || target.settled) return;
+      const prevChecked = !target.checked;
       target.checked = !target.checked;
+      recordActivityLog('修改', `共同分帳勾選：${target.place || target.date}`, { oldValue: prevChecked ? '已勾選' : '未勾選', newValue: target.checked ? '已勾選' : '未勾選' });
       renderAll();
-      await syncStateToCloud();
+      scheduleDebouncedSharedSync(600);
     }
 
-    async function toggleMealSettled(id) {
+    function toggleMealSettled(id) {
       const target = state.meals.find(m => m.id === id);
       if (target) {
+        const prevSettled = !Boolean(target.settled);
         target.settled = !Boolean(target.settled);
+        recordActivityLog('修改', `共同分帳結清狀態：${target.place || target.date}`, { oldValue: prevSettled ? '已結清' : '未結清', newValue: target.settled ? '已結清' : '未結清' });
         renderAll();
         if (MEMBERS.includes(activeTab)) renderPersonalView();
-        await syncStateToCloud();
+        scheduleDebouncedSharedSync(600);
       }
     }
 
-    async function toggleAllMeals(checked) {
-      state.meals.forEach(m => { m.checked = checked; });
+    function toggleAllMeals(checked) {
+      state.meals.forEach(m => {
+        if (!m.settled) m.checked = checked;
+      });
       renderAll();
-      await syncStateToCloud();
+      scheduleDebouncedSharedSync(600);
     }
 
     async function deleteMeal(id) {
@@ -1796,7 +1882,9 @@
       if (!target || target.settled) return;
       const confirmed = await showConfirm('確定要刪除這筆共同分帳紀錄嗎？刪除後將同步更新雲端帳本。', '刪除分帳紀錄', '確認刪除', 'danger');
       if (!confirmed) return;
+      recordActivityLog('刪除', `共同分帳：${target.date || ''}｜${target.place || id}｜${formatMoney(target.amount || 0, target.currency || 'TWD')}`);
       state.meals = state.meals.filter(m => m.id !== id);
+      if (!deletedMealIds.includes(id)) deletedMealIds.push(id);
       if (document.getElementById('editingMealId').value === id) {
         cancelEdit();
       }
@@ -2367,11 +2455,28 @@
           receiptUrl: finalUrls[0] || ''
         };
 
+        const wasPersonalEditing = Boolean(editId);
+        let oldPersonalSummary = '';
+        let personalDiffs = [];
+        const newPersonalSummary = `${memberTabDisplay(memberCode)}｜${date}｜${category}｜${title}｜${formatMoney(amount, currency)} (${currency})`;
+
         if (editId) {
           const idx = personalState.records[memberCode].findIndex(r => r.id === editId);
           if (idx !== -1) {
+            const prevRec = personalState.records[memberCode][idx];
+            const prevCurr = prevRec.currency === 'JPY' ? 'JPY' : 'TWD';
+            oldPersonalSummary = `${memberTabDisplay(memberCode)}｜${prevRec.date}｜${prevRec.category || '用餐'}｜${prevRec.title}｜${formatMoney(prevRec.amount, prevCurr)} (${prevCurr})`;
+            personalDiffs = buildFieldDiffs([
+              ['日期', prevRec.date, date],
+              ['類別', prevRec.category || '用餐', category],
+              ['項目', prevRec.title, title],
+              ['幣別', prevCurr, currency],
+              ['金額', formatMoney(prevRec.amount, prevCurr), formatMoney(amount, currency)],
+              ['匯率', Number(prevRec.fxRate || currentThreeDayAvgRate).toFixed(4), Number(fxRate).toFixed(4)],
+              ['照片數量', `${getRecordPhotos(prevRec).length} 張`, `${finalUrls.length} 張`]
+            ]);
             personalState.records[memberCode][idx] = {
-              ...personalState.records[memberCode][idx],
+              ...prevRec,
               ...payload
             };
           }
@@ -2382,7 +2487,15 @@
           });
         }
 
-        const wasPersonalEditing = Boolean(editId);
+        if (wasPersonalEditing) {
+          recordActivityLog('修改', `個人記帳：${title}`, {
+            oldValue: oldPersonalSummary,
+            newValue: newPersonalSummary,
+            diffs: personalDiffs
+          });
+        } else {
+          recordActivityLog('新增', `個人記帳：${newPersonalSummary}`);
+        }
         cancelPersonalEdit();
         renderPersonalView();
         await syncPersonalToCloud();
@@ -2404,7 +2517,9 @@
       const confirmed = await showConfirm('確定要刪除這筆個人支出紀錄嗎？', '刪除個人支出', '確認刪除', 'danger');
       if (!confirmed) return;
 
+      recordActivityLog('刪除', `個人記帳：${memberTabDisplay(memberCode)}｜紀錄 ID: ${recId}`);
       personalState.records[memberCode] = (personalState.records[memberCode] || []).filter(r => r.id !== recId);
+      if (!deletedPersonalIds.includes(recId)) deletedPersonalIds.push(recId);
       if (document.getElementById('editingPersonalId').value === recId) {
         cancelPersonalEdit();
       }
@@ -2891,47 +3006,121 @@
       } catch (_) {}
     }
 
+    function setCloudProgress(percent, visible = true) {
+      const wrap = document.getElementById('cloudLoadProgressWrap');
+      const bar = document.getElementById('cloudLoadProgressBar');
+      const text = document.getElementById('cloudLoadProgressText');
+      if (!wrap || !bar || !text) return;
+
+      if (!visible) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('inline-flex');
+        bar.style.width = '0%';
+        text.textContent = '0%';
+        return;
+      }
+
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      wrap.classList.remove('hidden');
+      wrap.classList.add('inline-flex');
+      bar.style.width = `${clamped}%`;
+      text.textContent = `${clamped}%`;
+    }
+
+    function mergeMealsArrays(localMeals, cloudMeals) {
+      const map = new Map();
+      (Array.isArray(cloudMeals) ? cloudMeals : []).forEach(m => {
+        if (m && m.id) map.set(m.id, m);
+      });
+      (Array.isArray(localMeals) ? localMeals : []).forEach(m => {
+        if (m && m.id && !map.has(m.id)) {
+          map.set(m.id, m);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function mergePersonalRecords(localRecs, cloudRecs) {
+      const result = { A: [], B: [], C: [], D: [] };
+      MEMBERS.forEach(m => {
+        const seen = new Set();
+        const merged = [];
+        (Array.isArray(cloudRecs && cloudRecs[m]) ? cloudRecs[m] : []).forEach(r => {
+          if (r && r.id && !seen.has(r.id)) {
+            seen.add(r.id);
+            merged.push(r);
+          }
+        });
+        (Array.isArray(localRecs && localRecs[m]) ? localRecs[m] : []).forEach(r => {
+          if (r && r.id && !seen.has(r.id)) {
+            seen.add(r.id);
+            merged.push(r);
+          }
+        });
+        result[m] = merged;
+      });
+      return result;
+    }
+
     async function loadAllFromCloud(showAlert = false) {
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('你的_GAS_')) {
+        setCloudProgress(0, false);
         setStatus('尚未填入 GAS 網址（目前僅使用本機快取）', 'warn');
         renderAll();
         if (MEMBERS.includes(activeTab)) renderPersonalView();
         return;
       }
-      setStatus('正在讀取雲端資料（共同分帳＋個人記帳）...', 'syncing');
+      setStatus('讀取雲端進度', 'syncing');
+      setCloudProgress(15, true);
+
       try {
-        const [sharedRes, personalRes] = await Promise.all([
-          fetch(GAS_WEB_APP_URL),
-          fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'getPersonalState' })
-          }).catch(() => null)
-        ]);
+        const sharedPromise = fetch(GAS_WEB_APP_URL).then(async (res) => {
+          const json = await res.json();
+          setCloudProgress(55, true);
+          return json;
+        });
 
-        const sharedJson = await sharedRes.json();
-        if (sharedJson.ok && sharedJson.data) {
-          state = normalizeStateData(sharedJson.data);
+        const personalPromise = fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getPersonalState' })
+        }).then(async (res) => {
+          const json = await res.json();
+          setCloudProgress(85, true);
+          return json;
+        }).catch(() => null);
+
+        const [sharedJson, personalJson] = await Promise.all([sharedPromise, personalPromise]);
+        loadActivityLogsFromCloud();
+
+        if (sharedJson && sharedJson.ok && sharedJson.data) {
+          const cloudNormalized = normalizeStateData(sharedJson.data);
+          state = {
+            ...cloudNormalized,
+            meals: mergeMealsArrays(state.meals, cloudNormalized.meals)
+          };
         } else {
-          throw new Error(sharedJson.error || '讀取共同分帳失敗');
+          throw new Error((sharedJson && sharedJson.error) || '讀取共同分帳失敗');
         }
 
-        if (personalRes) {
-          try {
-            const pJson = await personalRes.json();
-            if (pJson.ok && pJson.data) {
-              personalState = normalizePersonalData(pJson.data);
-            }
-          } catch (_) {}
+        if (personalJson && personalJson.ok && personalJson.data) {
+          const cloudP = normalizePersonalData(personalJson.data);
+          personalState = {
+            records: mergePersonalRecords(personalState.records, cloudP.records)
+          };
         }
 
+        setCloudProgress(100, true);
         saveLocalCache();
         renderAll();
         if (MEMBERS.includes(activeTab)) renderPersonalView();
         setStatus('已與 Google 共用資料夾同步', 'ok');
+        setTimeout(() => setCloudProgress(0, false), 900);
+
         if (showAlert) {
           await showNotice('已同步最新雲端資料（共同分帳與個人記帳）。', '同步完成');
         }
       } catch (err) {
+        setCloudProgress(0, false);
         setStatus('雲端讀取失敗，顯示本機快取', 'warn');
         renderAll();
         if (MEMBERS.includes(activeTab)) renderPersonalView();
@@ -2941,13 +3130,47 @@
       }
     }
 
-    async function syncStateToCloud() {
+    let sharedSyncTimer = null;
+    let isSharedSyncInFlight = false;
+    let hasQueuedSharedSync = false;
+
+    function scheduleDebouncedSharedSync(delayMs = 600) {
       saveLocalCache();
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('你的_GAS_')) {
+        setCloudProgress(0, false);
         setStatus('已存至本機快取（未設定 GAS 網址）', 'warn');
         return;
       }
-      setStatus('正在同步共同分帳至 Google 資料夾...', 'syncing');
+      setStatus('同步進度（等待合併）', 'syncing');
+      setCloudProgress(20, true);
+      if (sharedSyncTimer) {
+        clearTimeout(sharedSyncTimer);
+      }
+      sharedSyncTimer = setTimeout(() => {
+        sharedSyncTimer = null;
+        syncStateToCloud();
+      }, delayMs);
+    }
+
+    async function syncStateToCloud() {
+      if (sharedSyncTimer) {
+        clearTimeout(sharedSyncTimer);
+        sharedSyncTimer = null;
+      }
+      saveLocalCache();
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('你的_GAS_')) {
+        setCloudProgress(0, false);
+        setStatus('已存至本機快取（未設定 GAS 網址）', 'warn');
+        return;
+      }
+      if (isSharedSyncInFlight) {
+        hasQueuedSharedSync = true;
+        return;
+      }
+
+      isSharedSyncInFlight = true;
+      setStatus('同步進度', 'syncing');
+      setCloudProgress(35, true);
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
@@ -2955,37 +3178,96 @@
             action: 'saveState',
             members: state.members,
             categories: state.categories,
-            meals: state.meals
+            meals: state.meals,
+            deletedMealIds: deletedMealIds
           })
         });
+        setCloudProgress(80, true);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || '同步失敗');
+
+        deletedMealIds = [];
+        if (json.data && Array.isArray(json.data.meals)) {
+          const cloudNormalized = normalizeStateData(json.data);
+          state = cloudNormalized;
+          saveLocalCache();
+          renderAll();
+        }
+
+        setCloudProgress(100, true);
         setStatus('已同步至 Google 共用資料夾', 'ok');
+        setTimeout(() => {
+          if (!isSharedSyncInFlight && !sharedSyncTimer) {
+            setCloudProgress(0, false);
+          }
+        }, 900);
       } catch (err) {
+        setCloudProgress(0, false);
         setStatus('雲端同步失敗（已保留在本機快取）', 'warn');
+      } finally {
+        isSharedSyncInFlight = false;
+        if (hasQueuedSharedSync) {
+          hasQueuedSharedSync = false;
+          syncStateToCloud();
+        }
       }
     }
+
+    window.addEventListener('beforeunload', () => {
+      if (sharedSyncTimer) {
+        clearTimeout(sharedSyncTimer);
+        sharedSyncTimer = null;
+        saveLocalCache();
+        if (GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('你的_GAS_') && navigator.sendBeacon) {
+          const payload = JSON.stringify({
+            action: 'saveState',
+            members: state.members,
+            categories: state.categories,
+            meals: state.meals
+          });
+          navigator.sendBeacon(GAS_WEB_APP_URL, payload);
+        }
+      }
+    });
 
     // 個人記帳獨立儲存至 personal_expenses.json
     async function syncPersonalToCloud() {
       saveLocalCache();
       if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('你的_GAS_')) {
+        setCloudProgress(0, false);
         setStatus('個人記帳已存至本機快取', 'warn');
         return;
       }
-      setStatus('正在同步個人記帳至 personal_expenses.json...', 'syncing');
+      setStatus('同步進度', 'syncing');
+      setCloudProgress(35, true);
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           body: JSON.stringify({
             action: 'savePersonalState',
-            records: personalState.records
+            records: personalState.records,
+            deletedPersonalIds: deletedPersonalIds
           })
         });
+        setCloudProgress(80, true);
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || '同步個人記帳失敗');
+
+        deletedPersonalIds = [];
+        if (json.data && json.data.records) {
+          personalState = normalizePersonalData(json.data);
+          saveLocalCache();
+        }
+
+        setCloudProgress(100, true);
         setStatus('已同步 personal_expenses.json 至雲端', 'ok');
+        setTimeout(() => {
+          if (!isSharedSyncInFlight && !sharedSyncTimer) {
+            setCloudProgress(0, false);
+          }
+        }, 900);
       } catch (err) {
+        setCloudProgress(0, false);
         setStatus('個人記帳雲端同步失敗（已保留在本機快取）', 'warn');
       }
     }
@@ -3061,6 +3343,7 @@
         saveLocalCache();
         renderAll();
         if (MEMBERS.includes(activeTab)) renderPersonalView();
+        recordActivityLog('修改', '還原雲端快照', { oldValue: '還原前狀態', newValue: `${dateStamp} 快照` });
         setStatus(`已還原至 ${dateStamp} 全站快照`, 'ok');
         await showNotice(`已成功將共同分帳與個人記帳還原至「${dateStamp}」的快照！`, '還原完成');
       } catch (err) {
@@ -3071,8 +3354,187 @@
       }
     }
 
+    const ACTIVITY_LOG_KEY = 'abcd_activity_logs_v1';
+    const ACTIVITY_LOG_MAX = 10000;
+    let activityLogs = [];
+
+    function loadActivityLogs() {
+      try {
+        const raw = localStorage.getItem(ACTIVITY_LOG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) activityLogs = parsed;
+        }
+      } catch (_) {}
+    }
+
+    function saveActivityLogs() {
+      try {
+        localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(activityLogs.slice(0, ACTIVITY_LOG_MAX)));
+      } catch (_) {}
+    }
+
+    function mergeActivityLogs(localList, cloudList) {
+      const map = new Map();
+      (Array.isArray(cloudList) ? cloudList : []).forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(localList) ? localList : []).forEach(item => {
+        if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values())
+        .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')))
+        .slice(0, ACTIVITY_LOG_MAX);
+    }
+
+    async function syncActivityLogsToCloud() {
+      saveActivityLogs();
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('你的_GAS_')) return;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'saveActivityLogs',
+            logs: activityLogs.slice(0, ACTIVITY_LOG_MAX)
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.logs)) {
+          activityLogs = mergeActivityLogs(activityLogs, json.logs);
+          saveActivityLogs();
+          renderActivityLogs();
+        }
+      } catch (_) {}
+    }
+
+    async function loadActivityLogsFromCloud() {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('你的_GAS_')) return;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getActivityLogs' })
+        });
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.logs)) {
+          activityLogs = mergeActivityLogs(activityLogs, json.logs);
+          saveActivityLogs();
+          renderActivityLogs();
+        }
+      } catch (_) {}
+    }
+
+    function normalizeOpTag(tag) {
+      if (tag === '新增' || tag === '修改' || tag === '刪除') return tag;
+      if (String(tag || '').includes('刪除')) return '刪除';
+      if (String(tag || '').includes('新增')) return '新增';
+      return '修改';
+    }
+
+    function buildFieldDiffs(pairs) {
+      const diffs = [];
+      (pairs || []).forEach(([field, oldVal, newVal]) => {
+        const o = String(oldVal ?? '');
+        const n = String(newVal ?? '');
+        if (o !== n) {
+          diffs.push({ field, oldVal: o, newVal: n });
+        }
+      });
+      return diffs;
+    }
+
+    function recordActivityLog(opTag, detail, changeInfo = null) {
+      const tag = normalizeOpTag(opTag);
+      const now = new Date();
+      const timeStr = now.toLocaleString('zh-TW', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      activityLogs.unshift({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        time: timeStr,
+        tag,
+        detail: detail || '',
+        oldValue: changeInfo && changeInfo.oldValue !== undefined ? String(changeInfo.oldValue) : '',
+        newValue: changeInfo && changeInfo.newValue !== undefined ? String(changeInfo.newValue) : '',
+        diffs: Array.isArray(changeInfo && changeInfo.diffs) ? changeInfo.diffs : []
+      });
+      if (activityLogs.length > ACTIVITY_LOG_MAX) {
+        activityLogs = activityLogs.slice(0, ACTIVITY_LOG_MAX);
+      }
+      saveActivityLogs();
+      renderActivityLogs();
+      syncActivityLogsToCloud();
+    }
+
+    function getOpTagBadgeClass(tag) {
+      if (tag === '新增') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (tag === '刪除') return 'bg-rose-50 text-rose-700 border-rose-200';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    function renderActivityLogs() {
+      const summaryEl = document.getElementById('activityLogSummary');
+      const listEl = document.getElementById('activityLogList');
+      if (!summaryEl || !listEl) return;
+
+      summaryEl.textContent = `共 ${activityLogs.length} 筆操作記錄（預設收合，點擊展開檢視）`;
+      if (activityLogs.length === 0) {
+        listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-400">目前尚無操作記錄。</div>';
+        return;
+      }
+
+      listEl.innerHTML = activityLogs.map(entry => {
+        const tag = normalizeOpTag(entry.tag || entry.type);
+        const badgeCls = getOpTagBadgeClass(tag);
+        const diffs = Array.isArray(entry.diffs) ? entry.diffs : [];
+
+        let diffHtml = '';
+        if (tag === '修改') {
+          if (diffs.length > 0) {
+            diffHtml = `
+              <div class="mt-1.5 space-y-1 bg-white px-2.5 py-2 rounded-lg border border-slate-200/80 text-[11px]">
+                ${diffs.map(d => `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold text-slate-500">${escapeHtml(d.field)}：</span>
+                    <span class="line-through text-rose-600 font-mono break-all">${escapeHtml(d.oldVal || '（空）')}</span>
+                    <span class="text-slate-400 font-bold">&gt;</span>
+                    <span class="text-emerald-700 font-mono font-semibold break-all">${escapeHtml(d.newVal || '（空）')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          } else if (entry.oldValue || entry.newValue) {
+            diffHtml = `
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+                <span class="line-through text-rose-600 font-mono break-all">${escapeHtml(entry.oldValue || '（空）')}</span>
+                <span class="text-slate-400 font-bold">&gt;</span>
+                <span class="text-emerald-700 font-mono font-semibold break-all">${escapeHtml(entry.newValue || '（空）')}</span>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-[11px] text-slate-400">${escapeHtml(entry.time)}</span>
+              <span class="px-2 py-0.5 rounded-md font-bold text-[11px] border ${badgeCls}">${escapeHtml(tag)}</span>
+            </div>
+            <p class="text-slate-700 break-words">${escapeHtml(entry.detail)}</p>
+            ${diffHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
     // 初始化載入並套用預設分頁
     loadLocalCache();
+    loadActivityLogs();
+    renderActivityLogs();
     onCurrencyChange();
     onPersonalCurrencyChange();
     const initialTab = getSavedDefaultTab();
