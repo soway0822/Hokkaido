@@ -72,6 +72,8 @@
             lastErr = 'contentWindow 為 null';
           } else if (!w.document) {
             lastErr = 'contentWindow.document 為 null';
+          } else if (w.__mealsInitError) {
+            lastErr = '初始化例外：' + w.__mealsInitError;
           } else if (!w.app) {
             lastErr = 'window.app 尚未掛載';
           } else if (typeof w.switchActiveTab !== 'function') {
