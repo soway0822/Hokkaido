@@ -499,7 +499,7 @@
 
   <!-- 分頁四：獨立設定頁面 -->
   <section id="settingsViewContainer" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <div class="grid grid-cols-1 gap-6 items-start">
       <section class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
         <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
           <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i>
@@ -510,55 +510,7 @@
           class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition cursor-pointer">更新成員暱稱並同步</button>
       </section>
 
-      <section id="gasEnvCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3.5">
-        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-          <div class="flex items-center gap-2">
-            <i data-lucide="server-cog" class="w-4 h-4 text-emerald-600"></i>
-            <h2 class="font-bold text-slate-800 text-base">GAS 環境切換（正式／測試）</h2>
-          </div>
-          <span id="gasEnvBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">正式環境</span>
-        </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="envProdBtn" onclick="switchGasEnvironment('PROD')"
-            class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
-            <span>正式 GAS</span>
-          </button>
-          <button type="button" id="envTestBtn" onclick="switchGasEnvironment('TEST')"
-            class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
-            <span>測試 GAS</span>
-          </button>
-        </div>
-
-        <div>
-          <label for="testGasUrlInput" class="block text-xs font-semibold text-slate-500 mb-1">測試用 GAS Web App 網址（/exec）</label>
-          <div class="flex items-center gap-2">
-            <input type="url" id="testGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
-              oninput="saveTestGasUrl(this.value)"
-              class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
-            <button type="button" onclick="applyAndSyncGasEnv()"
-              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer shrink-0">
-              套用並同步
-            </button>
-          </div>
-        </div>
-        <div id="stressTest500Bar" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-amber-800">測試環境壓測工具：</span>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="runStress500Btn" onclick="runStressTest500FromUi()"
-              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
-              產生 500 筆費用資料並測流暢度
-            </button>
-            <button type="button" id="clearStress500Btn" onclick="clearStressTest500FromUi()"
-              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
-              清除 500 筆壓測資料
-            </button>
-          </div>
-        </div>
-        <p class="text-xs text-slate-500 leading-relaxed">
-          切換至「測試 GAS」後，系統會改向測試部署網址讀寫資料，避免測試操作影響正式 Google 共用資料夾。
-        </p>
-      </section>
 
 
     </div>
@@ -653,7 +605,94 @@
         </p>
       </div>
     </section>
+
+    <section id="gasEnvCard" class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+      <button type="button" id="gasEnvToggleBtn" onclick="handleGasEnvToggle()"
+        class="w-full px-5 py-4 bg-slate-50/90 hover:bg-slate-100/80 transition flex items-center justify-between gap-3 cursor-pointer text-left">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="server-cog" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-bold text-slate-800 text-base truncate">GAS 環境切換（正式／測試）</h2>
+              <span id="gasEnvBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">正式環境</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">切換正式或測試 GAS 端點與壓測工具（點擊展開／收合）</p>
+          </div>
+        </div>
+        <i id="gasEnvCardChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+      </button>
+      <div id="gasEnvCardBody" class="hidden border-t border-slate-100 p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="envProdBtn" onclick="switchGasEnvironment('PROD')"
+            class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>正式 GAS</span>
+          </button>
+          <button type="button" id="envTestBtn" onclick="switchGasEnvironment('TEST')"
+            class="py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>測試 GAS</span>
+          </button>
+        </div>
+
+        <div>
+          <label for="testGasUrlInput" class="block text-xs font-semibold text-slate-500 mb-1">測試用 GAS Web App 網址（/exec）</label>
+          <div class="flex items-center gap-2">
+            <input type="url" id="testGasUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+              oninput="saveTestGasUrl(this.value)"
+              class="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            <button type="button" onclick="applyAndSyncGasEnv()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+              套用並同步
+            </button>
+          </div>
+        </div>
+        <div id="stressTest500Bar" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-amber-800">測試環境壓測工具：</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="runStress500Btn" onclick="runStressTest500FromUi()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+              產生 500 筆費用資料並測流暢度
+            </button>
+            <button type="button" id="clearStress500Btn" onclick="clearStressTest500FromUi()"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+              清除 500 筆壓測資料
+            </button>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          切換至「測試 GAS」後，系統會改向測試部署網址讀寫資料，避免測試操作影響正式 Google 共用資料夾。
+        </p>
+      </div>
+    </section>
   </section>
+
+  <!-- GAS 環境切換密碼驗證彈窗 -->
+  <div id="gasEnvPassModal" onclick="closeGasEnvPassModal()"
+    class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1 space-y-1">
+          <h3 class="text-sm font-bold text-slate-900">GAS 環境切換密碼驗證</h3>
+          <p class="text-xs text-slate-500">展開「GAS 環境切換（正式／測試）」前請輸入管理密碼。</p>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <label for="gasEnvPassInput" class="block text-xs font-semibold text-slate-600">管理密碼</label>
+        <input type="password" id="gasEnvPassInput" autocomplete="off" placeholder="請輸入密碼"
+          onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitGasEnvPassword(); }"
+          class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+        <p id="gasEnvPassError" class="hidden text-xs font-semibold text-rose-600">密碼錯誤，請重新輸入。</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeGasEnvPassModal()"
+          class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">取消</button>
+        <button type="button" onclick="submitGasEnvPassword()"
+          class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl cursor-pointer">確認展開</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 單筆費用修改紀錄彈窗 -->
   <div id="cardHistoryModal" onclick="closeCardHistoryModal()"
@@ -1562,6 +1601,65 @@
       } catch (err) {
         await showNotice(err.message, '清除提示');
       }
+    }
+
+    // ==================== 6D. GAS 環境切換密碼保護 ====================
+    const GAS_ENV_PASSCODE = '0939830382';
+    let gasEnvUnlocked = false;
+
+    function openGasEnvPassModal() {
+      const modal = document.getElementById('gasEnvPassModal');
+      const inp = document.getElementById('gasEnvPassInput');
+      const err = document.getElementById('gasEnvPassError');
+      if (!modal || !inp) return;
+      if (err) err.classList.add('hidden');
+      inp.value = '';
+      modal.classList.remove('hidden');
+      refreshIcons();
+      setTimeout(() => inp.focus(), 30);
+    }
+
+    function closeGasEnvPassModal() {
+      const modal = document.getElementById('gasEnvPassModal');
+      const err = document.getElementById('gasEnvPassError');
+      if (err) err.classList.add('hidden');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function unlockGasEnvCard(passcode) {
+      if (String(passcode ?? '').trim() !== GAS_ENV_PASSCODE) return false;
+      gasEnvUnlocked = true;
+      closeGasEnvPassModal();
+      const body = document.getElementById('gasEnvCardBody');
+      const chev = document.getElementById('gasEnvCardChevron');
+      if (body && body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        if (chev) chev.classList.add('rotate-180');
+      }
+      renderGasEnvCard();
+      refreshIcons();
+      return true;
+    }
+
+    function submitGasEnvPassword() {
+      const inp = document.getElementById('gasEnvPassInput');
+      const err = document.getElementById('gasEnvPassError');
+      const ok = unlockGasEnvCard(inp ? inp.value : '');
+      if (!ok && err) {
+        err.classList.remove('hidden');
+        if (inp) { inp.select(); inp.focus(); }
+      }
+    }
+
+    function handleGasEnvToggle() {
+      const body = document.getElementById('gasEnvCardBody');
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden && !gasEnvUnlocked) {
+        openGasEnvPassModal();
+        return;
+      }
+      toggleCollapsible('gasEnvCardBody', 'gasEnvCardChevron');
     }
 
     // ==================== 7. 操作記錄與單筆卡片修改紀錄 ====================
