@@ -30,7 +30,9 @@
     html.dark header { background-color: rgba(15, 23, 42, 0.95) !important; border-color: #1e293b !important; }
     html.dark header .bg-slate-50\/90 { background-color: rgba(15, 23, 42, 0.9) !important; border-color: #1e293b !important; }
     html.dark .bg-white,
-    html.dark .bg-white\/95 { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9; }
+    html.dark .bg-white\/95 { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9; }
+    html.dark article.bg-slate-50 { background-color: #1e293b !important; border-color: #475569 !important; }
+    html.dark article.bg-slate-200\/95 { background-color: #0b1324 !important; border-color: #64748b !important; }
     html.dark .bg-slate-50,
     html.dark .bg-slate-50\/90,
     html.dark .bg-slate-50\/80,
@@ -2020,7 +2022,7 @@
             ${photos.map((u, i) => `<button type="button" onclick="openGallery('SHARED','${meal.id}',${i})" title="點擊檢視大圖" class="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-200 hover:border-indigo-400 transition cursor-zoom-in shrink-0 group"><img src="${u}" alt="照片 ${i + 1}" class="w-full h-full object-cover" /><span class="absolute bottom-0 right-0 px-1 rounded-tl bg-slate-900/75 text-[9px] text-white font-semibold">${i + 1}</span></button>`).join('')}
           </div>` : '';
 
-          cards.push(`<article class="rounded-2xl border border-slate-300 bg-slate-100/90 text-slate-500 opacity-90 shadow-2xs p-3 sm:p-4 select-none">
+          cards.push(`<article class="rounded-2xl border-2 border-slate-400 bg-slate-200/95 text-slate-600 opacity-95 shadow-2xs p-3 sm:p-4 select-none">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 shrink-0">❄️ 凍結・共同分帳</span>
@@ -2076,7 +2078,7 @@
             const histCnt = r.editHistory?.length || 0;
             const photosHtml = photos.length ? `<div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center gap-2 flex-wrap">${photos.map((u, idx) => `<button type="button" onclick="openGallery('PERSONAL','${r.id}',${idx})" title="點擊檢視大圖" class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 hover:border-indigo-400 transition cursor-zoom-in shrink-0 group"><img src="${u}" alt="照片 ${idx + 1}" class="w-full h-full object-cover" /></button>`).join('')}</div>` : '';
 
-            cards.push(`<article class="rounded-2xl border border-slate-300 bg-slate-100/90 text-slate-500 opacity-90 shadow-2xs p-3 sm:p-4 select-none">
+            cards.push(`<article class="rounded-2xl border-2 border-slate-400 bg-slate-200/95 text-slate-600 opacity-95 shadow-2xs p-3 sm:p-4 select-none">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 shrink-0">❄️ 凍結・${escapeHtml(memberTabDisplay(mem))} 個人記帳</span>
@@ -2609,7 +2611,7 @@
             ${photos.map((u, i) => `<button type="button" onclick="openGallery('shared','${meal.id}',${i})" class="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-200 hover:border-indigo-400 transition cursor-pointer shrink-0 group"><img src="${u}" alt="照片 ${i + 1}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" /><span class="absolute bottom-0 right-0 px-1 rounded-tl bg-slate-900/75 text-[9px] text-white font-semibold">${i + 1}</span></button>`).join('')}
           </div>` : '';
 
-          return `<article class="rounded-2xl border ${isSettled ? 'bg-slate-100 border-slate-300 text-slate-500 grayscale opacity-80' : (meal.checked ? 'bg-white border-slate-200' : 'bg-slate-50/60 border-slate-200/70 opacity-60')} shadow-2xs p-2.5 sm:p-3.5 transition">
+          return `<article class="rounded-2xl border-2 ${isSettled ? 'bg-slate-200/95 border-slate-400 text-slate-600 grayscale opacity-90' : (meal.checked ? 'bg-slate-50 border-slate-300' : 'bg-slate-100/80 border-slate-300/80 opacity-75')} shadow-2xs p-2.5 sm:p-3.5 transition">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                 <input type="checkbox" ${meal.checked ? 'checked' : ''} ${isSettled ? 'disabled' : ''} onchange="toggleMealChecked('${meal.id}')" class="w-4 h-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 ${isSettled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} shrink-0" />
@@ -2911,7 +2913,7 @@
                 : `<button type="button" onclick="startEditPersonal('${it.id}')" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" onclick="deletePersonalRecord('${it.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`}
             </div>`;
 
-          return `<article class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 transition">
+          return `<article class="rounded-2xl border-2 ${isShared ? 'bg-slate-50/95 border-slate-300' : 'bg-slate-50 border-slate-300'} shadow-2xs p-4 sm:p-5 transition">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
