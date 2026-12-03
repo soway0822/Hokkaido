@@ -542,6 +542,21 @@
             </button>
           </div>
         </div>
+        <div id="stressTest500Bar" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-amber-800">測試環境壓測工具：</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="runStress500Btn" onclick="runStressTest500FromUi()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+              產生 500 筆費用資料並測流暢度
+            </button>
+            <button type="button" id="clearStress500Btn" onclick="clearStressTest500FromUi()"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+              清除 500 筆壓測資料
+            </button>
+          </div>
+        </div>
+          </div>
+        </div>
         <p class="text-xs text-slate-500 leading-relaxed">
           切換至「測試 GAS」後，系統會改向測試部署網址讀寫資料，避免測試操作影響正式 Google 共用資料夾。
         </p>
@@ -1210,6 +1225,8 @@
           ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200'
           : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
       }
+      const stressBar = document.getElementById('stressTest500Bar');
+      if (stressBar) stressBar.classList.toggle('hidden', !isTest);
     }
 
     async function switchGasEnvironment(env) {
@@ -1344,6 +1361,71 @@
       measure('back_to_shared', () => switchActiveTab('SHARED'));
 
       return metrics;
+    }
+
+    function clearTest500Expenses() {
+      if (app.gasEnv !== 'TEST') {
+        throw new Error('安全保護：清除 500 筆壓測資料僅限在「測試 GAS（TEST）」環境執行。');
+      }
+      const beforeShared = app.shared.meals.length;
+      const beforePersonal = CONFIG.MEMBERS.reduce((s, m) => s + ((app.personal.records[m] || []).length), 0);
+
+      app.shared.meals = app.shared.meals.filter(m => !String(m?.id || '').startsWith('stress_m_'));
+      CONFIG.MEMBERS.forEach(m => {
+        app.personal.records[m] = (app.personal.records[m] || []).filter(r => !String(r?.id || '').startsWith('stress_p_'));
+      });
+
+      const afterShared = app.shared.meals.length;
+      const afterPersonal = CONFIG.MEMBERS.reduce((s, m) => s + ((app.personal.records[m] || []).length), 0);
+      const removedShared = Math.max(0, beforeShared - afterShared);
+      const removedPersonal = Math.max(0, beforePersonal - afterPersonal);
+
+      saveCache();
+      renderCurrentView();
+      return {
+        removedShared,
+        removedPersonal,
+        removedTotal: removedShared + removedPersonal,
+        remainingShared: afterShared,
+        remainingPersonal: afterPersonal
+      };
+    }
+
+    async function runStressTest500FromUi() {
+      try {
+        if (app.gasEnv !== 'TEST') {
+          await showNotice('請先切換至「測試 GAS」環境，再執行 500 筆壓力測試。', '環境限制');
+          return;
+        }
+        const res = await measureTestFluidity500();
+        const stepStr = Object.entries(res.steps).map(([k, v]) => `• ${k}：${v} ms`).join('\n');
+        await showNotice(
+          `已於測試環境建立 ${res.seeded.totalCount} 筆資料（共同分帳 ${res.seeded.sharedCount} 筆、個人記帳 ${res.seeded.personalCount} 筆）\n` +
+          `初始渲染耗時：${res.seeded.renderMs} ms\n` +
+          `各互動步驟耗時：\n${stepStr}`,
+          '500 筆流暢度壓測完成'
+        );
+      } catch (err) {
+        await showNotice(err.message, '壓測提示');
+      }
+    }
+
+    async function clearStressTest500FromUi() {
+      try {
+        if (app.gasEnv !== 'TEST') {
+          await showNotice('請先切換至「測試 GAS」環境，再執行清除壓測資料。', '環境限制');
+          return;
+        }
+        const ok = await showConfirm('確定要清除所有「500 筆壓力測試」產生的共同與個人測試資料嗎？', '確認清除壓測資料', '確認清除', 'danger');
+        if (!ok) return;
+        const cleared = clearTest500Expenses();
+        await showNotice(
+          `已清除 ${cleared.removedTotal} 筆壓測資料（共同分帳 ${cleared.removedShared} 筆、個人記帳 ${cleared.removedPersonal} 筆）。`,
+          '壓測資料已清除'
+        );
+      } catch (err) {
+        await showNotice(err.message, '清除提示');
+      }
     }
 
     // ==================== 7. 操作記錄與單筆卡片修改紀錄 ====================
