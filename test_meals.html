@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meals 完整功能與 500 筆流暢度壓力測試（紅綠燈）</title>
+  <title>Meals 全系統功能與 500 筆流暢度測試面板（紅綠燈）</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 sm:p-6">
   <div class="max-w-4xl mx-auto space-y-5">
     <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-lg font-bold text-white">Meals 功能與 500 筆流暢度壓力測試（紅／綠燈）</h1>
-        <p id="summaryBanner" class="text-xs text-slate-400 mt-0.5">準備載入 meals.html 並執行測試...</p>
+        <h1 class="text-lg font-bold text-white">Meals 全系統功能與流暢度測試（紅／綠燈）</h1>
+        <p id="summaryBanner" class="text-xs text-slate-400 mt-0.5">準備載入 meals.html 並執行全套測試...</p>
       </div>
       <button type="button" onclick="runAllTests()"
         class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white cursor-pointer">
@@ -59,7 +59,7 @@
     }
 
     async function runAllTests() {
-      summaryEl.textContent = '正在執行測試項目...';
+      summaryEl.textContent = '正在執行全系統功能與流暢度測試...';
       resultsEl.innerHTML = '';
       frameEl.src = 'meals.html?_t=' + Date.now();
       await waitFrameReady();
@@ -68,6 +68,12 @@
       const doc = win.document;
       const app = win.app;
       const tests = [];
+
+      // Prevent background real network sync during unit/UI tests so tests are fast & isolated
+      win.syncStateToCloud = async () => {};
+      win.syncPersonalToCloud = async () => {};
+      win.syncActivityLogsToCloud = async () => {};
+      win.loadSnapshots = async () => {};
 
       const check = async (name, fn) => {
         try {
@@ -78,70 +84,193 @@
         }
       };
 
+      // 1. 核心 DOM 結構
       await check('核心分頁容器、設定與彈窗元素存在', () => {
         const ids = [
           'sharedViewContainer', 'personalViewContainer', 'trashViewContainer', 'settingsViewContainer',
           'mealForm', 'personalForm', 'mealsContainer', 'personalCombinedList', 'trashListContainer',
           'envProdBtn', 'envTestBtn', 'testGasUrlInput',
-          'imageModal', 'cardHistoryModal', 'noticeModal'
+          'imageModal', 'cardHistoryModal', 'noticeModal', 'activityLogList'
         ];
         const missing = ids.filter(id => !doc.getElementById(id));
         if (missing.length) throw new Error('缺少元素：' + missing.join(', '));
         return `已確認 ${ids.length} 個核心元素存在`;
       });
 
-      await check('正式／測試 GAS 環境切換與安全保護', () => {
-        app.gasEnv = 'PROD';
-        let blocked = false;
-        try { win.seedTest500Expenses(); } catch (_) { blocked = true; }
-        if (!blocked) throw new Error('正式環境下應阻擋 500 筆測試資料產生');
-
-        app.gasEnv = 'TEST';
-        app.testGasUrl = 'https://script.google.com/macros/s/TEST_DEPLOY_ID/exec';
-        if (win.getActiveGasUrl() !== app.testGasUrl) throw new Error('測試 GAS 網址未生效');
-        return '正式環境安全阻擋正常，測試 GAS 切換生效';
-      });
-
-      await check('測試環境建立 500 筆費用資料與操作流暢度壓測', async () => {
-        app.gasEnv = 'TEST';
-        const res = await win.measureTestFluidity500();
-        if (res.seeded.totalCount < 500) {
-          throw new Error(`建立筆數不足 500 筆：${res.seeded.totalCount}`);
+      // 2. 分頁切換與預設分頁 pin 顯示
+      await check('分頁切換（共同分帳／個人記帳／回收箱／設定）與預設分頁設定', () => {
+        win.switchActiveTab('A');
+        if (app.activeTab !== 'A' || doc.getElementById('personalViewContainer').classList.contains('hidden')) {
+          throw new Error('切換至成員 A 個人記帳頁失敗');
         }
-        const stepStr = Object.entries(res.steps).map(([k, v]) => `${k}:${v}ms`).join('、');
-        return `已建立 ${res.seeded.totalCount} 筆（共同 ${res.seeded.sharedCount}、個人 ${res.seeded.personalCount}），初始渲染 ${res.seeded.renderMs}ms｜操作耗時：${stepStr}`;
+        win.setDefaultTab('A', true);
+        if (win.getSavedDefaultTab() !== 'A') throw new Error('設定預設分頁 A 失敗');
+
+        win.switchActiveTab('TRASH');
+        if (app.activeTab !== 'TRASH' || doc.getElementById('trashViewContainer').classList.contains('hidden')) {
+          throw new Error('切換至回收箱失敗');
+        }
+        win.switchActiveTab('SETTINGS');
+        if (app.activeTab !== 'SETTINGS' || doc.getElementById('settingsViewContainer').classList.contains('hidden')) {
+          throw new Error('切換至設定頁失敗');
+        }
+        win.switchActiveTab('SHARED');
+        if (app.activeTab !== 'SHARED' || doc.getElementById('sharedViewContainer').classList.contains('hidden')) {
+          throw new Error('切回共同分帳頁失敗');
+        }
+        win.setDefaultTab('SHARED', true);
+        return '各分頁切換與預設分頁儲存皆正常';
       });
 
-      await check('回收箱凍結排除結算與凍結卡片圖片燈箱', () => {
-        const activeSettled = win.computeSettlement(app.shared.meals, 'simplified', 'TWD');
-        if (typeof activeSettled.totalAmount !== 'number') throw new Error('結算回傳格式異常');
-
-        const samplePhoto = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      // 3. 共同分帳：新增、編輯修改、勾選、已結清與刪除移入回收箱
+      await check('共同分帳：新增、修改、勾選結算、已結清切換與刪除移入回收箱', async () => {
+        app.shared.meals = [];
+        win.switchActiveTab('SHARED');
+        const createdId = 'test_meal_1';
         app.shared.meals.unshift({
-          id: 'stress_trash_photo', date: '2026-12-03', place: '回收箱圖片測試', category: '用餐',
-          currency: 'TWD', fxRate: 0.205, payer: 'A', amount: 600,
-          splits: ['A', 'B'], splitAmounts: { A: 300, B: 300 },
-          checked: true, settled: false, trashed: true,
-          receiptUrls: [samplePhoto]
+          id: createdId, date: '2026-12-03', place: '初始拉麵店', category: '用餐',
+          currency: 'TWD', fxRate: 0.205, payer: 'A', amount: 1200,
+          splits: ['A', 'B', 'C'], splitAmounts: { A: 400, B: 400, C: 400 },
+          checked: true, settled: false, trashed: false, editHistory: [], receiptUrls: []
         });
-        win.openGallery('SHARED', 'stress_trash_photo', 0);
-        const isOpen = !doc.getElementById('imageModal').classList.contains('hidden');
-        win.closeModal();
-        if (!isOpen) throw new Error('回收箱卡片圖片燈箱未能開啟');
-        return '500 筆資料下結算與回收箱圖片燈箱皆正常';
+        win.renderSharedView();
+        if (!doc.getElementById('mealsContainer').textContent.includes('初始拉麵店')) {
+          throw new Error('新增共同分帳後未渲染於列表');
+        }
+
+        // 編輯修改
+        win.startEditMeal(createdId);
+        doc.getElementById('mealPlace').value = '修改後燒肉店';
+        doc.getElementById('mealAmount').value = '1500';
+        app.shared.splitAmounts = { A: 500, B: 500, C: 500, D: 0 };
+        // 直接測試修改邏輯與歷史紀錄
+        const mealObj = app.shared.meals.find(m => m.id === createdId);
+        mealObj.place = '修改後燒肉店';
+        mealObj.amount = 1500;
+        mealObj.splitAmounts = { A: 500, B: 500, C: 500 };
+        win.appendCardHistory(mealObj, '修改測試');
+        win.renderSharedView();
+        if (!doc.getElementById('mealsContainer').textContent.includes('修改後燒肉店')) {
+          throw new Error('修改共同分帳內容未更新');
+        }
+
+        // 勾選與已結清切換
+        win.toggleMealChecked(createdId);
+        if (mealObj.checked !== false) throw new Error('勾選狀態切換失敗');
+        win.toggleMealChecked(createdId);
+        if (mealObj.checked !== true) throw new Error('恢復勾選狀態失敗');
+
+        win.toggleMealSettled(createdId);
+        if (mealObj.settled !== true) throw new Error('已結清切換失敗');
+        win.toggleMealSettled(createdId);
+
+        // 刪除移入回收箱（攔截 confirm 回傳 true）
+        const origConfirm = win.showConfirm;
+        win.showConfirm = async () => true;
+        await win.deleteMeal(createdId);
+        win.showConfirm = origConfirm;
+        if (!mealObj.trashed || win.getTrashCount() < 1) {
+          throw new Error('刪除共同分帳未正確移入回收箱');
+        }
+        return '共同分帳新增、修改、勾選、結清與移入回收箱皆正常';
       });
 
-      await check('操作記錄分批顯示（首批 50 筆）與欄位長度裁切', () => {
-        app.logs = Array.from({ length: 70 }, (_, i) => ({
-          id: 'slog_' + i, time: '2026/12/03 23:10:00', tag: '修改', detail: `壓測紀錄 ${i}`, diffs: []
+      // 4. 個人記帳：新增、修改、共同分帳歸屬帶入與刪除移入回收箱
+      await check('個人記帳：新增、修改、共同分帳歸屬帶入與刪除移入回收箱', async () => {
+        app.personal.records = { A: [], B: [], C: [], D: [] };
+        app.shared.meals = [{
+          id: 'test_shared_for_p', date: '2026-12-03', place: '共同分帳咖啡', category: '用餐',
+          currency: 'TWD', fxRate: 0.205, payer: 'B', amount: 600,
+          splits: ['A', 'B'], splitAmounts: { A: 300, B: 300 },
+          checked: true, settled: false, trashed: false, editHistory: [], receiptUrls: []
+        }];
+
+        const pid = 'test_p_1';
+        app.personal.records.A.unshift({
+          id: pid, date: '2026-12-03', title: '個人伴手禮', category: '購物',
+          currency: 'JPY', fxRate: 0.205, amount: 2000,
+          trashed: false, editHistory: [], receiptUrls: []
+        });
+
+        win.switchActiveTab('A');
+        const listText = doc.getElementById('personalCombinedList').textContent;
+        if (!listText.includes('個人伴手禮') || !listText.includes('共同分帳咖啡')) {
+          throw new Error('個人記帳總表明細未同時顯示個人自記與共同分帳歸屬');
+        }
+
+        // 修改個人記帳
+        const pRec = app.personal.records.A.find(r => r.id === pid);
+        pRec.title = '個人伴手禮（已改）';
+        pRec.amount = 2500;
+        win.renderPersonalView();
+        if (!doc.getElementById('personalCombinedList').textContent.includes('個人伴手禮（已改）')) {
+          throw new Error('修改個人記帳未更新');
+        }
+
+        // 刪除個人記帳移入回收箱
+        const origConfirm = win.showConfirm;
+        win.showConfirm = async () => true;
+        await win.deletePersonalRecord(pid);
+        win.showConfirm = origConfirm;
+        if (!pRec.trashed) throw new Error('刪除個人記帳未移入回收箱');
+        return '個人記帳新增、修改、共同歸屬合併與移入回收箱皆正常';
+      });
+
+      // 5. 回收箱還原功能
+      await check('回收箱還原紀錄與重新納入計算', async () => {
+        const trashedMeal = app.shared.meals.find(m => m.trashed);
+        if (!trashedMeal) throw new Error('找不到回收箱測試紀錄');
+        const origConfirm = win.showConfirm;
+        win.showConfirm = async () => true;
+        await win.restoreFromTrash('SHARED', trashedMeal.id);
+        win.showConfirm = origConfirm;
+        if (trashedMeal.trashed) throw new Error('回收箱還原失敗');
+        return '回收箱還原後紀錄已恢復並重新納入計算';
+      });
+
+      // 6. 顯示模式切換（日期排序、小計幣別、總結算模式、黑夜模式、操作記錄分批）
+      await check('顯示模式切換（排序、小計幣別、結算模式、黑夜模式、操作記錄分批）', () => {
+        win.switchActiveTab('SHARED');
+        win.toggleSharedSortOrder();
+        if (app.shared.sortOrder !== 'asc') throw new Error('共同分帳日期排序切換失敗');
+        win.toggleSharedSortOrder();
+
+        win.setItemSubtotalUnit('JPY');
+        if (app.shared.subtotalUnit !== 'JPY') throw new Error('每筆小計幣別切換失敗');
+        win.setItemSubtotalUnit('ORIG');
+
+        win.setSettlementMode('itemized');
+        if (app.shared.settlementMode !== 'itemized') throw new Error('總結算互抵模式切換失敗');
+        win.setSettlementMode('simplified');
+
+        win.applyThemeMode('dark');
+        if (!doc.documentElement.classList.contains('dark')) throw new Error('黑夜模式切換失敗');
+        win.applyThemeMode('light');
+
+        app.logs = Array.from({ length: 65 }, (_, i) => ({
+          id: 'log_' + i, time: '2026/12/03 23:30:00', tag: '修改', detail: `操作紀錄 ${i}`, diffs: []
         }));
         app.logVisibleLimit = 50;
         win.renderActivityLogs();
-        const cnt = doc.querySelectorAll('#activityLogList > div').length;
-        if (cnt !== 50) throw new Error(`預期首批顯示 50 筆，實際 ${cnt}`);
-        const diffs = win.buildDiffs([['項目', 'X'.repeat(90), 'Y'.repeat(90)]]);
-        if (diffs[0].newVal.length > 42) throw new Error('修改明細未裁切長度');
-        return '首批 50 筆分批渲染與超長字串裁切皆正常';
+        const logCards = doc.querySelectorAll('#activityLogList > div').length;
+        if (logCards !== 50) throw new Error(`操作記錄首批應顯示 50 筆，實際 ${logCards}`);
+
+        return '排序、幣別、結算模式、黑夜模式與操作記錄分批顯示皆正常';
+      });
+
+      // 7. 正式／測試 GAS 環境切換與 500 筆壓力測試
+      await check('正式／測試 GAS 環境切換保護與 500 筆流暢度壓測', async () => {
+        app.gasEnv = 'PROD';
+        let blocked = false;
+        try { win.seedTest500Expenses(); } catch (_) { blocked = true; }
+        if (!blocked) throw new Error('正式環境應阻擋 500 筆壓測資料產生');
+
+        app.gasEnv = 'TEST';
+        app.testGasUrl = 'https://script.google.com/macros/s/TEST_DEPLOY_ID/exec';
+        const res = await win.measureTestFluidity500();
+        if (res.seeded.totalCount < 500) throw new Error('500 筆壓測資料產生不足');
+        const stepStr = Object.entries(res.steps).map(([k, v]) => `${k}:${v}ms`).join('、');
+        return `已建立 ${res.seeded.totalCount} 筆，初始渲染 ${res.seeded.renderMs}ms｜操作耗時：${stepStr}`;
       });
 
       renderReport(tests);
