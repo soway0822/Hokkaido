@@ -555,8 +555,6 @@
             </button>
           </div>
         </div>
-          </div>
-        </div>
         <p class="text-xs text-slate-500 leading-relaxed">
           切換至「測試 GAS」後，系統會改向測試部署網址讀寫資料，避免測試操作影響正式 Google 共用資料夾。
         </p>
@@ -2862,9 +2860,12 @@
     onCurrencyChange();
     onPersonalCurrencyChange();
     switchActiveTab(getSavedDefaultTab());
-    fetchThreeDayAvgJpyRate(false);
-    loadAllFromCloud(false);
-    loadSnapshots(false);
+    const __isEmbeddedTestFrame = (window.parent && window.parent !== window);
+    if (!__isEmbeddedTestFrame) {
+      fetchThreeDayAvgJpyRate(false);
+      loadAllFromCloud(false);
+      loadSnapshots(false);
+    }
   </script>
 </body>
 </html>

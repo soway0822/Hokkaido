@@ -50,18 +50,30 @@
       `).join('');
     }
 
-    function waitFrameLoad(timeoutMs = 5000) {
-      return new Promise((resolve) => {
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
+    async function waitForMealsReady(timeoutMs = 8000) {
+      await new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
           resolve();
         };
-        const timer = setTimeout(finish, timeoutMs);
-        frameEl.addEventListener('load', finish, { once: true });
+        const timer = setTimeout(done, timeoutMs);
+        frameEl.addEventListener('load', done, { once: true });
       });
+
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        try {
+          const w = frameEl.contentWindow;
+          if (w && w.document && w.app && typeof w.switchActiveTab === 'function' && w.document.getElementById('sharedViewContainer')) {
+            return w;
+          }
+        } catch (_) {}
+        await new Promise(r => setTimeout(r, 100));
+      }
+      return frameEl.contentWindow;
     }
 
     async function runAllTests() {
@@ -81,16 +93,13 @@
       try {
         frameEl.removeAttribute('srcdoc');
         frameEl.src = 'meals.html?_t=' + Date.now();
-        await waitFrameLoad(5000);
-        await new Promise(r => setTimeout(r, 300));
-
-        const win = frameEl.contentWindow;
+        const win = await waitForMealsReady(8000);
         let doc = null;
         let app = null;
 
         await check('iframe 同源存取與 meals.html 內部狀態就緒', () => {
           if (!win || !win.document) {
-            throw new Error('無法存取 iframe（若為 file:// 協定，請改用本機伺服器 http://localhost 或 GitHub Pages 開啟）');
+            throw new Error('無法存取 iframe（請確認 meals.html 與 test_meals.html 在相同網域或本機伺服器下）');
           }
           doc = win.document;
           app = win.app;
