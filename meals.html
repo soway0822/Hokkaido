@@ -804,6 +804,9 @@
         categories: [...CONFIG.CATEGORIES],
         meals: [],
         deletedIds: [],
+        dirtyIds: [],
+        membersDirty: false,
+        categoriesDirty: false,
         payer: 'A',
         splits: ['A', 'B', 'C', 'D'],
         splitAmounts: { A: 0, B: 0, C: 0, D: 0 },
@@ -822,6 +825,7 @@
       personal: {
         records: { A: [], B: [], C: [], D: [] },
         deletedIds: [],
+        dirtyIds: { A: [], B: [], C: [], D: [] },
         syncTimer: null,
         syncInFlight: false,
         syncQueued: false,
@@ -836,6 +840,7 @@
       trash: { scope: 'ALL', visibleLimit: 30 },
       logVisibleLimit: 50,
       logs: [],
+      pendingSyncLogs: [],
       lightbox: { photos: [], index: 0, title: '照片檢視' }
     };
 
@@ -1096,6 +1101,29 @@
       } catch (_) {}
     }
 
+    function markSharedDirty(id, opts = {}) {
+      if (id && !app.shared.dirtyIds.includes(id)) app.shared.dirtyIds.push(id);
+      if (opts.members) app.shared.membersDirty = true;
+      if (opts.categories) app.shared.categoriesDirty = true;
+    }
+
+    function markPersonalDirty(memberCode, id) {
+      if (!CONFIG.MEMBERS.includes(memberCode) || !id) return;
+      const arr = app.personal.dirtyIds[memberCode] || (app.personal.dirtyIds[memberCode] = []);
+      if (!arr.includes(id)) arr.push(id);
+    }
+
+    function flushPendingLogs() {
+      const batch = app.pendingSyncLogs.splice(0, 50);
+      return batch;
+    }
+
+    function restorePendingLogs(batch) {
+      if (!Array.isArray(batch) || !batch.length) return;
+      const existing = new Set(app.pendingSyncLogs.map(x => x.id));
+      batch.forEach(item => { if (item?.id && !existing.has(item.id)) app.pendingSyncLogs.unshift(item); });
+    }
+
     // ==================== 6. 雲端同步與快照 ====================
     function setStatus(msg, mode = 'syncing') {
       document.getElementById('syncStatus').textContent = msg;
@@ -1151,17 +1179,37 @@
 
     async function syncActivityLogsToCloud() {
       saveCache();
-      if (!getActiveGasUrl()) return;
+      if (!getActiveGasUrl() || !app.pendingSyncLogs.length) return;
+      const batch = flushPendingLogs();
       try {
-        const json = await postGas({ action: 'saveActivityLogs', logs: app.logs.slice(0, CONFIG.LOG_MAX) });
-        if (json?.ok && Array.isArray(json.logs)) {
-          app.logs = mergeById(app.logs, json.logs)
-            .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')))
-            .slice(0, CONFIG.LOG_MAX);
-          saveCache();
-          renderActivityLogs();
+        const json = await postGas({ action: 'appendActivityLogs', logs: batch });
+        if (!json?.ok) {
+          // Fallback to legacy full-log action if GAS is not yet upgraded to v11
+          const fallback = await postGas({ action: 'saveActivityLogs', logs: app.logs.slice(0, CONFIG.LOG_MAX) });
+          if (!fallback?.ok) throw new Error(fallback?.error || 'Log sync failed');
         }
-      } catch (_) {}
+      } catch (_) {
+        restorePendingLogs(batch);
+      }
+    }
+
+    function mergeDeltaByTimestamp(localArr, cloudArr, dirtySet) {
+      const map = new Map();
+      (Array.isArray(cloudArr) ? cloudArr : []).forEach(x => { if (x?.id) map.set(x.id, x); });
+      (Array.isArray(localArr) ? localArr : []).forEach(x => {
+        if (!x?.id) return;
+        const cloudItem = map.get(x.id);
+        if (!cloudItem) {
+          map.set(x.id, x);
+        } else if (dirtySet && dirtySet.has(x.id)) {
+          map.set(x.id, x);
+        } else {
+          const localTs = Number(x.updatedAt || 0);
+          const cloudTs = Number(cloudItem.updatedAt || 0);
+          map.set(x.id, localTs > cloudTs ? x : cloudItem);
+        }
+      });
+      return Array.from(map.values());
     }
 
     async function loadAllFromCloud(showAlert = false) {
@@ -1171,34 +1219,67 @@
         renderCurrentView();
         return;
       }
-      setStatus('讀取雲端進度', 'syncing');
-      setCloudProgress(15, true);
+      setStatus('讀取雲端進度（單包快速載入）', 'syncing');
+      setCloudProgress(20, true);
       try {
-        const [sharedJson, personalJson] = await Promise.all([
-          fetch(getActiveGasUrl()).then(async r => { const j = await r.json(); setCloudProgress(55, true); return j; }),
-          postGas({ action: 'getPersonalState' }).then(j => { setCloudProgress(85, true); return j; }).catch(() => null)
-        ]);
-        loadActivityLogsFromCloud();
+        // Try fast single-call endpoint first (`getAllInitialData`)
+        let bundled = null;
+        try {
+          const res = await postGas({ action: 'getAllInitialData' });
+          if (res?.ok && res.sharedData) bundled = res;
+        } catch (_) {}
 
-        if (!sharedJson?.ok || !sharedJson.data) throw new Error(sharedJson?.error || '讀取共同分帳失敗');
-        const normS = normalizeShared(sharedJson.data);
-        app.shared.members = normS.members;
-        app.shared.categories = normS.categories;
-        app.shared.meals = mergeById(app.shared.meals, normS.meals);
+        if (bundled) {
+          setCloudProgress(75, true);
+          const normS = normalizeShared(bundled.sharedData);
+          const dirtySharedSet = new Set(app.shared.dirtyIds);
+          app.shared.members = app.shared.membersDirty ? app.shared.members : normS.members;
+          app.shared.categories = Array.from(new Set([...normS.categories, ...app.shared.categories]));
+          app.shared.meals = mergeDeltaByTimestamp(app.shared.meals, normS.meals, dirtySharedSet);
 
-        if (personalJson?.ok && personalJson.data) {
-          const normP = normalizePersonal(personalJson.data);
-          const mergedRecs = {};
-          CONFIG.MEMBERS.forEach(m => { mergedRecs[m] = mergeById(app.personal.records[m], normP.records[m]); });
-          app.personal.records = mergedRecs;
+          if (bundled.personalData) {
+            const normP = normalizePersonal(bundled.personalData);
+            const mergedRecs = {};
+            CONFIG.MEMBERS.forEach(m => {
+              const dSet = new Set(app.personal.dirtyIds[m] || []);
+              mergedRecs[m] = mergeDeltaByTimestamp(app.personal.records[m], normP.records[m], dSet);
+            });
+            app.personal.records = mergedRecs;
+          }
+
+          if (Array.isArray(bundled.logs)) {
+            app.logs = mergeById(app.logs, bundled.logs)
+              .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')))
+              .slice(0, CONFIG.LOG_MAX);
+          }
+        } else {
+          // Backward-compatible fallback for legacy GAS
+          const [sharedJson, personalJson] = await Promise.all([
+            fetch(getActiveGasUrl()).then(async r => { const j = await r.json(); setCloudProgress(55, true); return j; }),
+            postGas({ action: 'getPersonalState' }).then(j => { setCloudProgress(85, true); return j; }).catch(() => null)
+          ]);
+          loadActivityLogsFromCloud();
+
+          if (!sharedJson?.ok || !sharedJson.data) throw new Error(sharedJson?.error || '讀取共同分帳失敗');
+          const normS = normalizeShared(sharedJson.data);
+          app.shared.members = normS.members;
+          app.shared.categories = normS.categories;
+          app.shared.meals = mergeById(app.shared.meals, normS.meals);
+
+          if (personalJson?.ok && personalJson.data) {
+            const normP = normalizePersonal(personalJson.data);
+            const mergedRecs = {};
+            CONFIG.MEMBERS.forEach(m => { mergedRecs[m] = mergeById(app.personal.records[m], normP.records[m]); });
+            app.personal.records = mergedRecs;
+          }
         }
 
         setCloudProgress(100, true);
         saveCache();
         renderCurrentView();
         setStatus('已與 Google 共用資料夾同步', 'ok');
-        setTimeout(() => setCloudProgress(0, false), 900);
-        if (showAlert) await showNotice('已同步最新雲端資料（共同分帳與個人記帳）。', '同步完成');
+        setTimeout(() => setCloudProgress(0, false), 700);
+        if (showAlert) await showNotice('已同步最新雲端資料（共同分帳、個人記帳與操作記錄）。', '同步完成');
       } catch (err) {
         setCloudProgress(0, false);
         setStatus('雲端讀取失敗，顯示本機快取', 'warn');
@@ -1207,11 +1288,11 @@
       }
     }
 
-    function scheduleDebouncedSharedSync(delayMs = 600) {
+    function scheduleDebouncedSharedSync(delayMs = 900) {
       saveCache();
       if (!getActiveGasUrl()) return;
-      setStatus('同步進度（等待合併）', 'syncing');
-      setCloudProgress(20, true);
+      setStatus('差異同步排程中...', 'syncing');
+      setCloudProgress(25, true);
       if (app.shared.syncTimer) clearTimeout(app.shared.syncTimer);
       app.shared.syncTimer = setTimeout(() => { app.shared.syncTimer = null; syncStateToCloud(); }, delayMs);
     }
@@ -1222,21 +1303,50 @@
       if (!getActiveGasUrl()) return;
       if (app.shared.syncInFlight) { app.shared.syncQueued = true; return; }
 
+      const dirtyBatch = [...app.shared.dirtyIds];
+      const upsertedMeals = dirtyBatch.length
+        ? app.shared.meals.filter(m => dirtyBatch.includes(m.id))
+        : [];
+      const sendMembers = app.shared.membersDirty;
+      const sendCategories = app.shared.categoriesDirty;
+      const logBatch = flushPendingLogs();
+
       app.shared.syncInFlight = true;
-      setStatus('同步進度', 'syncing');
-      setCloudProgress(35, true);
+      setStatus(`差異同步中（${upsertedMeals.length} 筆異動）...`, 'syncing');
+      setCloudProgress(45, true);
       try {
-        const json = await postGas({
-          action: 'saveState',
-          members: app.shared.members,
-          categories: app.shared.categories,
-          meals: app.shared.meals,
-          deletedMealIds: app.shared.deletedIds
+        let json = await postGas({
+          action: 'saveSharedDelta',
+          upsertedMeals,
+          deletedMealIds: app.shared.deletedIds,
+          ...(sendMembers ? { members: app.shared.members } : {}),
+          ...(sendCategories ? { categories: app.shared.categories } : {}),
+          newLogs: logBatch
         });
-        setCloudProgress(80, true);
+
+        // Automatic fallback to full `saveState` if GAS backend hasn't been updated yet
+        if (!json?.ok && String(json?.error || '').includes('Unknown')) {
+          json = await postGas({
+            action: 'saveState',
+            members: app.shared.members,
+            categories: app.shared.categories,
+            meals: app.shared.meals,
+            deletedMealIds: app.shared.deletedIds
+          });
+          if (logBatch.length) {
+            postGas({ action: 'saveActivityLogs', logs: app.logs.slice(0, CONFIG.LOG_MAX) }).catch(() => {});
+          }
+        }
+
+        setCloudProgress(85, true);
         if (!json?.ok) throw new Error(json?.error || '同步失敗');
 
+        app.shared.dirtyIds = app.shared.dirtyIds.filter(id => !dirtyBatch.includes(id));
+        if (sendMembers) app.shared.membersDirty = false;
+        if (sendCategories) app.shared.categoriesDirty = false;
         app.shared.deletedIds = [];
+
+        // Only merge if server returned updated records (e.g., concurrent edits from another user)
         if (json.data && Array.isArray(json.data.meals)) {
           const norm = normalizeShared(json.data);
           app.shared.members = norm.members;
@@ -1244,11 +1354,14 @@
           app.shared.meals = norm.meals;
           saveCache();
           renderCurrentView();
+        } else {
+          saveCache();
         }
         setCloudProgress(100, true);
         setStatus('已同步至 Google 共用資料夾', 'ok');
-        setTimeout(() => { if (!app.shared.syncInFlight && !app.shared.syncTimer) setCloudProgress(0, false); }, 900);
+        setTimeout(() => { if (!app.shared.syncInFlight && !app.shared.syncTimer) setCloudProgress(0, false); }, 700);
       } catch (_) {
+        restorePendingLogs(logBatch);
         setCloudProgress(0, false);
         setStatus('雲端同步失敗（已保留在本機快取）', 'warn');
       } finally {
@@ -1257,11 +1370,11 @@
       }
     }
 
-    function scheduleDebouncedPersonalSync(delayMs = 600) {
+    function scheduleDebouncedPersonalSync(delayMs = 900) {
       saveCache();
       if (!getActiveGasUrl()) return;
-      setStatus('背景同步進度（等待合併）', 'syncing');
-      setCloudProgress(20, true);
+      setStatus('個人記帳差異同步排程中...', 'syncing');
+      setCloudProgress(25, true);
       if (app.personal.syncTimer) clearTimeout(app.personal.syncTimer);
       app.personal.syncTimer = setTimeout(() => { app.personal.syncTimer = null; syncPersonalToCloud(); }, delayMs);
     }
@@ -1272,26 +1385,59 @@
       if (!getActiveGasUrl()) return;
       if (app.personal.syncInFlight) { app.personal.syncQueued = true; return; }
 
+      const dirtySnapshot = {};
+      const upsertedRecords = {};
+      let totalDirty = 0;
+      CONFIG.MEMBERS.forEach(m => {
+        const ids = [...(app.personal.dirtyIds[m] || [])];
+        dirtySnapshot[m] = ids;
+        upsertedRecords[m] = (app.personal.records[m] || []).filter(r => ids.includes(r.id));
+        totalDirty += upsertedRecords[m].length;
+      });
+      const logBatch = flushPendingLogs();
+
       app.personal.syncInFlight = true;
-      setStatus('背景同步個人記帳中...', 'syncing');
-      setCloudProgress(35, true);
+      setStatus(`背景差異同步中（${totalDirty} 筆異動）...`, 'syncing');
+      setCloudProgress(45, true);
       try {
-        const json = await postGas({
-          action: 'savePersonalState',
-          records: app.personal.records,
-          deletedPersonalIds: app.personal.deletedIds
+        let json = await postGas({
+          action: 'savePersonalDelta',
+          upsertedRecords,
+          deletedPersonalIds: app.personal.deletedIds,
+          newLogs: logBatch
         });
-        setCloudProgress(80, true);
+
+        if (!json?.ok && String(json?.error || '').includes('Unknown')) {
+          json = await postGas({
+            action: 'savePersonalState',
+            records: app.personal.records,
+            deletedPersonalIds: app.personal.deletedIds
+          });
+          if (logBatch.length) {
+            postGas({ action: 'saveActivityLogs', logs: app.logs.slice(0, CONFIG.LOG_MAX) }).catch(() => {});
+          }
+        }
+
+        setCloudProgress(85, true);
         if (!json?.ok) throw new Error(json?.error || '同步個人記帳失敗');
+
+        CONFIG.MEMBERS.forEach(m => {
+          const sent = dirtySnapshot[m] || [];
+          app.personal.dirtyIds[m] = (app.personal.dirtyIds[m] || []).filter(id => !sent.includes(id));
+        });
         app.personal.deletedIds = [];
+
         if (json.data?.records) {
           app.personal.records = normalizePersonal(json.data).records;
+          saveCache();
+        } else {
           saveCache();
         }
         setCloudProgress(100, true);
         setStatus('已與 Google 共用資料夾同步', 'ok');
-        setTimeout(() => { if (!app.shared.syncInFlight && !app.personal.syncInFlight && !app.shared.syncTimer && !app.personal.syncTimer) setCloudProgress(0, false); }, 900);
+        setTimeout(() => { if (!app.shared.syncInFlight && !app.personal.syncInFlight && !app.shared.syncTimer && !app.personal.syncTimer) setCloudProgress(0, false); }, 700);
       } catch (_) {
+        restorePendingLogs(logBatch);
         setCloudProgress(0, false);
         setStatus('個人記帳背景同步失敗（已保留在本機快取）', 'warn');
       } finally {
@@ -1338,7 +1484,7 @@
         cancelPersonalEdit();
         saveCache();
         renderCurrentView();
-        recordActivityLog('修改', '還原雲端快照', { oldValue: '還原前狀態', newValue: `${dateStamp} 快照` });
+        recordActivityLog('修改', '還原雲端快照', { oldValue: '還原前狀態', newValue: `${dateStamp} 快照` }, true);
         setStatus(`已還原至 ${dateStamp} 全站快照`, 'ok');
         await showNotice(`已成功還原至「${dateStamp}」快照！`, '還原完成');
       } catch (err) {
@@ -1737,9 +1883,9 @@
 
     const closeCardHistoryModal = () => document.getElementById('cardHistoryModal').classList.add('hidden');
 
-    function recordActivityLog(opTag, detail, changeInfo = null) {
+    function recordActivityLog(opTag, detail, changeInfo = null, flushNow = false) {
       const tag = normalizeOpTag(opTag);
-      app.logs.unshift({
+      const entry = {
         id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         time: nowTimeStr(),
         tag,
@@ -1747,11 +1893,13 @@
         oldValue: changeInfo?.oldValue !== undefined ? String(changeInfo.oldValue) : '',
         newValue: changeInfo?.newValue !== undefined ? String(changeInfo.newValue) : '',
         diffs: Array.isArray(changeInfo?.diffs) ? changeInfo.diffs : []
-      });
+      };
+      app.logs.unshift(entry);
+      app.pendingSyncLogs.unshift(entry);
       if (app.logs.length > CONFIG.LOG_MAX) app.logs = app.logs.slice(0, CONFIG.LOG_MAX);
       saveCache();
       renderActivityLogs();
-      syncActivityLogsToCloud();
+      if (flushNow) syncActivityLogsToCloud();
     }
 
     function renderActivityLogs() {
@@ -1963,6 +2111,8 @@
         if (!ok) return;
         meal.trashed = false;
         meal.trashedAt = '';
+        meal.updatedAt = Date.now();
+        markSharedDirty(meal.id);
         appendCardHistory(meal, '從回收箱還原共同分帳紀錄');
         recordActivityLog('新增', `還原共同分帳：${meal.date}｜${meal.place}｜${formatMoney(meal.amount, meal.currency)}`);
         renderCurrentView();
@@ -1980,6 +2130,8 @@
         if (!ok) return;
         rec.trashed = false;
         rec.trashedAt = '';
+        rec.updatedAt = Date.now();
+        markPersonalDirty(memberCode, rec.id);
         appendCardHistory(rec, '從回收箱還原個人記帳紀錄');
         recordActivityLog('新增', `還原個人記帳：${memberTabDisplay(memberCode)}｜${rec.date}｜${rec.title}｜${formatMoney(rec.amount, rec.currency)}`);
         renderCurrentView();
@@ -2250,6 +2402,7 @@
       const next = { A: document.getElementById('nick_A')?.value.trim() || 'A', B: document.getElementById('nick_B')?.value.trim() || 'B', C: document.getElementById('nick_C')?.value.trim() || 'C', D: document.getElementById('nick_D')?.value.trim() || 'D' };
       const newStr = Object.values(next).join('、');
       app.shared.members = next;
+      app.shared.membersDirty = true;
       saveCache();
       renderTopTabs();
       if (CONFIG.MEMBERS.includes(app.activeTab)) renderPersonalView();
@@ -2282,7 +2435,7 @@
       const sel = document.getElementById(scope === 'personal' ? 'personalCategory' : 'mealCategory');
       const val = inp.value.trim();
       if (!val) { await showNotice('請輸入要新增的費用類別名稱。', '提示'); return; }
-      if (!app.shared.categories.includes(val)) app.shared.categories.push(val);
+      if (!app.shared.categories.includes(val)) { app.shared.categories.push(val); app.shared.categoriesDirty = true; }
       inp.value = '';
       renderCategories();
       sel.value = val;
@@ -2387,11 +2540,14 @@
               ['分攤人員', (prev.splits || []).map(memberName).join('、'), app.shared.splits.map(memberName).join('、')],
               ['照片數量', `${getPhotos(prev).length} 張`, `${urls.length} 張`]
             ]);
-            app.shared.meals[idx] = { ...prev, ...payload };
+            app.shared.meals[idx] = { ...prev, ...payload, updatedAt: Date.now() };
+            markSharedDirty(editId, { categories: true });
             appendCardHistory(app.shared.meals[idx], `修改紀錄：${newSummary}`, diffs);
           }
         } else {
-          app.shared.meals.unshift({ id: `meal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, ...payload, checked: true, trashed: false, editHistory: [] });
+          const newMealId = `meal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          app.shared.meals.unshift({ id: newMealId, ...payload, checked: true, trashed: false, updatedAt: Date.now(), editHistory: [] });
+          markSharedDirty(newMealId, { categories: true });
         }
 
         if (wasEditing) recordActivityLog('修改', `共同分帳：${place}`, { oldValue: oldSummary, newValue: newSummary, diffs });
@@ -2414,6 +2570,8 @@
       if (!m || m.settled || m.trashed) return;
       const prev = !m.checked;
       m.checked = !m.checked;
+      m.updatedAt = Date.now();
+      markSharedDirty(m.id);
       const diffs = buildDiffs([['納入結算', prev ? '已勾選' : '未勾選', m.checked ? '已勾選' : '未勾選']]);
       appendCardHistory(m, `變更勾選狀態：${m.checked ? '已勾選' : '未勾選'}`, diffs);
       recordActivityLog('修改', `共同分帳勾選：${m.place || m.date}`, { oldValue: prev ? '已勾選' : '未勾選', newValue: m.checked ? '已勾選' : '未勾選', diffs });
@@ -2426,6 +2584,8 @@
       if (!m || m.trashed) return;
       const prev = Boolean(m.settled);
       m.settled = !prev;
+      m.updatedAt = Date.now();
+      markSharedDirty(m.id);
       const diffs = buildDiffs([['結清狀態', prev ? '已結清' : '未結清', m.settled ? '已結清' : '未結清']]);
       appendCardHistory(m, `變更結清狀態：${m.settled ? '已結清' : '未結清'}`, diffs);
       recordActivityLog('修改', `共同分帳結清狀態：${m.place || m.date}`, { oldValue: prev ? '已結清' : '未結清', newValue: m.settled ? '已結清' : '未結清', diffs });
@@ -2435,7 +2595,8 @@
     }
 
     function toggleAllMeals(checked) {
-      app.shared.meals.forEach(m => { if (!m.settled && !m.trashed) m.checked = checked; });
+      const nowTs = Date.now();
+      app.shared.meals.forEach(m => { if (!m.settled && !m.trashed && m.checked !== checked) { m.checked = checked; m.updatedAt = nowTs; markSharedDirty(m.id); } });
       renderSharedView();
       scheduleDebouncedSharedSync(600);
     }
@@ -2447,6 +2608,8 @@
       if (!ok) return;
       m.trashed = true;
       m.trashedAt = nowTimeStr();
+      m.updatedAt = Date.now();
+      markSharedDirty(m.id);
       appendCardHistory(m, '移入回收箱（凍結狀態，不納入費用計算）');
       recordActivityLog('刪除', `共同分帳移入回收箱：${m.date || ''}｜${m.place || id}｜${formatMoney(m.amount || 0, m.currency || 'TWD')}`);
       if (document.getElementById('editingMealId').value === id) cancelEdit();
@@ -2746,11 +2909,14 @@
               ['匯率', Number(prev.fxRate || app.fxRate).toFixed(4), fxRate.toFixed(4)],
               ['照片數量', `${getPhotos(prev).length} 張`, `${urls.length} 張`]
             ]);
-            list[idx] = { ...prev, ...payload };
+            list[idx] = { ...prev, ...payload, updatedAt: Date.now() };
+            markPersonalDirty(memberCode, editId);
             appendCardHistory(list[idx], `修改紀錄：${newSummary}`, diffs);
           }
         } else {
-          list.unshift({ id: `prec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, ...payload, trashed: false, editHistory: [] });
+          const newPrecId = `prec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          list.unshift({ id: newPrecId, ...payload, trashed: false, updatedAt: Date.now(), editHistory: [] });
+          markPersonalDirty(memberCode, newPrecId);
         }
 
         if (wasEditing) recordActivityLog('修改', `個人記帳：${title}`, { oldValue: oldSummary, newValue: newSummary, diffs });
@@ -2777,6 +2943,8 @@
       if (!ok) return;
       rec.trashed = true;
       rec.trashedAt = nowTimeStr();
+      rec.updatedAt = Date.now();
+      markPersonalDirty(m, rec.id);
       appendCardHistory(rec, '移入回收箱（凍結狀態，不納入費用計算）');
       recordActivityLog('刪除', `個人記帳移入回收箱：${memberTabDisplay(m)}｜${rec.date}｜${rec.title}｜${formatMoney(rec.amount, rec.currency)}`);
       if (document.getElementById('editingPersonalId').value === recId) cancelPersonalEdit();
@@ -2953,7 +3121,7 @@
     const setPersonalListUnit = (u) => { app.personal.listUnit = u; renderPersonalView(); };
     const setPersonalSourceFilter = (s) => { app.personal.sourceFilter = s; renderPersonalView(); };
 
-    function compressImage(file, maxWidth = 900, quality = 0.75) {
+    function compressImage(file, maxWidth = 820, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -3010,20 +3178,33 @@
     }
 
     async function uploadPhotos(items) {
-      const out = [];
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].uploadedUrl) out.push(items[i].uploadedUrl);
-        else if (items[i].newBase64) {
-          if (!getActiveGasUrl()) out.push(items[i].newBase64);
-          else {
-            setStatus(`正在上傳照片 (${i + 1}/${items.length}) 至 Google 資料夾...`, 'syncing');
-            const j = await postGas({ action: 'uploadReceipt', imageBase64: items[i].newBase64 });
-            if (!j?.ok || !j.imageUrl) throw new Error(j?.error || `第 ${i + 1} 張照片上傳失敗`);
-            out.push(j.imageUrl);
+      if (!Array.isArray(items) || !items.length) return [];
+      const results = new Array(items.length).fill('');
+      let completed = 0;
+      const queue = items.map((item, idx) => ({ item, idx }));
+      const concurrency = Math.min(3, queue.length);
+
+      async function worker() {
+        while (queue.length) {
+          const { item, idx } = queue.shift();
+          if (item.uploadedUrl) {
+            results[idx] = item.uploadedUrl;
+          } else if (item.newBase64) {
+            if (!getActiveGasUrl()) {
+              results[idx] = item.newBase64;
+            } else {
+              setStatus(`並行上傳照片中 (${completed + 1}/${items.length})...`, 'syncing');
+              const j = await postGas({ action: 'uploadReceipt', imageBase64: item.newBase64 });
+              if (!j?.ok || !j.imageUrl) throw new Error(j?.error || `第 ${idx + 1} 張照片上傳失敗`);
+              results[idx] = j.imageUrl;
+            }
           }
+          completed++;
         }
       }
-      return out;
+
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+      return results.filter(Boolean);
     }
 
     function openGallery(source, id, idx = 0) {
