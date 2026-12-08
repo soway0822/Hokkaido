@@ -64,49 +64,6 @@
       font-size: 0.96rem;
     }
 
-    .drive-bar {
-      background: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      padding: 12px 14px;
-      min-width: 320px;
-      max-width: 480px;
-      font-size: 0.85rem;
-    }
-
-    .drive-bar strong {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.92rem;
-    }
-
-    .drive-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      font-size: 0.8rem;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #fbbf24;
-    }
-
-    .dot.connected { background: #34d399; }
-
-    .drive-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
     .btn {
       border: none;
       border-radius: 8px;
@@ -122,10 +79,6 @@
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: #093760; }
-    .btn-sync { background: #10b981; color: #06281e; }
-    .btn-sync:hover { background: #34d399; }
-    .btn-light { background: #fff; color: var(--primary); }
-    .btn-light:hover { background: #edf4fa; }
     .btn-outline {
       background: transparent;
       color: var(--primary);
@@ -291,16 +244,6 @@
       color: #92400e;
     }
 
-    .badge.pending {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .badge.synced {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
     /* Strategy Banner */
     .strategy-banner {
       margin: 24px 0;
@@ -323,7 +266,6 @@
       font-size: 0.92rem;
       color: #451a03;
     }
-
 
     .section-group-title {
       margin: 28px 0 14px;
@@ -481,12 +423,6 @@
       background: var(--primary-light);
     }
 
-    .upload-drop p {
-      margin: 4px 0 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
     .photo-stage {
       position: relative;
       border-radius: 10px;
@@ -500,6 +436,7 @@
       width: 100%;
       height: 210px;
       object-fit: cover;
+      cursor: zoom-in;
     }
 
     .top-right-actions {
@@ -531,7 +468,6 @@
       background: rgba(220, 38, 38, 0.92);
     }
 
-    /* Semi-transparent gray info strip directly BELOW each uploaded image */
     .below-image-caption {
       background: rgba(55, 65, 81, 0.76);
       backdrop-filter: blur(6px);
@@ -543,24 +479,6 @@
 
     .below-image-caption .cap-title {
       font-weight: 700;
-      margin-bottom: 3px;
-    }
-
-    .below-image-caption .cap-link {
-      font-size: 0.72rem;
-      color: #bfdbfe;
-      word-break: break-all;
-      margin-bottom: 3px;
-    }
-
-    .below-image-caption .cap-meta {
-      font-size: 0.74rem;
-      color: #e5e7eb;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     /* Minimalist Floating Top-Right Monochrome Dock */
@@ -705,8 +623,6 @@
       background: #f8fafc;
     }
 
-
-    /* Image Lightbox Modal */
     .lightbox-backdrop {
       position: fixed;
       inset: 0;
@@ -769,11 +685,6 @@
       justify-content: center;
     }
 
-    .photo-stage img {
-      cursor: zoom-in;
-    }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -868,14 +779,13 @@
       <div class="hero-top">
         <div>
           <h1>2026 新千歲機場熱門必買伴手禮攻略</h1>
-          <p>收錄 7 大指標伴手禮通路與各店 Top 5 人氣排行、日圓參考售價、購買攻略與頂部互動實景平面圖；支援<strong>直接拖拉</strong>或<strong>複製後 Ctrl/Cmd + V 貼上</strong>，經由<strong>統一儲存</strong>將最佳化圖片傳回共享目錄「商品圖片」並同步所有照片連結顯示。</p>
+
         </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- TOP INTERACTIVE AIRPORT MAP -->
     <section class="map-section" id="airport-map">
       <div class="section-head">
         <h2>🗺️ 新千歲機場實景航廈導覽地圖（點選商店標記快速切換）</h2>
@@ -892,7 +802,7 @@
         <div class="map-canvas-wrap">
           <svg id="airportSvg" viewBox="0 0 820 410" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="新千歲機場伴手禮商店平面分布圖">
             <rect x="14" y="16" width="445" height="378" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="2" />
-            <text x="28" y="40" font-size="14" font-weight="700" fill="#1e3a8a">國內線航廈（Domestic Terminal · 2F 購物世界 / 甜點大道）</text>
+            <text x="28" y="40" font-size="14" font-weight="700" fill="#1e3a8a">國內線航廈（Domestic Terminal · 2F 購物世界 / 3F 美食區）</text>
 
             <rect x="472" y="16" width="132" height="378" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2" stroke-dasharray="6,4" />
             <text x="538" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">連絡施設</text>
@@ -921,13 +831,14 @@
           <div class="map-legend">
             <span class="legend-item"><span class="swatch" style="background:#0f4c81;"></span>國內線 2F 商店</span>
             <span class="legend-item"><span class="swatch" style="background:#0f766e;"></span>連絡施設 3F 商店</span>
-            <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>國際線 3F 免稅店／目前選取</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706;"></span>國際線 3F 免稅店</span>
+            <span class="legend-item"><span class="swatch" style="background:#b45309;"></span>3F 必吃餐廳</span>
           </div>
         </div>
 
         <div class="store-inspector">
           <div>
-            <div style="font-size:0.82rem;font-weight:700;color:var(--muted);">快速切換商店位置：</div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--muted);">快速切換商店／餐廳位置：</div>
             <div class="quick-pills" id="quickPills"></div>
 
             <div class="inspector-card" id="inspectorCard"></div>
@@ -940,7 +851,6 @@
       </div>
     </section>
 
-    <!-- OVERALL BUYING STRATEGY -->
     <section class="strategy-banner">
       <h3>🎯 2026 新千歲機場黃金採買攻略（省時、保冷、不超重）</h3>
       <ul>
@@ -950,14 +860,12 @@
       </ul>
     </section>
 
-    <!-- STORES CONTAINER -->
     <div class="section-group-title" id="souvenir-section-header">
       <h2>🛍️ 熱門伴手禮商店 Top 5 人氣排行榜（共 12 間指標店鋪）</h2>
       <span>每間列出前 5 名人氣商品、日圓參考價、購買攻略與圖片管理</span>
     </div>
     <div id="storesContainer"></div>
 
-    <!-- RESTAURANTS CONTAINER -->
     <div class="section-group-title rest-banner" id="restaurant-section-header">
       <h2>🍽️ 機場必吃餐廳名單 Top 3 人氣品項（共 8 間精選餐廳）</h2>
       <span>每間列出前 3 名必吃餐點／飲品、介紹資訊與參考價格</span>
@@ -965,20 +873,17 @@
     <div id="restaurantsContainer"></div>
   </main>
 
-  <!-- DRIVE CONFIG MODAL -->
   <div class="modal-backdrop" id="driveModal">
     <div class="modal-box">
       <h3>☁️ 共享 Google Drive「商品圖片」連線設定</h3>
-      <p style="font-size:0.86rem;color:var(--muted);margin:0 0 10px;">
-        按下上方「<strong>統一儲存並同步所有照片</strong>」時，會將待上傳的壓縮圖片一併傳回共享目錄「商品圖片」，並以雲端圖片連結顯示於網頁上（不以 Base64 嵌入顯示）。
-      </p>
-      <label for="driveFolderIdInput">共享資料夾「商品圖片」ID</label>
-      <input id="driveFolderIdInput" type="text" placeholder="請輸入共享資料夾商品圖片 ID" />
 
-      <label for="driveTokenInput">Google Drive OAuth Access Token（選填）</label>
+      <label for="driveFolderIdInput">共享資料夾「商品圖片」ID</label>
+      <input id="driveFolderIdInput" type="text" placeholder="例如：1AbCdEfGhIjKlMnOpQrStUvWxYz" />
+
+      <label for="driveTokenInput">Google Drive OAuth Access Token（若未使用 GAS 可填寫）</label>
       <input id="driveTokenInput" type="password" placeholder="ya29.a0..." />
 
-      <label for="gasUrlInput">Google Apps Script Web App URL（選填，可回傳圖片連結與清單）</label>
+      <label for="gasUrlInput">Google Apps Script Web App URL</label>
       <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/....../exec" />
 
       <div class="modal-actions">
@@ -988,7 +893,6 @@
     </div>
   </div>
 
-  <!-- IMAGE LIGHTBOX MODAL -->
   <div class="lightbox-backdrop" id="lightboxModal" onclick="closeLightboxModal()">
     <div class="lightbox-inner" onclick="event.stopPropagation()">
       <button type="button" class="lightbox-close" title="關閉放大檢視" aria-label="關閉放大檢視" onclick="closeLightboxModal()">✕</button>
@@ -997,7 +901,6 @@
     </div>
   </div>
 
-  <!-- CAPTION / EDIT MODAL -->
   <div class="modal-backdrop" id="captionModal">
     <div class="modal-box">
       <h3>✏️ 編輯下方灰色半透明說明資訊</h3>
@@ -1041,7 +944,7 @@
         floorLabel: "國內線 2F 購物世界（安檢前）",
         hours: "08:00 – 19:00",
         mapPos: { x: 115, y: 145, color: "#0f4c81", short: "北菓樓" },
-        locationTip: "位於國內線 2F 購物世界區域。招牌泡芙數量有限，建議一抵達成先衝買泡芙，再挑選常溫米菓與年輪蛋糕。",
+        locationTip: "位於國內線 2F 購物世界區域。招牌泡芙數量有限，建議一抵達先衝買泡芙，再挑選常溫米菓與年輪蛋糕。",
         items: [
           { rank: 1, name: "夢不思議泡芙／夢風船（機場限定款／5入盒裝）", price: "約 ¥1,350（5入）", tip: "新千歲機場限定！外皮酥脆、卡士達內餡爆漿，通常每人限購盒數且下午易完售，建議早鳥搶購。" },
           { rank: 2, name: "北海道開拓米菓（帆立貝／增毛甘蝦／枝幸蟹等口味）", price: "約 ¥600 – ¥700", tip: "使用北海道產糯米與海鮮製成，鹹香涮嘴、完全不甜膩，送給不愛吃甜食的親友首選。" },
@@ -1327,26 +1230,27 @@
       }
     ];
 
+    const DEFAULT_DRIVE_CFG = {
+      folderId: "1fc8mxsYsh0hDLEY5ziuHbXpXEYQYcS2C",
+      token: "",
+      gasUrl: "https://script.google.com/macros/s/AKfycbxZ_BlWIUKOaLK7M1oTdPbSs3x0aE9kT8s_0OqOq2G9y3c8-2fa7qi43BtwvzD9egj5/exec"
+    };
+
     let activeZone = "all";
     let activeStoreId = STORES_DATA[0].id;
     let armedSlot = { storeId: STORES_DATA[0].id, rank: 1 };
     let editingTarget = null;
 
-    // In-memory staging for newly dropped/pasted blobs before unified save to Drive
-    // Never persists base64 strings to storage or renders base64 once linked to Drive
-    const stagedBlobs = {}; // key -> { blob, fileName, previewUrl, dims, origKB, compKB, caption }
-
+    const stagedBlobs = {};
     const LINK_STORE_KEY = "ncs_2026_drive_linked_photos_v1";
     const CFG_KEY = "ncs_2026_drive_cfg_v3";
 
-    // linkedPhotosMap stores ONLY link/metadata entries: { imageUrl, viewUrl, driveFileId, fileName, dims, origKB, compKB, caption }
     let linkedPhotosMap = loadLinkedPhotos();
     let driveCfg = loadDriveCfg();
 
     function loadLinkedPhotos() {
       try {
         const raw = JSON.parse(localStorage.getItem(LINK_STORE_KEY) || "{}");
-        // Strip any accidental base64 data URLs so only image URLs are used
         const cleaned = {};
         for (const [k, v] of Object.entries(raw)) {
           if (v && typeof v.imageUrl === "string" && !v.imageUrl.startsWith("data:")) {
@@ -1365,9 +1269,14 @@
 
     function loadDriveCfg() {
       try {
-        return Object.assign({ folderId: "", token: "", gasUrl: "" }, JSON.parse(localStorage.getItem(CFG_KEY) || "{}"));
+        const saved = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+        return {
+          folderId: (saved.folderId && saved.folderId.trim()) ? saved.folderId.trim() : DEFAULT_DRIVE_CFG.folderId,
+          token: (saved.token && saved.token.trim()) ? saved.token.trim() : DEFAULT_DRIVE_CFG.token,
+          gasUrl: (saved.gasUrl && saved.gasUrl.trim()) ? saved.gasUrl.trim() : DEFAULT_DRIVE_CFG.gasUrl
+        };
       } catch {
-        return { folderId: "", token: "", gasUrl: "" };
+        return Object.assign({}, DEFAULT_DRIVE_CFG);
       }
     }
 
@@ -1377,21 +1286,6 @@
       if (btn) {
         btn.title = pendingCount > 0 ? `統一儲存並同步照片（待同步 ${pendingCount} 張）` : "統一儲存並同步照片";
       }
-    }
-
-
-    function downloadThisHtmlFile() {
-      const htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      const blob = new Blob([htmlSource], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "new_chitose_airport_souvenirs_2026.html";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("⬇️ 已開始下載 new_chitose_airport_souvenirs_2026.html");
     }
 
     function showToast(msg) {
@@ -1514,57 +1408,63 @@
       }
     }
 
-    // Compress image into a compact Blob while preserving visual quality
     function compressToBlob(source, maxDim = 1280, origBytes = 0) {
       return new Promise((resolve, reject) => {
+        const isBlobSource = source instanceof Blob;
         const img = new Image();
-        img.crossOrigin = "anonymous";
+        if (!isBlobSource) {
+          img.crossOrigin = "anonymous";
+        }
         img.onload = () => {
-          let { width, height } = img;
-          if (width > maxDim || height > maxDim) {
-            if (width >= height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
+          try {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
             }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob((blob) => {
+              if (!blob) return reject(new Error("Blob 壓縮失敗"));
+              resolve({
+                blob,
+                width,
+                height,
+                origKB: Math.max(1, Math.round((origBytes || blob.size * 1.45) / 1024)),
+                compKB: Math.max(1, Math.round(blob.size / 1024)),
+                mimeType: "image/jpeg"
+              });
+            }, "image/jpeg", 0.82);
+          } catch (err) {
+            reject(err);
           }
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, 0, 0, width, height);
-
-          canvas.toBlob((blob) => {
-            if (!blob) return reject(new Error("Blob 壓縮失敗"));
-            resolve({
-              blob,
-              width,
-              height,
-              origKB: Math.max(1, Math.round((origBytes || blob.size * 1.45) / 1024)),
-              compKB: Math.max(1, Math.round(blob.size / 1024)),
-              mimeType: "image/jpeg"
-            });
-          }, "image/jpeg", 0.82);
         };
-        img.onerror = reject;
+        img.onerror = () => reject(new Error("圖片載入失敗或來源不允許跨域讀取"));
 
-        if (source instanceof Blob) {
+        if (isBlobSource) {
           const objUrl = URL.createObjectURL(source);
-          img.onload = ((origOnload) => function () {
+          const prevOnload = img.onload;
+          img.onload = function () {
             URL.revokeObjectURL(objUrl);
-            origOnload.apply(this, arguments);
-          })(img.onload);
+            prevOnload.apply(this, arguments);
+          };
           img.src = objUrl;
         } else {
           img.src = source;
         }
       });
     }
-
 
     async function parseJsonOrThrow(res, fallbackLabel) {
       const text = await res.text();
@@ -1586,7 +1486,7 @@
       return `https://lh3.googleusercontent.com/d/${fileId}`;
     }
 
-    async function uploadBlobToDrive(fileName, blob, mimeType) {
+    async function uploadBlobToDrive(fileName, blob, mimeType, meta = {}) {
       if (driveCfg.gasUrl) {
         const arrayBuf = await blob.arrayBuffer();
         const bytes = new Uint8Array(arrayBuf);
@@ -1604,13 +1504,21 @@
             folderName: "商品圖片",
             fileName,
             mimeType,
-            base64Data: b64
+            base64Data: b64,
+            slotKey: meta.slotKey || "",
+            dims: meta.dims || "",
+            origKB: meta.origKB || 0,
+            compKB: meta.compKB || 0,
+            caption: meta.caption || ""
           })
         });
         const data = await parseJsonOrThrow(res, "GAS 連線");
+        if (data && data.ok === false) {
+          throw new Error(data.error || "GAS 上傳失敗");
+        }
         const fileId = data.fileId || data.id || "";
         const imageUrl = data.imageUrl || data.url || (fileId ? buildDriveImageUrl(fileId) : "");
-        return { fileId, imageUrl };
+        return { fileId, imageUrl, mapping: data.mapping };
       }
 
       if (driveCfg.token) {
@@ -1649,26 +1557,43 @@
           })
         });
         const data = await parseJsonOrThrow(res, "GAS 連線");
-        const files = Array.isArray(data.files) ? data.files : [];
-        files.forEach(f => {
-          if (f.slotKey && (f.imageUrl || f.id)) {
-            const url = f.imageUrl || buildDriveImageUrl(f.id);
-            if (!url.startsWith("data:")) {
-              linkedPhotosMap[f.slotKey] = Object.assign(linkedPhotosMap[f.slotKey] || {}, {
-                imageUrl: url,
-                driveFileId: f.id || "",
-                fileName: f.name || ""
+        if (data && data.ok === false) {
+          throw new Error(data.error || "GAS 讀取清單失敗");
+        }
+
+        const nextMap = {};
+        if (data && data.mapping && typeof data.mapping === "object" && !Array.isArray(data.mapping)) {
+          for (const [slotKey, entry] of Object.entries(data.mapping)) {
+            if (!entry || typeof entry !== "object") continue;
+            const url = entry.imageUrl || (entry.driveFileId ? buildDriveImageUrl(entry.driveFileId) : "");
+            if (url && !url.startsWith("data:")) {
+              nextMap[slotKey] = Object.assign({}, linkedPhotosMap[slotKey] || {}, entry, {
+                imageUrl: url
               });
             }
           }
-        });
+          linkedPhotosMap = nextMap;
+        } else if (Array.isArray(data.files)) {
+          data.files.forEach(f => {
+            if (f.slotKey && (f.imageUrl || f.id)) {
+              const url = f.imageUrl || buildDriveImageUrl(f.id);
+              if (!url.startsWith("data:")) {
+                linkedPhotosMap[f.slotKey] = Object.assign(linkedPhotosMap[f.slotKey] || {}, {
+                  imageUrl: url,
+                  driveFileId: f.id || "",
+                  fileName: f.name || ""
+                });
+              }
+            }
+          });
+        }
       } else if (driveCfg.token && driveCfg.folderId) {
         const q = encodeURIComponent(`'${driveCfg.folderId}' in parents and trashed = false`);
         const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=100`, {
           headers: { Authorization: "Bearer " + driveCfg.token }
         });
         if (res.ok) {
-          const data = await parseJsonOrThrow(res, "GAS 連線");
+          const data = await res.json();
           const files = Array.isArray(data.files) ? data.files : [];
           files.forEach(f => {
             const match = f.name && f.name.match(/^新千歲_([a-z0-9-]+)_TOP(\d+)_/i);
@@ -1686,8 +1611,8 @@
       saveLinkedPhotos();
     }
 
-    async function deleteFileFromDrive(driveFileId) {
-      if (!driveFileId) return;
+    async function deleteFileFromDrive(driveFileId, slotKey = "") {
+      if (!driveFileId && !slotKey) return;
       if (driveCfg.gasUrl) {
         await fetch(driveCfg.gasUrl, {
           method: "POST",
@@ -1695,17 +1620,17 @@
             action: "delete",
             folderId: driveCfg.folderId,
             folderName: "商品圖片",
-            fileId: driveFileId
+            fileId: driveFileId || "",
+            slotKey: slotKey || ""
           })
         });
-      } else if (driveCfg.token) {
+      } else if (driveCfg.token && driveFileId) {
         await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveFileId), {
           method: "DELETE",
           headers: { Authorization: "Bearer " + driveCfg.token }
         });
       }
     }
-
 
     let serialSeq = Number(localStorage.getItem("ncs_2026_serial_seq_v1") || "1");
     function nextSerialFileName() {
@@ -1715,7 +1640,6 @@
       const randCode = Math.random().toString(36).slice(2, 6).toUpperCase();
       return `P${num}${Date.now().toString(36).toUpperCase()}${randCode}.jpg`;
     }
-
 
     let readOnlyMode = false;
 
@@ -1742,9 +1666,9 @@
       readOnlyMode = !readOnlyMode;
       applyReadOnlyUi();
       renderStores();
+      renderRestaurants();
       showToast(readOnlyMode ? "🔒 已切換為只讀模式" : "🔓 已解除只讀模式");
     }
-
 
     function cleanCaptionText(txt) {
       return String(txt || "").replace(/｜?共享目錄：商品圖片/g, "").trim();
@@ -1754,12 +1678,27 @@
       return `${storeId}__r${rank}`;
     }
 
+    function getPlaceAndItem(storeId, rank) {
+      const store = STORES_DATA.find(s => s.id === storeId);
+      if (store) {
+        const item = store.items.find(i => i.rank === rank) || store.items[0];
+        return { place: store, item, isRestaurant: false };
+      }
+      const rest = RESTAURANTS_DATA.find(r => r.id === storeId);
+      if (rest) {
+        const item = rest.top3.find(i => i.rank === rank) || rest.top3[0];
+        return { place: rest, item, isRestaurant: true };
+      }
+      const fallbackStore = STORES_DATA[0];
+      return { place: fallbackStore, item: fallbackStore.items[0], isRestaurant: false };
+    }
+
     function armSlot(storeId, rank, notify = false) {
       armedSlot = { storeId, rank };
       document.querySelectorAll(".product-card").forEach(c => c.classList.remove("paste-armed"));
       const card = document.getElementById(`card-${storeId}-${rank}`);
       if (card) card.classList.add("paste-armed");
-      if (notify) showToast("📋 已鎖定此商品，可直接拖拉圖片或按 Ctrl/Cmd + V 貼上，再按「統一儲存」");
+      if (notify) showToast("📋 已鎖定此項目，可直接拖拉圖片或按 Ctrl/Cmd + V 貼上，再按「統一儲存」");
     }
 
     async function handleImageInput(storeId, rank, productName, price, source, origBytes = 0) {
@@ -1786,13 +1725,17 @@
 
         updateDriveStatusBadge();
         renderStores();
-        showToast(`📦 已暫存「${productName}」（${compressed.origKB}KB → ${compressed.compKB}KB），請按「統一儲存並同步所有照片」傳回雲端硬碟`);
-      } catch {
-        showToast("❌ 圖片處理失敗，請改用拖拉圖片檔案或複製圖片後貼上");
+        showToast(`📦 已暫存「${productName}」（${compressed.origKB}KB → ${compressed.compKB}KB），請按「統一儲存並同步照片」`);
+      } catch (err) {
+        const isUrl = typeof source === "string";
+        showToast(
+          isUrl
+            ? "❌ 外部圖片受限於 CORS 無法直接轉檔，請先儲存圖片後拖拉檔案或複製圖片貼上"
+            : "❌ 圖片處理失敗，請改用拖拉圖片檔案或複製圖片後貼上"
+        );
       }
     }
 
-    // Unified Save & Sync Button: uploads all staged images to Google Drive and syncs all photo links
     async function unifiedSaveAndSyncAll() {
       if (readOnlyMode) return;
       const btn = document.getElementById("unifiedSaveBtn");
@@ -1813,15 +1756,22 @@
           const st = stagedBlobs[key];
           const oldEntry = linkedPhotosMap[key];
           if (oldEntry && oldEntry.driveFileId) {
-            try { await deleteFileFromDrive(oldEntry.driveFileId); } catch {}
+            try { await deleteFileFromDrive(oldEntry.driveFileId, ""); } catch {}
           }
 
-          const uploaded = await uploadBlobToDrive(st.fileName, st.blob, "image/jpeg");
+          const uploaded = await uploadBlobToDrive(st.fileName, st.blob, "image/jpeg", {
+            slotKey: key,
+            dims: st.dims,
+            origKB: st.origKB,
+            compKB: st.compKB,
+            caption: st.caption
+          });
           if (!uploaded.imageUrl) {
             throw new Error(`「${st.fileName}」未取得有效圖片連結`);
           }
 
           linkedPhotosMap[key] = {
+            slotKey: key,
             imageUrl: uploaded.imageUrl,
             driveFileId: uploaded.fileId,
             fileName: st.fileName,
@@ -1839,6 +1789,7 @@
         saveLinkedPhotos();
         updateDriveStatusBadge();
         renderStores();
+        renderRestaurants();
         setCloudTestBanner("ok", "儲存完成");
         showToast("✅ 已統一儲存並同步所有雲端圖片連結！");
       } catch (err) {
@@ -1858,10 +1809,10 @@
         if (item.type && item.type.startsWith("image/")) {
           const blob = item.getAsFile();
           if (!blob) continue;
-          const store = STORES_DATA.find(s => s.id === armedSlot.storeId) || STORES_DATA[0];
-          const product = store.items.find(i => i.rank === armedSlot.rank) || store.items[0];
+          const { place, item } = getPlaceAndItem(armedSlot.storeId, armedSlot.rank);
           e.preventDefault();
-          handleImageInput(store.id, product.rank, product.name, product.price, blob, blob.size);
+          showToast(`📌 貼上目標：${place.mapPos.short} — TOP ${item.rank} ${item.name}`);
+          handleImageInput(place.id, item.rank, item.name, item.price, blob, blob.size);
           break;
         }
       }
@@ -1876,25 +1827,33 @@
       if (staged) {
         if (staged.previewUrl) URL.revokeObjectURL(staged.previewUrl);
         delete stagedBlobs[key];
-      }
-
-      if (linked && linked.driveFileId) {
-        try {
-          await deleteFileFromDrive(linked.driveFileId);
-          showToast("🗑️ 已從共享目錄「商品圖片」與畫面移除圖片連結");
-        } catch {
-          showToast("⚠️ 雲端刪除需有效權限，已先從畫面移除圖片連結");
+        updateDriveStatusBadge();
+        renderStores();
+        renderRestaurants();
+        if (linked && linked.imageUrl) {
+          showToast("🗑️ 已取消尚未同步的暫存圖，保留原本已同步的雲端圖片");
+          return;
         }
-      } else if (staged || linked) {
-        showToast("🗑️ 已移除該項商品圖片");
+        showToast("🗑️ 已移除尚未同步的暫存圖片");
+        return;
       }
 
-      delete linkedPhotosMap[key];
-      saveLinkedPhotos();
-      updateDriveStatusBadge();
-      renderStores();
+      if (linked) {
+        if (linked.driveFileId || key) {
+          try {
+            await deleteFileFromDrive(linked.driveFileId || "", key);
+            showToast("🗑️ 已從共享目錄「商品圖片」與畫面移除圖片連結");
+          } catch {
+            showToast("⚠️ 雲端刪除需有效權限，已先從畫面移除圖片連結");
+          }
+        }
+        delete linkedPhotosMap[key];
+        saveLinkedPhotos();
+        updateDriveStatusBadge();
+        renderStores();
+        renderRestaurants();
+      }
     }
-
 
     function openLightboxModal(src, caption) {
       if (!src) return;
@@ -1942,15 +1901,16 @@
         saveLinkedPhotos();
       }
       renderStores();
+      renderRestaurants();
       showToast("💾 已更新圖片下方灰色半透明說明");
       closeCaptionModal();
     }
 
     function openDriveModal() {
       if (readOnlyMode) return;
-      document.getElementById("driveFolderIdInput").value = driveCfg.folderId || "";
+      document.getElementById("driveFolderIdInput").value = driveCfg.folderId || DEFAULT_DRIVE_CFG.folderId;
       document.getElementById("driveTokenInput").value = driveCfg.token || "";
-      document.getElementById("gasUrlInput").value = driveCfg.gasUrl || "";
+      document.getElementById("gasUrlInput").value = driveCfg.gasUrl || DEFAULT_DRIVE_CFG.gasUrl;
       document.getElementById("driveModal").classList.add("open");
     }
 
@@ -1968,10 +1928,7 @@
       updateDriveStatusBadge();
       closeDriveModal();
       showToast("✅ 已儲存雲端硬碟設定，正在同步現有照片連結...");
-      try {
-        await listAndSyncDrivePhotos();
-        renderStores();
-      } catch {}
+      await syncInitialCloudState(true);
     }
 
     function bindDropAndPasteEvents(cardEl, storeId, rank, productName, price) {
@@ -2083,7 +2040,7 @@
             mediaHtml = `
               <div class="photo-stage">
                 ${actionsHtml}
-                <img src="${linked.imageUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
+                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
               </div>
               <div class="below-image-caption">
                 <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2130,18 +2087,41 @@
         lamp.title = message || "儲存中";
       } else if (state === "ok") {
         lamp.classList.add("ok");
-        lamp.title = message || "測試成功";
+        lamp.title = message || "連線正常（點擊可做寫入測試）";
       } else if (state === "err") {
         lamp.classList.add("err");
-        lamp.title = message || "測試失敗";
+        lamp.title = message || "連線異常";
       } else {
         lamp.classList.add("testing");
-        lamp.title = message || "測試中";
+        lamp.title = message || "同步中";
+      }
+    }
+
+    async function syncInitialCloudState(showToastNotice = false) {
+      const hasGas = Boolean(driveCfg.gasUrl);
+      const hasToken = Boolean(driveCfg.token);
+      if (!hasGas && !hasToken) {
+        setCloudTestBanner("err", "尚未設定雲端硬碟連線");
+        return false;
+      }
+      setCloudTestBanner("testing", "同步雲端清單中");
+      try {
+        await listAndSyncDrivePhotos();
+        renderStores();
+        renderRestaurants();
+        setCloudTestBanner("ok", "雲端同步完成（點擊圓點可執行讀寫測試）");
+        if (showToastNotice) showToast("✅ 已同步雲端圖片清單");
+        return true;
+      } catch (err) {
+        const errMsg = err && err.message ? err.message : String(err);
+        setCloudTestBanner("err", errMsg);
+        if (showToastNotice) showToast("❌ 雲端同步失敗：" + errMsg);
+        return false;
       }
     }
 
     async function runCloudReadWriteTest(showToastNotice = false) {
-      setCloudTestBanner("testing", "測試中");
+      setCloudTestBanner("testing", "讀寫測試中");
 
       const hasGas = Boolean(driveCfg.gasUrl);
       const hasToken = Boolean(driveCfg.token);
@@ -2185,7 +2165,7 @@
           }
           const createdId = upData.fileId || upData.id || "";
           if (createdId || testFileName) {
-            try { await deleteFileFromDrive(createdId); } catch {}
+            try { await deleteFileFromDrive(createdId, ""); } catch {}
           }
         } else if (hasToken) {
           const metadata = {
@@ -2206,12 +2186,13 @@
           }
           const created = await upRes.json();
           if (created && created.id) {
-            try { await deleteFileFromDrive(created.id); } catch {}
+            try { await deleteFileFromDrive(created.id, ""); } catch {}
           }
         }
 
         saveLinkedPhotos();
         renderStores();
+        renderRestaurants();
         setCloudTestBanner("ok", "讀寫測試成功");
         if (showToastNotice) showToast("✅ 雲端目錄讀寫測試成功");
         return true;
@@ -2221,6 +2202,63 @@
         if (showToastNotice) showToast("❌ 讀寫測試失敗：" + errMsg);
         return false;
       }
+    }
+
+    function buildMediaZoneHtml(placeId, item) {
+      const key = photoKey(placeId, item.rank);
+      const staged = stagedBlobs[key];
+      const linked = linkedPhotosMap[key];
+      const isArmed = !readOnlyMode && armedSlot.storeId === placeId && armedSlot.rank === item.rank;
+
+      const actionsHtml = readOnlyMode
+        ? ""
+        : `
+            <div class="top-right-actions">
+              <button type="button" class="icon-action-btn" title="編輯圖片" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, true);">✏️ 編輯</button>
+              <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${placeId}', ${item.rank});">🗑️ 刪除</button>
+            </div>
+          `;
+
+      const editCapBtnHtml = readOnlyMode
+        ? ""
+        : `<button type="button" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:5px;padding:2px 7px;font-size:0.7rem;cursor:pointer;" onclick="event.stopPropagation(); openCaptionModal('${placeId}', ${item.rank});">改說明</button>`;
+
+      if (staged) {
+        return `
+          <div class="photo-stage">
+            ${actionsHtml}
+            <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(staged.caption || item.name)}'));" />
+          </div>
+          <div class="below-image-caption">
+            <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span>${cleanCaptionText(staged.caption)}</span>
+              ${editCapBtnHtml}
+            </div>
+          </div>
+        `;
+      }
+      if (linked && linked.imageUrl && !linked.imageUrl.startsWith("data:")) {
+        return `
+          <div class="photo-stage">
+            ${actionsHtml}
+            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
+          </div>
+          <div class="below-image-caption">
+            <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span>${cleanCaptionText(linked.caption || item.name)}</span>
+              ${editCapBtnHtml}
+            </div>
+          </div>
+        `;
+      }
+      if (!readOnlyMode) {
+        return `
+          <div class="upload-drop ${isArmed ? "armed" : ""}" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, true);">
+            <div style="font-weight:700;color:var(--primary);font-size:0.88rem;">🧲 直接拖拉圖片到此 或 按 Ctrl/Cmd + V 貼上</div>
+          </div>
+        `;
+      }
+      return "";
     }
 
     function renderRestaurants() {
@@ -2240,7 +2278,7 @@
             <h3>${rest.name}</h3>
             <div class="store-meta">📍 ${rest.floorLabel}　｜　🕒 ${rest.hours}</div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="setZoneFilter('rest3f', document.querySelector('.tab-btn[data-zone="rest3f"]')); selectStore('${rest.id}'); document.getElementById('airport-map').scrollIntoView({behavior:'smooth'});">🗺️ 在上方地圖定位</button>
+          <button class="btn btn-outline btn-sm" onclick="setZoneFilter('rest3f', document.querySelector('.tab-btn[data-zone=&quot;rest3f&quot;]')); selectStore('${rest.id}'); document.getElementById('airport-map').scrollIntoView({behavior:'smooth'});">🗺️ 在上方地圖定位</button>
         `;
         block.appendChild(header);
 
@@ -2248,18 +2286,22 @@
         grid.className = "items-grid";
 
         rest.top3.forEach(dish => {
+          const isArmed = !readOnlyMode && armedSlot.storeId === rest.id && armedSlot.rank === dish.rank;
           const card = document.createElement("article");
-          card.className = "product-card";
+          card.className = "product-card" + (isArmed ? " paste-armed" : "");
+          card.id = `card-${rest.id}-${dish.rank}`;
           card.innerHTML = `
             <div class="product-top">
               <div class="rank-row">
-                <span class="rank-tag" style="background:#b45309;">必吃 TOP ${dish.rank}</span>
+                <span class="rank-tag" style="background:#b45309;">熱門 TOP ${dish.rank}</span>
                 <span class="price-tag">${dish.price}</span>
               </div>
-              <h4 class="product-name">${dish.name}</h4>
-              <p class="product-tip"><strong>餐品／飲品介紹：</strong>${dish.desc}</p>
+              <h4 class="product-name">餐點名稱：${dish.name}</h4>
+              <p class="product-tip"><strong>餐點說明：</strong>${dish.desc}<br/><strong>參考價格：</strong>${dish.price}</p>
             </div>
+            <div class="media-zone">${buildMediaZoneHtml(rest.id, dish)}</div>
           `;
+          bindDropAndPasteEvents(card, rest.id, dish.rank, dish.name, dish.price);
           grid.appendChild(card);
         });
 
@@ -2273,7 +2315,7 @@
     renderMapAndInspector();
     renderStores();
     renderRestaurants();
-    runCloudReadWriteTest(false);
+    syncInitialCloudState(false);
   </script>
 </body>
 </html>
