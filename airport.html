@@ -1632,7 +1632,7 @@
           });
         }
       } else if (driveCfg.token && driveCfg.folderId) {
-        const q = encodeURIComponent(`'${driveCfg.folderId}' in parents and trashed = false`);
+        const q = encodeSafeParam(`'${driveCfg.folderId}' in parents and trashed = false`);
         const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=100`, {
           headers: { Authorization: "Bearer " + driveCfg.token }
         });
@@ -1669,7 +1669,7 @@
           })
         });
       } else if (driveCfg.token && driveFileId) {
-        await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveFileId), {
+        await fetch("https://www.googleapis.com/drive/v3/files/" + encodeSafeParam(driveFileId), {
           method: "DELETE",
           headers: { Authorization: "Bearer " + driveCfg.token }
         });
@@ -1755,6 +1755,10 @@
       showToast("⚠️ 此手機瀏覽器不支援直接讀取剪貼簿按鈕，請點選區塊後長按貼上");
     }
 
+    function encodeSafeParam(str) {
+      return encodeURIComponent(String(str || "")).replace(/'/g, "%27");
+    }
+
     function cleanCaptionText(txt) {
       return String(txt || "").replace(/｜?共享目錄：商品圖片/g, "").trim();
     }
@@ -1810,6 +1814,7 @@
 
         updateDriveStatusBadge();
         renderStores();
+        renderRestaurants();
         showToast(`📦 已暫存「${productName}」（${compressed.origKB}KB → ${compressed.compKB}KB），請按「統一儲存並同步照片」`);
       } catch (err) {
         const isUrl = typeof source === "string";
@@ -2098,7 +2103,7 @@
             ? ""
             : `
                 <div class="top-right-actions">
-                  <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}')); } else { armSlot('${store.id}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
+                  <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}')); } else { armSlot('${store.id}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
                   <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${store.id}', ${item.rank});">🗑️ 刪除</button>
                 </div>
               `;
@@ -2112,7 +2117,7 @@
             mediaHtml = `
               <div class="photo-stage">
                 ${actionsHtml}
-                <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(staged.caption || item.name)}'));" />
+                <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(staged.caption || item.name)}'));" />
               </div>
               <div class="below-image-caption">
                 <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2125,7 +2130,7 @@
             mediaHtml = `
               <div class="photo-stage">
                 ${actionsHtml}
-                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
+                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(linked.caption || item.name)}'));" />
               </div>
               <div class="below-image-caption">
                 <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2138,7 +2143,7 @@
             if (isMobileBrowser()) {
               mediaHtml = `
                 <div class="upload-drop ${isArmed ? "armed" : ""}" style="display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="event.stopPropagation(); armSlot('${store.id}', ${item.rank}, false);">
-                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}'));">📋 貼上圖片</button>
+                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}'));">📋 貼上圖片</button>
                   <span style="font-size:0.78rem;color:var(--muted);">先複製圖片，再點擊上方按鈕送入暫存</span>
                 </div>
               `;
@@ -2308,7 +2313,7 @@
         ? ""
         : `
             <div class="top-right-actions">
-              <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}')); } else { armSlot('${placeId}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
+              <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}')); } else { armSlot('${placeId}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
               <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${placeId}', ${item.rank});">🗑️ 刪除</button>
             </div>
           `;
@@ -2321,7 +2326,7 @@
         return `
           <div class="photo-stage">
             ${actionsHtml}
-            <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(staged.caption || item.name)}'));" />
+            <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(staged.caption || item.name)}'));" />
           </div>
           <div class="below-image-caption">
             <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2335,7 +2340,7 @@
         return `
           <div class="photo-stage">
             ${actionsHtml}
-            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
+            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(linked.caption || item.name)}'));" />
           </div>
           <div class="below-image-caption">
             <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2349,7 +2354,7 @@
         if (isMobileBrowser()) {
           return `
             <div class="upload-drop ${isArmed ? "armed" : ""}" style="display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, false);">
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}'));">📋 貼上圖片</button>
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}'));">📋 貼上圖片</button>
               <span style="font-size:0.78rem;color:var(--muted);">先複製圖片，再點擊上方按鈕送入暫存</span>
             </div>
           `;
