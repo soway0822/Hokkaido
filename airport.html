@@ -799,31 +799,75 @@
       </div>
 
       <div class="map-grid">
-        <div class="map-canvas-wrap">
-          <svg id="airportSvg" viewBox="0 0 820 410" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="新千歲機場伴手禮商店平面分布圖">
-            <rect x="14" y="16" width="445" height="378" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="2" />
-            <text x="28" y="40" font-size="14" font-weight="700" fill="#1e3a8a">國內線航廈（Domestic Terminal · 2F 購物世界 / 3F 美食區）</text>
+        <div class="map-canvas-wrap" style="background:linear-gradient(180deg,#f8fbff 0%,#eef4fa 100%);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:0.8rem;color:#334155;">
+            <span><strong>📐 航廈配置示意圖：</strong>國內線（B1F JR／2F 伴手禮／3F 餐廳／4F 溫泉）｜連絡施設（2F–4F）｜國際線（1F–3F 安檢前後與免稅）</span>
+            <span style="color:#9a3412;font-weight:600;">點擊地圖標記或上方按鈕即可聯動</span>
+          </div>
+          <svg id="airportSvg" viewBox="0 0 840 430" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="新千歲機場國內線、連絡施設與國際線航廈平面分布圖">
+            <!-- 國內線航廈主體 -->
+            <rect x="14" y="14" width="456" height="402" rx="14" fill="#ffffff" stroke="#60a5fa" stroke-width="2" />
+            <rect x="14" y="14" width="456" height="34" rx="14" fill="#eff6ff" />
+            <text x="28" y="36" font-size="13.5" font-weight="700" fill="#1e3a8a">國內線航廈 Domestic Terminal（B1F JR · 2F 伴手禮/甜點 · 3F 拉麵道場/餐廳 · 4F 溫泉）</text>
 
-            <rect x="472" y="16" width="132" height="378" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2" stroke-dasharray="6,4" />
-            <text x="538" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">連絡施設</text>
-            <text x="538" y="60" text-anchor="middle" font-size="11" fill="#15803d">（2F–4F 連通廊道）</text>
+            <!-- 2F 伴手禮 / 購物世界 / 甜點大道 -->
+            <rect x="28" y="58" width="208" height="44" rx="8" fill="#dbeafe" stroke="#93c5fd" />
+            <text x="132" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2F 購物世界 / 甜點大道</text>
+            <text x="132" y="93" text-anchor="middle" font-size="10.5" fill="#1d4ed8">北菓樓・LeTAO・SNOWS・美瑛選果</text>
 
-            <rect x="617" y="16" width="189" height="378" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2" />
-            <text x="711" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">國際線航廈（3F 免稅）</text>
+            <rect x="246" y="58" width="210" height="44" rx="8" fill="#fef3c7" stroke="#fcd34d" />
+            <text x="351" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">2F 伴手禮・土產密集區</text>
+            <text x="351" y="93" text-anchor="middle" font-size="10.5" fill="#b45309">札幌農學校・Calbee・HORI・MORIMOTO・若狹芋</text>
 
-            <rect x="34" y="185" width="405" height="44" rx="8" fill="#e2e8f0" />
-            <text x="236" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">中央廣場 Center Plaza（安檢前・伴手禮密集區）</text>
+            <!-- 3F 餐廳 / 北海道拉麵道場 / 市電通食堂街 -->
+            <rect x="28" y="164" width="428" height="96" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="40" y="183" font-size="12" font-weight="700" fill="#9a3412">3F 必吃餐廳區（北海道拉麵道場・市電通食堂街・海鮮與燒烤餐廳）</text>
+            <rect x="40" y="191" width="198" height="26" rx="5" fill="#fef3c7" />
+            <text x="139" y="208" text-anchor="middle" font-size="10.5" font-weight="600" fill="#78350f">北海道拉麵道場（一幻・KEYAKI・雪akari）</text>
+            <rect x="246" y="191" width="198" height="26" rx="5" fill="#ffedd5" />
+            <text x="345" y="208" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7c2d12">餐廳與食堂街（松尾・GARAKU・FUKU亭・花BUSA・DONBURI）</text>
+            <text x="242" y="245" text-anchor="middle" font-size="10.5" fill="#92400e">▲ 3F 餐飲標記位於此區（點選下方「3F 必吃餐廳／美食街」或直接點選餐廳標記切換）</text>
 
-            <rect x="34" y="62" width="190" height="42" rx="6" fill="#dbeafe" />
-            <text x="129" y="87" text-anchor="middle" font-size="11" fill="#1e40af">JR 地下鐵電梯／手扶梯</text>
+            <!-- 1F / B1F 交通與出發／抵達動線 -->
+            <rect x="28" y="346" width="208" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" />
+            <text x="132" y="368" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">B1F JR 新千歲機場站</text>
+            <text x="132" y="386" text-anchor="middle" font-size="10.5" fill="#64748b">往札幌／小樽／登別・1F 抵達與巴士</text>
 
-            <rect x="240" y="62" width="199" height="42" rx="6" fill="#fef3c7" />
-            <text x="339" y="87" text-anchor="middle" font-size="11" fill="#92400e">甜點大道 Sweets Avenue</text>
+            <rect x="246" y="346" width="210" height="56" rx="8" fill="#e0f2fe" stroke="#7dd3fc" />
+            <text x="351" y="368" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">2F 國內線安檢前／後動線</text>
+            <text x="351" y="386" text-anchor="middle" font-size="10.5" fill="#0284c7">4F 機場溫泉・娛樂設施連通</text>
 
-            <rect x="633" y="290" width="157" height="84" rx="8" fill="#ffedd5" stroke="#fb923c" />
-            <text x="711" y="320" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">出國審查後（3F）</text>
-            <text x="711" y="340" text-anchor="middle" font-size="11" fill="#7c2d12">Northside / Southside</text>
-            <text x="711" y="357" text-anchor="middle" font-size="11" fill="#7c2d12">免稅伴手禮專區</text>
+            <!-- 連絡施設（2F-4F 連通廊道） -->
+            <rect x="484" y="14" width="134" height="402" rx="14" fill="#f0fdf4" stroke="#4ade80" stroke-width="2" stroke-dasharray="6,4" />
+            <rect x="484" y="14" width="134" height="34" rx="14" fill="#dcfce7" />
+            <text x="551" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">連絡施設</text>
+            <text x="551" y="64" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">2F–4F 連通廊道</text>
+            <rect x="496" y="82" width="110" height="54" rx="8" fill="#ffffff" stroke="#86efac" />
+            <text x="551" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">3F 娛樂與甜點</text>
+            <text x="551" y="122" text-anchor="middle" font-size="10" fill="#15803d">ROYCE' 巧克力世界</text>
+            <text x="551" y="295" text-anchor="middle" font-size="10.5" fill="#166534">連接國內線與</text>
+            <text x="551" y="312" text-anchor="middle" font-size="10.5" fill="#166534">國際線航廈</text>
+
+            <!-- 國際線航廈（1F 抵達 / 2F 出境報到 / 3F 免稅店・安檢前後） -->
+            <rect x="632" y="14" width="194" height="402" rx="14" fill="#fff7ed" stroke="#fb923c" stroke-width="2" />
+            <rect x="632" y="14" width="194" height="34" rx="14" fill="#ffedd5" />
+            <text x="729" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">國際線航廈（1F–3F）</text>
+
+            <rect x="644" y="64" width="170" height="86" rx="8" fill="#ffffff" stroke="#fdba74" />
+            <text x="729" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">3F 國際線出境免稅區</text>
+            <text x="729" y="101" text-anchor="middle" font-size="10" fill="#7c2d12">六花亭・白色戀人・ROYCE'</text>
+            <text x="729" y="117" text-anchor="middle" font-size="10" fill="#7c2d12">名產／免稅伴手禮專區</text>
+
+            <rect x="644" y="170" width="170" height="86" rx="8" fill="#fef3c7" stroke="#f59e0b" />
+            <text x="729" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">2F 國際線出境大廳</text>
+            <text x="729" y="208" text-anchor="middle" font-size="10" fill="#78350f">航空公司報到櫃檯</text>
+            <text x="729" y="224" text-anchor="middle" font-size="10" fill="#78350f">前往 3F 出境審查／安檢</text>
+
+            <rect x="644" y="276" width="170" height="126" rx="8" fill="#ffedd5" stroke="#fb923c" />
+            <text x="729" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a3412">3F 安檢後免稅專區</text>
+            <text x="729" y="316" text-anchor="middle" font-size="10.5" fill="#7c2d12">通過出境審查與安檢後</text>
+            <text x="729" y="333" text-anchor="middle" font-size="10.5" fill="#7c2d12">免稅名產・甜點・菸酒</text>
+            <text x="729" y="355" text-anchor="middle" font-size="10" fill="#9a3412">1F 國際線抵達大廳／巴士</text>
 
             <g id="svgPins"></g>
           </svg>
@@ -927,7 +971,7 @@
         zone: "intl3f",
         floorLabel: "國內線 2F 紀念品店 ＆ 國際線 3F 免稅店",
         hours: "08:00 – 20:00（依各店鋪與航班調整）",
-        mapPos: { x: 678, y: 110, color: "#d97706", short: "六花亭" },
+        mapPos: { x: 729, y: 135, color: "#d97706", short: "六花亭" },
         locationTip: "新千歲機場未設獨立六花亭專賣店，但國內線 2F 小笠原天空商店、ANA FESTA 與國際線 3F 出境免稅店皆有鋪貨。出境後在免稅區買最省力。",
         items: [
           { rank: 1, name: "Marusei 蘭姆葡萄奶油夾心餅乾（5入 / 10入）", price: "約 ¥870（5入）", tip: "北海道伴手禮長青王牌！奶油＋白巧克力＋蘭姆酒葡萄乾香氣濃郁，建議放入隨身行李避免壓碎與高溫融化。" },
@@ -943,7 +987,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界（安檢前）",
         hours: "08:00 – 19:00",
-        mapPos: { x: 115, y: 145, color: "#0f4c81", short: "北菓樓" },
+        mapPos: { x: 85, y: 120, color: "#0f4c81", short: "北菓樓" },
         locationTip: "位於國內線 2F 購物世界區域。招牌泡芙數量有限，建議一抵達先衝買泡芙，再挑選常溫米菓與年輪蛋糕。",
         items: [
           { rank: 1, name: "夢不思議泡芙／夢風船（機場限定款／5入盒裝）", price: "約 ¥1,350（5入）", tip: "新千歲機場限定！外皮酥脆、卡士達內餡爆漿，通常每人限購盒數且下午易完售，建議早鳥搶購。" },
@@ -959,7 +1003,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 甜點大道／購物區",
         hours: "08:00 – 20:00",
-        mapPos: { x: 295, y: 135, color: "#0f4c81", short: "LeTAO" },
+        mapPos: { x: 185, y: 120, color: "#0f4c81", short: "LeTAO" },
         locationTip: "靠近國內線 2F 甜點大道一帶。若返台航程較長，可先在現場吃現切蛋糕或聖代，整顆冷凍蛋糕則視保冷時間決定。",
         items: [
           { rank: 1, name: "Double Fromage 雙層起司蛋糕", price: "約 ¥2,376", tip: "上層義大利馬斯卡彭生起司＋下層烘烤起司，入口即化。店內附免費保冷劑（約撐至6小時內），長途可加購保冷袋。" },
@@ -975,7 +1019,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界／烘焙櫃位",
         hours: "08:00 – 20:00（依櫃位而定）",
-        mapPos: { x: 185, y: 265, color: "#0f4c81", short: "札幌農學校" },
+        mapPos: { x: 298, y: 120, color: "#0f4c81", short: "札幌農學校" },
         locationTip: "國內線 2F 熱門排隊櫃位之一。現烤烘焙區與霜淇淋/餅乾區動線不同，排隊前先看清楚要買「常溫餅乾」還是「現烤點心」。",
         items: [
           { rank: 1, name: "北海道牛奶餅乾（12入 / 24入）", price: "約 ¥675（12入）", tip: "CP值極高的國民伴手禮！奶香溫潤、口感酥鬆，單價親民，適合買多盒分送同事與朋友。" },
@@ -991,7 +1035,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界 ＆ 國際線 3F 免稅店",
         hours: "09:00 – 18:00（現炸約 10:00 – 17:00）",
-        mapPos: { x: 375, y: 270, color: "#0f4c81", short: "Calbee" },
+        mapPos: { x: 405, y: 120, color: "#0f4c81", short: "Calbee" },
         locationTip: "現炸薯條與洋芋片在國內線 2F Calbee PLUS；盒裝薯條三兄弟在國內線各伴手禮店與國際線 3F 免稅店皆可買到。",
         items: [
           { rank: 1, name: "薯條三兄弟（10袋入）", price: "約 ¥1,211", tip: "北海道馬鈴薯經典霸主！外脆內鬆、鹹度剛好，紙盒體積較大，放免稅手提袋或托運箱邊緣最省空間。" },
@@ -1007,7 +1051,7 @@
         zone: "intl3f",
         floorLabel: "國內線 2F ＆ 國際線 3F 免稅店",
         hours: "08:00 – 20:00（免稅店配合航班）",
-        mapPos: { x: 745, y: 210, color: "#d97706", short: "白色戀人" },
+        mapPos: { x: 729, y: 378, color: "#d97706", short: "白色戀人" },
         locationTip: "白色戀人幾乎全機場都有販售，但「空港限定組合」與「免稅價格」在國際線 3F 免稅店或大型綜合伴手禮店最齊全。",
         items: [
           { rank: 1, name: "北海道7 空港限定 戀人精選組（18入）", price: "約 ¥2,000", tip: "一次吃到白色戀人白巧克力、黑巧克力各6片＋美冬雪餅草莓、柳橙、蘋果各2個，機場限定包裝送禮更有誠意。" },
@@ -1023,7 +1067,7 @@
         zone: "conn3f",
         floorLabel: "連絡施設 3F Chocolate World ＆ 國際線 3F 免稅",
         hours: "08:00 – 20:00（依各分店公告）",
-        mapPos: { x: 538, y: 205, color: "#0f766e", short: "ROYCE'" },
+        mapPos: { x: 551, y: 162, color: "#0f766e", short: "ROYCE'" },
         locationTip: "連絡施設 3F 有 ROYCE' Chocolate World 可順便逛展與買限定款；若只想買生巧克力與巧克力洋芋片，國際線 3F 免稅店最順路。",
         items: [
           { rank: 1, name: "ROYCE' 巧克力洋芋片（Mild Bitter / Original）", price: "約 ¥1,100（190g）", tip: "鹹甜交織的神級零食！微苦甜巧克力搭配鹹脆波浪洋芋片，一吃停不下來，建議多帶幾盒。" },
@@ -1039,7 +1083,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 期間限定／專櫃區域",
         hours: "08:00 – 20:00（依櫃位與檔期公告）",
-        mapPos: { x: 245, y: 170, color: "#0f4c81", short: "SNOWS" },
+        mapPos: { x: 132, y: 145, color: "#0f4c81", short: "SNOWS" },
         locationTip: "主打冬季牧場生乳與酥脆餅乾結合的話題甜點，遇到有開櫃或補貨時段建議提早前往，熱門盒裝容易售罄。",
         items: [
           { rank: 1, name: "SNOWSAND 生巧克力夾心餅乾（機場包裝 8入）", price: "約 ¥1,563", tip: "貓舌餅乾酥脆搭配生巧克力夾心，香氣濃郁、口感對比鮮明，是近年高詢問度話題伴手禮。" },
@@ -1055,7 +1099,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界／ANA FESTA 等通路",
         hours: "08:00 – 20:00",
-        mapPos: { x: 145, y: 315, color: "#0f4c81", short: "HORI" },
+        mapPos: { x: 298, y: 145, color: "#0f4c81", short: "HORI" },
         locationTip: "在國內線 2F 多家綜合土產店與 ANA FESTA 都能找到 HORI 商品，果凍類含水分，托運時需留意重量與包裝緩衝。",
         items: [
           { rank: 1, name: "夕張哈密瓜果凍（12入 / 20入）", price: "約 ¥648（12入）", tip: "彷彿直接吃成熟夕張哈密瓜的香甜果凍，冰涼後風味最佳，是水果系伴手禮經典。" },
@@ -1071,7 +1115,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界／土產店",
         hours: "08:00 – 20:00",
-        mapPos: { x: 330, y: 315, color: "#0f4c81", short: "MORIMOTO" },
+        mapPos: { x: 362, y: 145, color: "#0f4c81", short: "MORIMOTO" },
         locationTip: "源自北海道千歲的老字號糕點品牌，善用北海道在地藍靛果（Haskap）與果實製作點心，具有濃厚在地特色。",
         items: [
           { rank: 1, name: "哈斯卡普藍靛果寶石（4入 / 6入 / 9入）", price: "約 ¥1,280（4入）", tip: "使用北海道特色果實藍靛果製成酸甜果醬，搭配餅乾與巧克力，酸甜平衡、辨識度高。" },
@@ -1087,7 +1131,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界（安檢前）",
         hours: "08:00 – 19:00",
-        mapPos: { x: 80, y: 215, color: "#0f4c81", short: "美瑛選果" },
+        mapPos: { x: 215, y: 145, color: "#0f4c81", short: "美瑛選果" },
         locationTip: "主打美瑛農產與現烤麵包，熱門麵包出爐時段容易排隊且有購買盒數限制，建議提前留意出爐與販售時段。",
         items: [
           { rank: 1, name: "美瑛玉米麵包（1盒 5入）", price: "約 ¥1,200 – ¥1,500", tip: "以甜玉米水分與甜味烘烤，麵包體滿滿玉米粒、濕潤香甜，適合當作回程或機上餐食與伴手禮。" },
@@ -1103,7 +1147,7 @@
         zone: "dom2f",
         floorLabel: "國內線 2F 購物世界／道產土產區",
         hours: "08:00 – 20:00",
-        mapPos: { x: 415, y: 155, color: "#0f4c81", short: "若狹芋/海產" },
+        mapPos: { x: 422, y: 145, color: "#0f4c81", short: "若狹芋/海產" },
         locationTip: "集中在國內線 2F 購物世界一帶，可一次補齊烤番薯系點心、烤玉米米菓與海鮮乾貨。",
         items: [
           { rank: 1, name: "若狹芋（Wakasaimo 6袋入 / 9袋入）", price: "約 ¥940（6袋入）", tip: "口感綿密香甜、帶有烤地瓜風味與細緻口感，是許多旅客指定回購的北海道經典點心。" },
@@ -1122,7 +1166,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 北海道拉麵道場",
         hours: "09:00 – 21:00（依商場公告）",
-        mapPos: { x: 250, y: 235, color: "#b45309", short: "一幻拉麵" },
+        mapPos: { x: 85, y: 204, color: "#b45309", short: "一幻拉麵" },
         locationTip: "位於 3F 北海道拉麵道場，蝦味湯頭濃郁辨識度極高，尖峰時段容易排隊，建議避開正午與傍晚尖峰。",
         top3: [
           { rank: 1, name: "濃厚蝦湯拉麵（味噌／鹽味／醬油）", price: "約 ¥1,050 – ¥1,250", desc: "以大量甜蝦頭熬製高湯，蝦香濃郁撲鼻，可依喜好選擇湯頭濃度與麵條粗細。" },
@@ -1136,7 +1180,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 北海道拉麵道場",
         hours: "09:00 – 21:00（依商場公告）",
-        mapPos: { x: 295, y: 235, color: "#b45309", short: "KEYAKI" },
+        mapPos: { x: 175, y: 204, color: "#b45309", short: "KEYAKI" },
         locationTip: "同樣位於 3F 北海道拉麵道場，主打濃郁札幌味噌與機場限定豪華配料，適合想吃重口味熱湯麵的旅客。",
         top3: [
           { rank: 1, name: "新千歲機場限定 鱈場蟹拉麵", price: "約 ¥1,700", desc: "在濃郁味噌湯底與蔬菜配料上加入蟹肉與勾芡口感，海味與味噌香氣融合。" },
@@ -1150,7 +1194,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 美食區",
         hours: "10:00 – 20:30（依商場公告）",
-        mapPos: { x: 340, y: 235, color: "#b45309", short: "松尾烤肉" },
+        mapPos: { x: 285, y: 204, color: "#b45309", short: "松尾烤肉" },
         locationTip: "北海道經典「味付成吉思汗」代表店之一，提供烤製教學與防衣物沾味袋／圍裙，適合想在機場大口吃肉的旅客。",
         top3: [
           { rank: 1, name: "羊肋排成吉思汗套餐", price: "約 ¥2,200 – ¥2,800", desc: "選用軟嫩多汁的羊肋排部位搭配特製醬汁醃漬，肉質細嫩、醬香甘醇。" },
@@ -1164,7 +1208,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 美食區",
         hours: "10:00 – 20:30（依商場公告）",
-        mapPos: { x: 165, y: 235, color: "#b45309", short: "GARAKU" },
+        mapPos: { x: 385, y: 204, color: "#b45309", short: "GARAKU" },
         locationTip: "以秘製香料與和風高湯熬煮的札幌人氣湯咖哩，辣度與飯量可調整，兼顧香料層次與高湯溫潤感。",
         top3: [
           { rank: 1, name: "雞腿蔬菜湯咖哩", price: "約 ¥1,900 – ¥2,200", desc: "燉煮軟嫩、輕輕一撥即骨肉分離的雞腿搭配多款北海道蔬菜，香料湯頭濃郁順口。" },
@@ -1178,7 +1222,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 市電通食堂街",
         hours: "10:00 – 20:30（依商場公告）",
-        mapPos: { x: 208, y: 235, color: "#b45309", short: "FUKU亭釜飯" },
+        mapPos: { x: 278, y: 230, color: "#b45309", short: "FUKU亭" },
         locationTip: "位於 3F 市電通食堂街，主打現煮釜飯與一鍋兩吃茶泡飯體驗，適合想坐下來慢慢享用熱騰騰海味米飯的旅人。",
         top3: [
           { rank: 1, name: "海膽・鮭魚卵・鱈場蟹釜飯", price: "約 ¥2,800 – ¥3,600", desc: "集結北海道三大頂級海味與高湯炊煮，最後可倒入熱高湯變成茶泡飯，一鍋雙享。" },
@@ -1192,7 +1236,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 美食區",
         hours: "10:00 – 20:30（依商場公告）",
-        mapPos: { x: 382, y: 235, color: "#b45309", short: "花BUSA壽司" },
+        mapPos: { x: 355, y: 230, color: "#b45309", short: "花BUSA" },
         locationTip: "設有桌席與吧檯座位，可近距離看師傅握壽司，適合想在登機前品嚐北海道海產握壽司與海鮮丼的旅客。",
         top3: [
           { rank: 1, name: "特上壽司盤（9貫精選＋味噌湯）", price: "約 ¥3,200", desc: "包含海膽、牡丹蝦、中脂鮪魚等北海道人氣海味握壽司，新鮮度與份量兼具。" },
@@ -1206,7 +1250,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 美食區",
         hours: "09:00 – 20:30（依商場公告）",
-        mapPos: { x: 420, y: 235, color: "#b45309", short: "DONBURI茶屋" },
+        mapPos: { x: 420, y: 230, color: "#b45309", short: "DONBURI" },
         locationTip: "主打各式北海道海鮮蓋飯與丼飯，出餐節奏明快，適合航班時間較緊湊卻想吃到澎湃海鮮丼的旅客。",
         top3: [
           { rank: 1, name: "丸鮮丼", price: "約 ¥3,480", desc: "匯集多款北海道海鮮食材的招牌豪華丼飯，視覺與鮮味都相當澎湃。" },
@@ -1220,7 +1264,7 @@
         zone: "rest3f",
         floorLabel: "國內線航廈 3F 美食區",
         hours: "09:00 – 21:00（最後點餐 20:30）",
-        mapPos: { x: 125, y: 235, color: "#b45309", short: "雪akari拉麵" },
+        mapPos: { x: 130, y: 230, color: "#b45309", short: "雪akari" },
         locationTip: "以雞骨、豬骨與日高昆布熬煮湯頭，風味相對清爽不死鹹，營業至晚間且有機場限定沾麵可選。",
         top3: [
           { rank: 1, name: "【新千歲機場限定】味噌沾麵", price: "約 ¥1,007", desc: "Q彈麵條沾附濃郁味噌沾汁，具有機場限定特色，口感豐富。" },
@@ -1658,8 +1702,14 @@
           ? '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.2"/>'
           : '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
       }
-      if (syncBtn) syncBtn.disabled = readOnlyMode;
-      if (cfgBtn) cfgBtn.disabled = readOnlyMode;
+      if (syncBtn) {
+        syncBtn.disabled = readOnlyMode;
+        syncBtn.style.display = readOnlyMode ? "none" : "inline-flex";
+      }
+      if (cfgBtn) {
+        cfgBtn.disabled = readOnlyMode;
+        cfgBtn.style.display = readOnlyMode ? "none" : "inline-flex";
+      }
     }
 
     function toggleReadOnlyMode() {
@@ -1668,6 +1718,41 @@
       renderStores();
       renderRestaurants();
       showToast(readOnlyMode ? "🔒 已切換為只讀模式" : "🔓 已解除只讀模式");
+    }
+
+    function isMobileBrowser() {
+      const ua = navigator.userAgent || "";
+      const byUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      const byTouch = navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia("(max-width: 820px)").matches;
+      return Boolean(byUa || byTouch);
+    }
+
+    async function triggerMobileClipboardPaste(storeId, rank, productName, price) {
+      if (readOnlyMode) return;
+      armSlot(storeId, rank, false);
+
+      if (navigator.clipboard && typeof navigator.clipboard.read === "function") {
+        try {
+          const clipItems = await navigator.clipboard.read();
+          for (const clipItem of clipItems) {
+            const imgType = clipItem.types.find(t => t.startsWith("image/"));
+            if (imgType) {
+              const blob = await clipItem.getType(imgType);
+              if (blob) {
+                handleImageInput(storeId, rank, productName, price, blob, blob.size);
+                return;
+              }
+            }
+          }
+          showToast("⚠️ 剪貼簿內目前沒有圖片，請先複製圖片後再按「貼上圖片」");
+          return;
+        } catch (err) {
+          showToast("⚠️ 無法直接讀取剪貼簿（請確認已允許剪貼簿權限，或改用長按貼上）");
+          return;
+        }
+      }
+
+      showToast("⚠️ 此手機瀏覽器不支援直接讀取剪貼簿按鈕，請點選區塊後長按貼上");
     }
 
     function cleanCaptionText(txt) {
@@ -2013,7 +2098,7 @@
             ? ""
             : `
                 <div class="top-right-actions">
-                  <button type="button" class="icon-action-btn" title="編輯圖片" onclick="event.stopPropagation(); armSlot('${store.id}', ${item.rank}, true);">✏️ 編輯</button>
+                  <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}')); } else { armSlot('${store.id}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
                   <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${store.id}', ${item.rank});">🗑️ 刪除</button>
                 </div>
               `;
@@ -2050,11 +2135,20 @@
               </div>
             `;
           } else if (!readOnlyMode) {
-            mediaHtml = `
-              <div class="upload-drop ${isArmed ? "armed" : ""}" onclick="event.stopPropagation(); armSlot('${store.id}', ${item.rank}, true);">
-                <div style="font-weight:700;color:var(--primary);font-size:0.88rem;">🧲 直接拖拉圖片到此 或 按 Ctrl/Cmd + V 貼上</div>
-              </div>
-            `;
+            if (isMobileBrowser()) {
+              mediaHtml = `
+                <div class="upload-drop ${isArmed ? "armed" : ""}" style="display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="event.stopPropagation(); armSlot('${store.id}', ${item.rank}, false);">
+                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}'));">📋 貼上圖片</button>
+                  <span style="font-size:0.78rem;color:var(--muted);">先複製圖片，再點擊上方按鈕送入暫存</span>
+                </div>
+              `;
+            } else {
+              mediaHtml = `
+                <div class="upload-drop ${isArmed ? "armed" : ""}" onclick="event.stopPropagation(); armSlot('${store.id}', ${item.rank}, true);">
+                  <div style="font-weight:700;color:var(--primary);font-size:0.88rem;">🧲 直接拖拉圖片到此 或 按 Ctrl/Cmd + V 貼上</div>
+                </div>
+              `;
+            }
           }
 
           card.innerHTML = `
@@ -2214,7 +2308,7 @@
         ? ""
         : `
             <div class="top-right-actions">
-              <button type="button" class="icon-action-btn" title="編輯圖片" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, true);">✏️ 編輯</button>
+              <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}')); } else { armSlot('${placeId}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
               <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${placeId}', ${item.rank});">🗑️ 刪除</button>
             </div>
           `;
@@ -2252,6 +2346,14 @@
         `;
       }
       if (!readOnlyMode) {
+        if (isMobileBrowser()) {
+          return `
+            <div class="upload-drop ${isArmed ? "armed" : ""}" style="display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, false);">
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}'));">📋 貼上圖片</button>
+              <span style="font-size:0.78rem;color:var(--muted);">先複製圖片，再點擊上方按鈕送入暫存</span>
+            </div>
+          `;
+        }
         return `
           <div class="upload-drop ${isArmed ? "armed" : ""}" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, true);">
             <div style="font-weight:700;color:var(--primary);font-size:0.88rem;">🧲 直接拖拉圖片到此 或 按 Ctrl/Cmd + V 貼上</div>
@@ -2315,6 +2417,10 @@
     renderMapAndInspector();
     renderStores();
     renderRestaurants();
+    window.addEventListener("resize", () => {
+      renderStores();
+      renderRestaurants();
+    });
     syncInitialCloudState(false);
   </script>
 </body>
