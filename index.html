@@ -138,6 +138,11 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+      scroll-behavior: smooth;
       scrollbar-width: none;
     }
     .nav-inner::-webkit-scrollbar { display: none; }
@@ -148,6 +153,9 @@
       font-size: 14px;
       padding: 13px 12px;
       white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: pan-x;
+      -webkit-tap-highlight-color: rgba(2, 132, 199, 0.15);
       border-bottom: 3px solid transparent;
       transition: all 0.2s ease;
     }
@@ -4218,7 +4226,7 @@
     }
 
 
-    // Scroll Spy for Navigation Tabs
+    // Scroll Spy for Navigation Tabs (free mobile horizontal swipe + auto-position active tab on vertical scroll)
     (function() {
       var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-inner .nav-link[href^="#"]'));
       if (!navLinks.length) return;
@@ -4230,46 +4238,84 @@
       }).filter(function(item) { return !!item.sec; });
 
       var currentActiveLink = null;
+      var isManualNavSwiping = false;
+      var manualSwipeCooldownTimer = null;
+      var navTouchStartX = 0;
+      var navTouchStartY = 0;
+      var navDidHorizontalSwipe = false;
 
-      function scrollNavLeftToStart() {
-        var c = navContainer || document.querySelector('.nav-inner');
-        if (!c) return;
-        try {
-          c.scrollTo({ left: 0, behavior: 'auto' });
-        } catch (_) {}
-        c.scrollLeft = 0;
-        if (navLinks[0]) {
+      if (navContainer) {
+        navContainer.addEventListener('touchstart', function(e) {
+          if (!e.touches || !e.touches.length) return;
+          isManualNavSwiping = true;
+          navDidHorizontalSwipe = false;
+          navTouchStartX = e.touches[0].clientX;
+          navTouchStartY = e.touches[0].clientY;
+          if (manualSwipeCooldownTimer) {
+            clearTimeout(manualSwipeCooldownTimer);
+            manualSwipeCooldownTimer = null;
+          }
+        }, { passive: true });
+
+        navContainer.addEventListener('touchmove', function(e) {
+          if (!e.touches || !e.touches.length) return;
+          var dx = Math.abs(e.touches[0].clientX - navTouchStartX);
+          var dy = Math.abs(e.touches[0].clientY - navTouchStartY);
+          if (dx > 6 && dx > dy) {
+            isManualNavSwiping = true;
+            navDidHorizontalSwipe = true;
+          }
+        }, { passive: true });
+
+        var endNavTouch = function() {
+          if (manualSwipeCooldownTimer) clearTimeout(manualSwipeCooldownTimer);
+          manualSwipeCooldownTimer = setTimeout(function() {
+            isManualNavSwiping = false;
+            navDidHorizontalSwipe = false;
+          }, 450);
+        };
+        navContainer.addEventListener('touchend', endNavTouch, { passive: true });
+        navContainer.addEventListener('touchcancel', endNavTouch, { passive: true });
+      }
+
+      function positionTabInView(targetLink, instant) {
+        if (!navContainer || !targetLink) return;
+        if (isManualNavSwiping) return;
+
+        var targetIndex = navLinks.indexOf(targetLink);
+        if (targetIndex <= 0) {
           try {
-            c.scrollLeft = Math.max(0, navLinks[0].offsetLeft - 8);
+            navContainer.scrollTo({ left: 0, behavior: instant ? 'auto' : 'smooth' });
           } catch (_) {}
-          c.scrollLeft = 0;
+          navContainer.scrollLeft = 0;
+          return;
+        }
+
+        var containerWidth = navContainer.clientWidth;
+        var linkLeft = targetLink.offsetLeft;
+        var linkWidth = targetLink.offsetWidth;
+        var centeredScrollLeft = Math.max(0, linkLeft - Math.max(16, (containerWidth - linkWidth) / 2));
+        var maxScrollLeft = Math.max(0, navContainer.scrollWidth - containerWidth);
+        var dest = Math.min(maxScrollLeft, centeredScrollLeft);
+
+        try {
+          navContainer.scrollTo({ left: dest, behavior: instant ? 'auto' : 'smooth' });
+        } catch (_) {
+          navContainer.scrollLeft = dest;
         }
       }
 
-      function setActiveTab(targetLink, shouldScrollNav) {
+      function setActiveTab(targetLink, shouldScrollNav, instant) {
         if (!targetLink) return;
         navLinks.forEach(function(l) {
           l.classList.toggle('active', l === targetLink);
         });
-        var isFirstOrSecondTab = (targetLink === navLinks[0] || targetLink === navLinks[1]);
         var prevActive = currentActiveLink;
         currentActiveLink = targetLink;
-        if (shouldScrollNav && navContainer) {
-          if (isFirstOrSecondTab) {
-            scrollNavLeftToStart();
-          } else if (prevActive !== targetLink) {
-            var linkLeft = targetLink.offsetLeft;
-            var linkRight = linkLeft + targetLink.offsetWidth;
-            var viewLeft = navContainer.scrollLeft;
-            var viewRight = viewLeft + navContainer.clientWidth;
-            if (linkLeft < viewLeft + 16) {
-              navContainer.scrollTo({ left: Math.max(0, linkLeft - 16), behavior: 'auto' });
-              navContainer.scrollLeft = Math.max(0, linkLeft - 16);
-            } else if (linkRight > viewRight - 16) {
-              var dest = Math.max(0, linkRight - navContainer.clientWidth + 16);
-              navContainer.scrollTo({ left: dest, behavior: 'auto' });
-              navContainer.scrollLeft = dest;
-            }
+
+        if (shouldScrollNav && navContainer && !isManualNavSwiping) {
+          if (prevActive !== targetLink || instant) {
+            positionTabInView(targetLink, !!instant);
           }
         }
       }
@@ -4284,7 +4330,7 @@
         );
 
         var topFixed = document.querySelector('.top-fixed-wrap');
-        var offset = (topFixed ? topFixed.getBoundingClientRect().height : 90) + 40;
+        var offset = (topFixed ? topFixed.getBoundingClientRect().height : 90) + 48;
         var scrollBottom = currentScrollY + window.innerHeight;
         var docHeight = Math.max(
           document.body ? (document.body.scrollHeight || 0) : 0,
@@ -4292,32 +4338,25 @@
         );
 
         if (currentScrollY <= 120) {
-          setActiveTab(sectionPairs[0].link, true);
-          scrollNavLeftToStart();
+          setActiveTab(sectionPairs[0].link, true, false);
           return;
         }
 
         if (docHeight > 0 && scrollBottom >= docHeight - 24) {
-          setActiveTab(sectionPairs[sectionPairs.length - 1].link, true);
+          setActiveTab(sectionPairs[sectionPairs.length - 1].link, true, false);
           return;
         }
 
         var activePair = sectionPairs[0];
-        var activeIndex = 0;
         for (var i = 0; i < sectionPairs.length; i++) {
           var rect = sectionPairs[i].sec.getBoundingClientRect();
           if (rect.top <= offset) {
             activePair = sectionPairs[i];
-            activeIndex = i;
           } else {
             break;
           }
         }
-        setActiveTab(activePair.link, true);
-
-        if (activeIndex <= 1) {
-          scrollNavLeftToStart();
-        }
+        setActiveTab(activePair.link, true, false);
       }
 
       function scrollToTargetSection(targetId) {
@@ -4337,7 +4376,6 @@
         if (document.documentElement) document.documentElement.scrollTop = desiredTop;
         if (document.body) document.body.scrollTop = desiredTop;
 
-        // Also scroll any ancestor scroll container if present
         var parent = el.parentElement;
         while (parent && parent !== document.body && parent !== document.documentElement) {
           var style = window.getComputedStyle ? window.getComputedStyle(parent) : null;
@@ -4352,11 +4390,17 @@
 
       navLinks.forEach(function(link) {
         link.addEventListener('click', function(e) {
+          if (navDidHorizontalSwipe) {
+            e.preventDefault();
+            navDidHorizontalSwipe = false;
+            return;
+          }
           var href = link.getAttribute('href') || '';
           if (href.charAt(0) === '#') {
             e.preventDefault();
             var targetId = href.slice(1);
-            setActiveTab(link, true);
+            isManualNavSwiping = false;
+            setActiveTab(link, true, false);
             scrollToTargetSection(targetId);
             try {
               if (window.history && window.history.replaceState) {
@@ -4368,94 +4412,24 @@
       });
 
       window.addEventListener('scroll', updateScrollSpy, { passive: true });
-      document.addEventListener('scroll', updateScrollSpy, { passive: true, capture: true });
-      window.addEventListener('resize', updateScrollSpy, { passive: true });
-      window.addEventListener('load', function() {
-        updateScrollSpy();
-        scrollNavLeftToStart();
-      });
-      setInterval(function() {
-        var y = Math.max(
-          window.scrollY || 0,
-          window.pageYOffset || 0,
-          document.documentElement ? (document.documentElement.scrollTop || 0) : 0,
-          document.body ? (document.body.scrollTop || 0) : 0
-        );
-        if (y <= 120 && navContainer && navContainer.scrollLeft > 0) {
-          scrollNavLeftToStart();
+      document.addEventListener('scroll', updateScrollSpy, { passive: true });
+      window.addEventListener('resize', function() {
+        if (currentActiveLink && !isManualNavSwiping) {
+          positionTabInView(currentActiveLink, true);
         }
-      }, 250);
-      updateScrollSpy();
-      scrollNavLeftToStart();
-    })();
-
-    // Floating Back-to-Top Button Logic (Always Visible)
-    (function() {
-      function scrollEverythingToTop(el) {
-        try {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        } catch (_) {
-          try { window.scrollTo(0, 0); } catch (__){}
-        }
-        try {
-          if (document.documentElement) document.documentElement.scrollTop = 0;
-        } catch (_) {}
-        try {
-          if (document.body) document.body.scrollTop = 0;
-        } catch (_) {}
-
-        var candidates = document.querySelectorAll('main, .container, section, article, details, div');
-        for (var i = 0; i < candidates.length; i++) {
-          var node = candidates[i];
-          if (node && node.scrollTop > 0) {
-            node.scrollTop = 0;
-          }
-        }
-
-        if (el) {
-          var cur = el.parentElement;
-          while (cur && cur !== document.documentElement) {
-            if (cur.scrollTop > 0) cur.scrollTop = 0;
-            cur = cur.parentElement;
-          }
-        }
-
-        var topSec = document.getElementById('sec-summary');
-        if (topSec && typeof topSec.scrollIntoView === 'function') {
-          try { topSec.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (_) {}
-        }
-
-        var navInner = document.querySelector('.nav-inner');
-        if (navInner) {
-          try { navInner.scrollTo({ left: 0, behavior: 'auto' }); } catch (_) {}
-          navInner.scrollLeft = 0;
-        }
-      }
-
-      function bindBackToTop() {
-        var btn = document.getElementById('backToTopBtn');
-        if (!btn) return;
-        btn.classList.add('visible');
-        if (btn.dataset.bttBound === '1') return;
-        btn.dataset.bttBound = '1';
-
-        var handler = function(ev) {
-          if (ev && ev.cancelable) ev.preventDefault();
-          scrollEverythingToTop(btn);
-        };
-
-        btn.addEventListener('click', handler, false);
-        btn.addEventListener('pointerup', handler, false);
-        btn.addEventListener('touchend', handler, { passive: false });
-      }
+      }, { passive: true });
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bindBackToTop);
+        document.addEventListener('DOMContentLoaded', function() {
+          setActiveTab(sectionPairs[0].link, true, true);
+          updateScrollSpy();
+        });
       } else {
-        bindBackToTop();
+        setActiveTab(sectionPairs[0].link, true, true);
+        updateScrollSpy();
       }
-      bindBackToTop();
     })();
+
 </script>
   <!-- Floating Back to Top Button -->
   <button type="button" id="backToTopBtn" class="back-to-top" aria-label="回到頁面最上方" title="回到頁面最上方">↑</button>
