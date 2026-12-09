@@ -155,6 +155,13 @@
       color: var(--ice-dark);
       border-bottom-color: var(--ice-dark);
     }
+    .nav-link.active {
+      background: #e0f2fe;
+      color: #0f2942;
+      font-weight: 700;
+      border-bottom-color: var(--ice-dark);
+      border-radius: 8px 8px 0 0;
+    }
 
     /* Layout */
     .container {
@@ -837,12 +844,12 @@
       border-color: #0f2942;
     }
 
-    /* Floating Back-to-Top Button */
+    /* Floating Back-to-Top Button (Always Visible) */
     .back-to-top {
       position: fixed !important;
       right: 22px !important;
       bottom: 24px !important;
-      z-index: 9998 !important;
+      z-index: 2147483647 !important;
       width: 48px;
       height: 48px;
       border-radius: 999px;
@@ -858,17 +865,11 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(15, 41, 66, 0.35);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(12px);
-      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, box-shadow 0.2s ease;
-    }
-    .back-to-top.visible {
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
-      transform: translateY(0);
+      transform: translateY(0) !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .back-to-top:hover {
       box-shadow: 0 10px 28px rgba(2, 132, 199, 0.48);
@@ -986,6 +987,159 @@
       color: var(--navy);
     }
 
+
+    /* Tax Refund Section & Horizontal Swipe Carousel */
+    .tax-details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .tax-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 22px;
+      background: linear-gradient(90deg, #0f2942, #1e4068);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+    .tax-summary::-webkit-details-marker { display: none; }
+    .tax-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tax-summary-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .tax-toggle-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tax-details:not([open]) .tax-toggle-badge::after { content: "點擊展開 ▾"; }
+    .tax-details[open] .tax-toggle-badge::after { content: "點擊收合 ▴"; }
+    .tax-body {
+      padding: 18px 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .tax-carousel-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .tax-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      gap: 14px;
+      width: 100%;
+      padding: 4px 2px 12px;
+      scrollbar-width: thin;
+    }
+    .tax-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .tax-slide img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: zoom-in;
+    }
+    .tax-error-box {
+      width: 100%;
+      min-height: 220px;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1.5px solid #fda4af;
+      background: #fff1f2;
+      color: #9f1239;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: left;
+    }
+    .tax-slide-caption {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: center;
+    }
+    .tax-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tax-nav-arrow:hover {
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .tax-nav-arrow.prev { left: 10px; }
+    .tax-nav-arrow.next { right: 10px; }
+    .tax-dots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tax-dot {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tax-dot.active {
+      background: var(--ice-dark);
+      color: #ffffff;
+      border-color: var(--ice-dark);
+    }
     /* Footer */
     footer {
       text-align: center;
@@ -1033,6 +1187,7 @@
           <a class="nav-link" href="#sec-shrines">五、踩點神社總覽</a>
           <a class="nav-link" href="#sec-prep">六、出發前注意事項</a>
           <a class="nav-link" href="#sec-fx">七、日圓匯率走勢</a>
+          <a class="nav-link" href="#sec-tax">八、退稅說明</a>
         </div>
       </div>
     </nav>
@@ -1573,7 +1728,11 @@
           </div>
           <div class="timeline-item">
             <div class="time-col">13:30 – 15:30</div>
-            <div class="content-col">🛍️ 新千歲機場國內線美食街（弟子屈拉麵等）、伴手禮最後採買與報到。</div>
+            <div class="content-col">🛍️ 新千歲機場國內線美食街（弟子屈拉麵等）、伴手禮最後採買與報到。
+              <div style="margin-top:8px;">
+                <a class="map-btn" href="https://soway0822.github.io/Hokkaido/airport.html" target="_blank" rel="noopener noreferrer">🛍️🍽️ 新千歲機場伴手禮＆餐廳群攻略</a>
+              </div>
+            </div>
           </div>
           <div class="timeline-item">
             <div class="time-col">16:15</div>
@@ -3251,6 +3410,29 @@
       </div>
     </section>
 
+
+    <!-- SECTION 08: TAX REFUND GUIDE (COLLAPSED BY DEFAULT) -->
+    <section id="sec-tax">
+      <details class="tax-details" id="tax-details-box" ontoggle="onTaxSectionToggle(this)">
+        <summary class="tax-summary" role="button" aria-expanded="false">
+          <div class="tax-summary-left">
+            <span class="section-num" style="background: rgba(255,255,255,0.18);">SECTION 08</span>
+            <span class="tax-summary-title">🧾 退稅說明</span>
+          </div>
+          <span class="tax-toggle-badge"></span>
+        </summary>
+
+        <div class="tax-body">
+          <div class="tax-carousel-wrap">
+            <button type="button" class="tax-nav-arrow prev" aria-label="上一張" onclick="stepTaxSlide(-1)">‹</button>
+            <div class="tax-carousel" id="tax-carousel" onscroll="onTaxCarouselScroll()"></div>
+            <button type="button" class="tax-nav-arrow next" aria-label="下一張" onclick="stepTaxSlide(1)">›</button>
+          </div>
+          <div class="tax-dots" id="tax-dots"></div>
+        </div>
+      </details>
+    </section>
+
   </main>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
@@ -3759,39 +3941,520 @@
     });
     fetchLiveJpyRates(false);
 
-    // Floating Back-to-Top Button Logic
+
+    // SECTION 08: TAX REFUND GAS IMAGE CAROUSEL
+    const TAX_GAS_URL = 'https://script.google.com/macros/s/AKfycbxZ_BlWIUKOaLK7M1oTdPbSs3x0aE9kT8s_0OqOq2G9y3c8-2fa7qi43BtwvzD9egj5/exec';
+    const TAX_DRIVE_FOLDER_ID = '1fc8mxsYsh0hDLEY5ziuHbXpXEYQYcS2C';
+    const TAX_FILES = [
+      'Tax01.JPEG',
+      'Tax02.JPG',
+      'Tax03.JPG',
+      'Tax04.JPG',
+      'Tax05.JPG',
+      'Tax06.JPG',
+      'Tax07.JPG',
+      'Tax08.JPG'
+    ];
+    let taxLoadedOnce = false;
+    let currentTaxIdx = 0;
+
+    function buildTaxDriveUrl(fileId) {
+      return `https://lh3.googleusercontent.com/d/${fileId}`;
+    }
+
+    function renderTaxErrorInArea(errMsg) {
+      const track = document.getElementById('tax-carousel');
+      const dotsWrap = document.getElementById('tax-dots');
+      if (dotsWrap) dotsWrap.innerHTML = '';
+      if (!track) return;
+      track.innerHTML = `<div class="tax-slide"><div class="tax-error-box">⚠️ 無法正常連線至 GAS 或取得退稅圖片：\n${String(errMsg || '未知錯誤')}\n\nGAS 網址：${TAX_GAS_URL}\n目標檔案：${TAX_FILES.join(', ')}</div></div>`;
+    }
+
+    function extractTaxImageSrc(entry) {
+      if (!entry) return '';
+      if (typeof entry === 'string') return entry;
+      if (entry.driveFileId) return buildTaxDriveUrl(entry.driveFileId);
+      if (entry.id) return buildTaxDriveUrl(entry.id);
+      return entry.imageUrl || entry.dataUrl || entry.base64Url || entry.url || entry.src || entry.downloadUrl || '';
+    }
+
+    function renderTaxSlides(items) {
+      const track = document.getElementById('tax-carousel');
+      const dotsWrap = document.getElementById('tax-dots');
+      if (!track || !dotsWrap) return;
+
+      track.innerHTML = '';
+      dotsWrap.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const slide = document.createElement('div');
+        slide.className = 'tax-slide';
+
+        const fileName = (item && (item.fileName || item.name)) || TAX_FILES[idx];
+        const imgSrc = extractTaxImageSrc(item);
+
+        if (imgSrc) {
+          const img = document.createElement('img');
+          img.src = imgSrc;
+          img.alt = fileName;
+          img.loading = 'lazy';
+          img.onclick = function() { openLightboxElement(this); };
+          img.onerror = function() {
+            const errBox = document.createElement('div');
+            errBox.className = 'tax-error-box';
+            errBox.textContent = `⚠️ ${fileName} 圖片載入失敗（請確認雲端硬碟檔案權限或 driveFileId 是否正確）\nURL：${imgSrc}`;
+            slide.replaceChild(errBox, img);
+          };
+          slide.appendChild(img);
+        } else {
+          const errBox = document.createElement('div');
+          errBox.className = 'tax-error-box';
+          errBox.textContent = `⚠️ ${fileName} 無法顯示：${(item && item.error) || 'photo_mapping.json 尚未填入此檔案的 driveFileId 或 imageUrl'}`;
+          slide.appendChild(errBox);
+        }
+
+        const cap = document.createElement('div');
+        cap.className = 'tax-slide-caption';
+        cap.textContent = `${fileName} (${idx + 1} / ${items.length})`;
+        slide.appendChild(cap);
+        track.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'tax-dot' + (idx === 0 ? ' active' : '');
+        dot.textContent = fileName;
+        dot.onclick = () => goToTaxSlide(idx);
+        dotsWrap.appendChild(dot);
+      });
+
+      currentTaxIdx = 0;
+      syncTaxDots(0);
+    }
+
+    function syncTaxDots(idx) {
+      document.querySelectorAll('#tax-dots .tax-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === idx);
+      });
+    }
+
+    function goToTaxSlide(idx) {
+      const track = document.getElementById('tax-carousel');
+      if (!track) return;
+      const slides = track.querySelectorAll('.tax-slide');
+      if (!slides.length) return;
+      const target = Math.max(0, Math.min(slides.length - 1, idx));
+      currentTaxIdx = target;
+      track.scrollTo({ left: slides[target].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      syncTaxDots(target);
+    }
+
+    function stepTaxSlide(delta) {
+      const track = document.getElementById('tax-carousel');
+      if (!track) return;
+      const total = track.querySelectorAll('.tax-slide').length;
+      if (!total) return;
+      goToTaxSlide((currentTaxIdx + delta + total) % total);
+    }
+
+    function onTaxCarouselScroll() {
+      const track = document.getElementById('tax-carousel');
+      if (!track || !track.clientWidth) return;
+      const slides = track.querySelectorAll('.tax-slide');
+      if (!slides.length) return;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      if (idx !== currentTaxIdx && idx >= 0 && idx < slides.length) {
+        currentTaxIdx = idx;
+        syncTaxDots(idx);
+      }
+    }
+
+    function parseTaxItemsFromPayload(parsed) {
+      const mappingObj = (parsed && parsed.mapping && typeof parsed.mapping === 'object' && !Array.isArray(parsed.mapping))
+        ? parsed.mapping
+        : ((parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.tax__r1) ? parsed : null);
+      const filesArr = Array.isArray(parsed && parsed.files)
+        ? parsed.files
+        : (Array.isArray(parsed) ? parsed : []);
+
+      if (!mappingObj && filesArr.length === 0) {
+        return null;
+      }
+
+      const mappingEntries = mappingObj ? Object.values(mappingObj) : [];
+
+      return TAX_FILES.map((targetName, i) => {
+        const lowerTarget = targetName.toLowerCase();
+        const stemTarget = targetName.replace(/\.[^.]+$/, '').toLowerCase();
+        const slotKey = `tax__r${i + 1}`;
+
+        if (mappingObj && mappingObj[slotKey]) {
+          const bySlot = mappingObj[slotKey];
+          if (bySlot.driveFileId || bySlot.imageUrl) {
+            return Object.assign({ fileName: targetName }, bySlot);
+          }
+        }
+
+        const matchedMap = mappingEntries.find(entry => {
+          if (!entry || typeof entry !== 'object') return false;
+          const candidate = String(entry.fileName || entry.name || '').toLowerCase();
+          return candidate === lowerTarget || candidate === stemTarget || candidate.startsWith(stemTarget + '.');
+        });
+        if (matchedMap && (matchedMap.driveFileId || matchedMap.imageUrl)) {
+          return Object.assign({ fileName: targetName }, matchedMap);
+        }
+
+        const matchedFile = filesArr.find(f => {
+          if (!f || typeof f !== 'object') return false;
+          const candidate = String(f.name || f.fileName || '').toLowerCase();
+          return candidate === lowerTarget || candidate === stemTarget || candidate.startsWith(stemTarget + '.');
+        });
+        if (matchedFile && (matchedFile.id || matchedFile.driveFileId || matchedFile.imageUrl)) {
+          return Object.assign({ fileName: targetName }, matchedFile);
+        }
+
+        return {
+          fileName: targetName,
+          error: `找不到 ${targetName} 的檔案 ID 或網址`
+        };
+      });
+    }
+
+    async function fetchTaxImagesFromGas() {
+      if (taxLoadedOnce) return;
+      const track = document.getElementById('tax-carousel');
+      if (track) {
+        track.innerHTML = '<div class="tax-slide"><div style="padding:36px 16px; color:var(--muted); font-weight:700;">載入中…</div></div>';
+      }
+
+      const payload = {
+        action: 'list',
+        folderId: TAX_DRIVE_FOLDER_ID,
+        folderName: '商品圖片'
+      };
+
+      try {
+        let rawText = '';
+        let postErr = null;
+
+        try {
+          const resp = await fetch(TAX_GAS_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          rawText = await resp.text();
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status} ${resp.statusText}\n回應內容：${rawText.slice(0, 600)}`);
+          }
+        } catch (err) {
+          postErr = err;
+          // Fallback to GET query params if POST fails on Safari/WebKit
+          const sep = TAX_GAS_URL.includes('?') ? '&' : '?';
+          const getUrl = `${TAX_GAS_URL}${sep}action=list&folderId=${encodeURIComponent(TAX_DRIVE_FOLDER_ID)}&folderName=${encodeURIComponent('商品圖片')}&_t=${Date.now()}`;
+          const getResp = await fetch(getUrl, { method: 'GET', redirect: 'follow' });
+          rawText = await getResp.text();
+          if (!getResp.ok) {
+            throw postErr;
+          }
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error(`GAS 回傳非有效 JSON：${parseErr.message}\n回應內容：${rawText.slice(0, 600)}`);
+        }
+
+        if (parsed && parsed.ok === false) {
+          throw new Error(parsed.error || parsed.message || 'GAS 回傳 ok: false');
+        }
+
+        let ordered = parseTaxItemsFromPayload(parsed);
+
+        // If GAS GET healthcheck returned without mapping/files, try local photo_mapping.json fallback
+        if (!ordered) {
+          try {
+            const mapResp = await fetch(`./photo_mapping.json?_t=${Date.now()}`);
+            if (mapResp.ok) {
+              const localMap = await mapResp.json();
+              ordered = parseTaxItemsFromPayload(localMap);
+            }
+          } catch (_) {}
+        }
+
+        if (!ordered) {
+          throw new Error(`GAS 未回傳 mapping 或 files 資料\n回應內容：${rawText.slice(0, 600)}`);
+        }
+
+        renderTaxSlides(ordered);
+        taxLoadedOnce = true;
+      } catch (err) {
+        // Last-resort fallback: read ./photo_mapping.json directly
+        try {
+          const mapResp = await fetch(`./photo_mapping.json?_t=${Date.now()}`);
+          if (mapResp.ok) {
+            const localMap = await mapResp.json();
+            const fallbackOrdered = parseTaxItemsFromPayload(localMap);
+            if (fallbackOrdered && fallbackOrdered.some(x => extractTaxImageSrc(x))) {
+              renderTaxSlides(fallbackOrdered);
+              taxLoadedOnce = true;
+              return;
+            }
+          }
+        } catch (_) {}
+
+        renderTaxErrorInArea(err && err.message ? err.message : String(err));
+      }
+    }
+
+    function onTaxSectionToggle(detailsEl) {
+      if (!detailsEl) return;
+      const sum = detailsEl.querySelector('summary');
+      if (sum) sum.setAttribute('aria-expanded', detailsEl.open ? 'true' : 'false');
+      if (detailsEl.open) {
+        fetchTaxImagesFromGas();
+      }
+    }
+
+
+    // Scroll Spy for Navigation Tabs
     (function() {
-      var btn = document.getElementById('backToTopBtn');
-      if (!btn) return;
-      function getScrollPos() {
-        return Math.max(
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-inner .nav-link[href^="#"]'));
+      if (!navLinks.length) return;
+      var navContainer = document.querySelector('.nav-inner');
+      var sectionPairs = navLinks.map(function(link) {
+        var id = link.getAttribute('href').slice(1);
+        var sec = document.getElementById(id);
+        return { link: link, sec: sec };
+      }).filter(function(item) { return !!item.sec; });
+
+      var currentActiveLink = null;
+
+      function scrollNavLeftToStart() {
+        var c = navContainer || document.querySelector('.nav-inner');
+        if (!c) return;
+        try {
+          c.scrollTo({ left: 0, behavior: 'auto' });
+        } catch (_) {}
+        c.scrollLeft = 0;
+        if (navLinks[0]) {
+          try {
+            c.scrollLeft = Math.max(0, navLinks[0].offsetLeft - 8);
+          } catch (_) {}
+          c.scrollLeft = 0;
+        }
+      }
+
+      function setActiveTab(targetLink, shouldScrollNav) {
+        if (!targetLink) return;
+        navLinks.forEach(function(l) {
+          l.classList.toggle('active', l === targetLink);
+        });
+        var isFirstOrSecondTab = (targetLink === navLinks[0] || targetLink === navLinks[1]);
+        var prevActive = currentActiveLink;
+        currentActiveLink = targetLink;
+        if (shouldScrollNav && navContainer) {
+          if (isFirstOrSecondTab) {
+            scrollNavLeftToStart();
+          } else if (prevActive !== targetLink) {
+            var linkLeft = targetLink.offsetLeft;
+            var linkRight = linkLeft + targetLink.offsetWidth;
+            var viewLeft = navContainer.scrollLeft;
+            var viewRight = viewLeft + navContainer.clientWidth;
+            if (linkLeft < viewLeft + 16) {
+              navContainer.scrollTo({ left: Math.max(0, linkLeft - 16), behavior: 'auto' });
+              navContainer.scrollLeft = Math.max(0, linkLeft - 16);
+            } else if (linkRight > viewRight - 16) {
+              var dest = Math.max(0, linkRight - navContainer.clientWidth + 16);
+              navContainer.scrollTo({ left: dest, behavior: 'auto' });
+              navContainer.scrollLeft = dest;
+            }
+          }
+        }
+      }
+
+      function updateScrollSpy() {
+        if (!sectionPairs.length) return;
+        var currentScrollY = Math.max(
           window.scrollY || 0,
           window.pageYOffset || 0,
           document.documentElement ? (document.documentElement.scrollTop || 0) : 0,
           document.body ? (document.body.scrollTop || 0) : 0
         );
-      }
-      function toggleBackToTop() {
-        if (getScrollPos() > 150) {
-          btn.classList.add('visible');
-        } else {
-          btn.classList.remove('visible');
+
+        var topFixed = document.querySelector('.top-fixed-wrap');
+        var offset = (topFixed ? topFixed.getBoundingClientRect().height : 90) + 40;
+        var scrollBottom = currentScrollY + window.innerHeight;
+        var docHeight = Math.max(
+          document.body ? (document.body.scrollHeight || 0) : 0,
+          document.documentElement ? (document.documentElement.scrollHeight || 0) : 0
+        );
+
+        if (currentScrollY <= 120) {
+          setActiveTab(sectionPairs[0].link, true);
+          scrollNavLeftToStart();
+          return;
+        }
+
+        if (docHeight > 0 && scrollBottom >= docHeight - 24) {
+          setActiveTab(sectionPairs[sectionPairs.length - 1].link, true);
+          return;
+        }
+
+        var activePair = sectionPairs[0];
+        var activeIndex = 0;
+        for (var i = 0; i < sectionPairs.length; i++) {
+          var rect = sectionPairs[i].sec.getBoundingClientRect();
+          if (rect.top <= offset) {
+            activePair = sectionPairs[i];
+            activeIndex = i;
+          } else {
+            break;
+          }
+        }
+        setActiveTab(activePair.link, true);
+
+        if (activeIndex <= 1) {
+          scrollNavLeftToStart();
         }
       }
-      btn.addEventListener('click', function(e) {
-        e.preventDefault();
+
+      function scrollToTargetSection(targetId) {
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        var topFixed = document.querySelector('.top-fixed-wrap');
+        var headerOffset = topFixed ? topFixed.getBoundingClientRect().height : 92;
+        var rect = el.getBoundingClientRect();
+        var currentScroll = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        var desiredTop = Math.max(0, currentScroll + rect.top - headerOffset - 6);
+
         try {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: desiredTop, behavior: 'smooth' });
         } catch (_) {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, desiredTop);
         }
-        if (document.documentElement) document.documentElement.scrollTop = 0;
-        if (document.body) document.body.scrollTop = 0;
+        if (document.documentElement) document.documentElement.scrollTop = desiredTop;
+        if (document.body) document.body.scrollTop = desiredTop;
+
+        // Also scroll any ancestor scroll container if present
+        var parent = el.parentElement;
+        while (parent && parent !== document.body && parent !== document.documentElement) {
+          var style = window.getComputedStyle ? window.getComputedStyle(parent) : null;
+          var oy = style ? style.overflowY : '';
+          if ((oy === 'auto' || oy === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+            var pRect = parent.getBoundingClientRect();
+            parent.scrollTop = Math.max(0, parent.scrollTop + (rect.top - pRect.top) - headerOffset - 6);
+          }
+          parent = parent.parentElement;
+        }
+      }
+
+      navLinks.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          var href = link.getAttribute('href') || '';
+          if (href.charAt(0) === '#') {
+            e.preventDefault();
+            var targetId = href.slice(1);
+            setActiveTab(link, true);
+            scrollToTargetSection(targetId);
+            try {
+              if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', '#' + targetId);
+              }
+            } catch (_) {}
+          }
+        });
       });
-      window.addEventListener('scroll', toggleBackToTop, { passive: true });
-      document.addEventListener('scroll', toggleBackToTop, { passive: true });
-      setInterval(toggleBackToTop, 400);
-      toggleBackToTop();
+
+      window.addEventListener('scroll', updateScrollSpy, { passive: true });
+      document.addEventListener('scroll', updateScrollSpy, { passive: true, capture: true });
+      window.addEventListener('resize', updateScrollSpy, { passive: true });
+      window.addEventListener('load', function() {
+        updateScrollSpy();
+        scrollNavLeftToStart();
+      });
+      setInterval(function() {
+        var y = Math.max(
+          window.scrollY || 0,
+          window.pageYOffset || 0,
+          document.documentElement ? (document.documentElement.scrollTop || 0) : 0,
+          document.body ? (document.body.scrollTop || 0) : 0
+        );
+        if (y <= 120 && navContainer && navContainer.scrollLeft > 0) {
+          scrollNavLeftToStart();
+        }
+      }, 250);
+      updateScrollSpy();
+      scrollNavLeftToStart();
+    })();
+
+    // Floating Back-to-Top Button Logic (Always Visible)
+    (function() {
+      function scrollEverythingToTop(el) {
+        try {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } catch (_) {
+          try { window.scrollTo(0, 0); } catch (__){}
+        }
+        try {
+          if (document.documentElement) document.documentElement.scrollTop = 0;
+        } catch (_) {}
+        try {
+          if (document.body) document.body.scrollTop = 0;
+        } catch (_) {}
+
+        var candidates = document.querySelectorAll('main, .container, section, article, details, div');
+        for (var i = 0; i < candidates.length; i++) {
+          var node = candidates[i];
+          if (node && node.scrollTop > 0) {
+            node.scrollTop = 0;
+          }
+        }
+
+        if (el) {
+          var cur = el.parentElement;
+          while (cur && cur !== document.documentElement) {
+            if (cur.scrollTop > 0) cur.scrollTop = 0;
+            cur = cur.parentElement;
+          }
+        }
+
+        var topSec = document.getElementById('sec-summary');
+        if (topSec && typeof topSec.scrollIntoView === 'function') {
+          try { topSec.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (_) {}
+        }
+
+        var navInner = document.querySelector('.nav-inner');
+        if (navInner) {
+          try { navInner.scrollTo({ left: 0, behavior: 'auto' }); } catch (_) {}
+          navInner.scrollLeft = 0;
+        }
+      }
+
+      function bindBackToTop() {
+        var btn = document.getElementById('backToTopBtn');
+        if (!btn) return;
+        btn.classList.add('visible');
+        if (btn.dataset.bttBound === '1') return;
+        btn.dataset.bttBound = '1';
+
+        var handler = function(ev) {
+          if (ev && ev.cancelable) ev.preventDefault();
+          scrollEverythingToTop(btn);
+        };
+
+        btn.addEventListener('click', handler, false);
+        btn.addEventListener('pointerup', handler, false);
+        btn.addEventListener('touchend', handler, { passive: false });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindBackToTop);
+      } else {
+        bindBackToTop();
+      }
+      bindBackToTop();
     })();
 </script>
   <!-- Floating Back to Top Button -->
