@@ -31,6 +31,58 @@
       line-height: 1.6;
     }
 
+    .top-nav-bar {
+      background: #08213a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 120;
+    }
+
+    .top-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .back-itinerary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #245da6 0%, #4437c6 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(36, 93, 166, 0.35);
+      transition: all 0.18s ease;
+    }
+
+    .back-itinerary-btn:hover {
+      background: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(68, 55, 198, 0.45);
+    }
+
+    .back-itinerary-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     header.hero {
       background: linear-gradient(135deg, #0b2d4e 0%, #145da0 55%, #1d7874 100%);
       color: #fff;
@@ -484,7 +536,7 @@
     /* Minimalist Floating Top-Right Monochrome Dock */
     .floating-sync-dock {
       position: fixed;
-      top: 16px;
+      top: 58px;
       right: 16px;
       z-index: 150;
       display: flex;
@@ -756,6 +808,15 @@
   </style>
 </head>
 <body>
+  <nav class="top-nav-bar" aria-label="頂部返回導覽">
+    <div class="top-nav-inner">
+      <a href="index.html" class="back-itinerary-btn" title="返回行程總覽">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>返回行程</span>
+      </a>
+    </div>
+  </nav>
+
   <!-- FLOATING TOP-RIGHT MONOCHROME DOCK -->
   <div class="floating-sync-dock" id="floatingSyncDock" aria-label="右側浮動功能列">
     <div class="floating-sync-top">
@@ -766,7 +827,7 @@
         <svg id="readonlyIcon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </button>
       <button type="button" class="icon-only-btn" id="cloudCfgBtn" title="雲端設定" aria-label="雲端設定" onclick="openDriveModal()">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
     <div class="test-lamp-wrap" title="點擊圓點進行手動讀寫測試">
@@ -937,6 +998,18 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="unlockModal">
+    <div class="modal-box" style="max-width:400px;">
+      <h3>🔓 解鎖修改模式</h3>
+      <label for="unlockPasswordInput">請輸入解鎖密碼</label>
+      <input id="unlockPasswordInput" type="password" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmUnlockMode(); }" />
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeUnlockModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmUnlockMode()">確認解鎖</button>
+      </div>
+    </div>
+  </div>
+
   <div class="lightbox-backdrop" id="lightboxModal" onclick="closeLightboxModal()">
     <div class="lightbox-inner" onclick="event.stopPropagation()">
       <button type="button" class="lightbox-close" title="關閉放大檢視" aria-label="關閉放大檢視" onclick="closeLightboxModal()">✕</button>
@@ -1090,7 +1163,6 @@
           { rank: 2, name: "SNOWBALL 松露生巧克力", price: "約 ¥1,350", tip: "將北海道生乳鮮奶油封存於巧克力球中，適合冷藏後品嚐滑順奶香。" },
           { rank: 3, name: "森ノ木 酥脆可可餅乾點心", price: "約 ¥1,080", tip: "口感輕脆帶有堅果與可可香，常溫攜帶相對方便。" },
           { rank: 4, name: "SNOWS 季節限定禮盒", price: "約 ¥1,600 – ¥2,200", tip: "依冬季檔期推出限定組合，看到現貨可依送禮需求入手。" },
-          { rank: 5, name: "SNOWS 單盒分裝款", price: "約 ¥950 – ¥1,400", tip: "適合自用嚐鮮或搭配其他餅乾組成多款伴手禮組合。" }
         ]
       },
       {
@@ -1106,7 +1178,6 @@
           { rank: 2, name: "玉米巧克力 夕張哈密瓜口味（10入）", price: "約 ¥540", tip: "酥脆玉米粒裹上哈密瓜風味巧克力，價格平實、好分送，適合當作伴手禮湊單。" },
           { rank: 3, name: "夕張哈密瓜巧克力米果棒", price: "約 ¥600", tip: "果香與脆米果結合，口感輕巧不佔空間。" },
           { rank: 4, name: "北海道玉米巧克力 原味", price: "約 ¥540", tip: "甜而不膩的玉米脆香，大人小孩接受度都很高。" },
-          { rank: 5, name: "HORI 綜合伴手禮盒", price: "約 ¥1,200 – ¥1,800", tip: "一次網羅果凍與零食，適合想一次帶齊哈密瓜系列的人。" }
         ]
       },
       {
@@ -1121,7 +1192,6 @@
           { rank: 1, name: "哈斯卡普藍靛果寶石（4入 / 6入 / 9入）", price: "約 ¥1,280（4入）", tip: "使用北海道特色果實藍靛果製成酸甜果醬，搭配餅乾與巧克力，酸甜平衡、辨識度高。" },
           { rank: 2, name: "北の散歩道 藍靛果夾心餅乾（8入）", price: "約 ¥1,180", tip: "酥鬆餅乾夾入酸甜藍靛果內餡與巧克力，口感清爽不膩。" },
           { rank: 3, name: "藍靛果巧克力系列", price: "約 ¥750 – ¥1,200", tip: "果酸香明顯，適合喜歡酸甜果味點心的旅客。" },
-          { rank: 4, name: "北海道果實羊羹／和洋點心", price: "約 ¥800 – ¥1,500", tip: "適合送給喜愛清爽果香或傳統和菓子風味的長輩。" },
           { rank: 5, name: "千歲限定點心禮盒", price: "約 ¥1,200 – ¥2,000", tip: "展現千歲在地風味的伴手禮選擇，包裝大方。" }
         ]
       },
@@ -1137,8 +1207,6 @@
           { rank: 1, name: "美瑛玉米麵包（1盒 5入）", price: "約 ¥1,200 – ¥1,500", tip: "以甜玉米水分與甜味烘烤，麵包體滿滿玉米粒、濕潤香甜，適合當作回程或機上餐食與伴手禮。" },
           { rank: 2, name: "美瑛豆麵包（1盒 5入）", price: "約 ¥1,200 – ¥1,500", tip: "融合多款美瑛產豆類香氣，每日出爐數量有限，豆香濃郁、口感扎實。" },
           { rank: 3, name: "美瑛選果 玉米／蔬菜餅乾零食", price: "約 ¥650 – ¥900", tip: "常溫保存方便，將美瑛農產風味帶回家。" },
-          { rank: 4, name: "北海道產 果醬／農產加工品", price: "約 ¥800 – ¥1,400", tip: "適合搭配吐司或優格，注意玻璃罐重量與托運規範。" },
-          { rank: 5, name: "美瑛小麥烘焙點心", price: "約 ¥700 – ¥1,300", tip: "使用美瑛小麥製作，麥香自然、風味純粹。" }
         ]
       },
       {
@@ -1154,7 +1222,6 @@
           { rank: 2, name: "札幌烤玉米米菓 Oh! 焼とうきび", price: "約 ¥930（6袋入）", tip: "重現北海道烤玉米醬油焦香，酥脆涮嘴，非常適合作為伴手禮與零食。" },
           { rank: 3, name: "HOGAJA 北海道煎餅（12入）", price: "約 ¥1,400", tip: "扇貝、鮮蝦或昆布海味濃厚，口感偏硬脆，適合搭配茶飲或下酒。" },
           { rank: 4, name: "生牛奶糖（原味／哈密瓜）", price: "約 ¥800 – ¥900", tip: "奶香濃郁滑順，小巧好攜帶，是經典北海道牧場風味。" },
-          { rank: 5, name: "北海道海鮮干貨／漬物伴手禮", price: "約 ¥1,200 – ¥3,500", tip: "適合送給愛吃海鮮或下酒菜的親友，注意液體與氣味密封包裝。" }
         ]
       }
     ];
@@ -1198,8 +1265,7 @@
         locationTip: "北海道經典「味付成吉思汗」代表店之一，提供烤製教學與防衣物沾味袋／圍裙，適合想在機場大口吃肉的旅客。",
         top3: [
           { rank: 1, name: "羊肋排成吉思汗套餐", price: "約 ¥2,200 – ¥2,800", desc: "選用軟嫩多汁的羊肋排部位搭配特製醬汁醃漬，肉質細嫩、醬香甘醇。" },
-          { rank: 2, name: "特上成吉思汗套餐", price: "約 ¥1,680 – ¥2,100", desc: "經典入門首選，附蔬菜、白飯、味噌湯與漬物，份量均衡、下飯開胃。" },
-          { rank: 3, name: "北海道生啤酒／飲品搭配", price: "約 ¥550 – ¥750", desc: "烤羊肉與冰涼飲品相當對味，為旅程劃下痛快句點（開車與未成年請勿飲酒）。" }
+          { rank: 2, name: "特上成吉思汗套餐", price: "約 ¥1,680 – ¥2,100", desc: "經典入門首選，附蔬菜、白飯、味噌湯與漬物，份量均衡、下飯開胃。" }
         ]
       },
       {
@@ -1254,8 +1320,7 @@
         locationTip: "主打各式北海道海鮮蓋飯與丼飯，出餐節奏明快，適合航班時間較緊湊卻想吃到澎湃海鮮丼的旅客。",
         top3: [
           { rank: 1, name: "丸鮮丼", price: "約 ¥3,480", desc: "匯集多款北海道海鮮食材的招牌豪華丼飯，視覺與鮮味都相當澎湃。" },
-          { rank: 2, name: "北之豪華丼", price: "約 ¥3,280", desc: "精選蟹肉、鮭魚卵與鮮魚等海味鋪滿丼面，滿足海鮮控味蕾。" },
-          { rank: 3, name: "哈密瓜霜淇淋／飲品", price: "約 ¥450 – ¥650", desc: "吃完海鮮丼後來一份冰涼飲品或霜淇淋，清爽解膩。" }
+          { rank: 2, name: "北之豪華丼", price: "約 ¥3,280", desc: "精選蟹肉、鮭魚卵與鮮魚等海味鋪滿丼面，滿足海鮮控味蕾。" }
         ]
       },
       {
@@ -1270,6 +1335,20 @@
           { rank: 1, name: "【新千歲機場限定】味噌沾麵", price: "約 ¥1,007", desc: "Q彈麵條沾附濃郁味噌沾汁，具有機場限定特色，口感豐富。" },
           { rank: 2, name: "細絲味噌拉麵", price: "約 ¥918", desc: "昆布與豚骨雞骨高湯結合味噌香氣，細麵好吸附湯汁，晚間用餐也不易過膩。" },
           { rank: 3, name: "味噌奶油玉米拉麵／飲品", price: "約 ¥1,050 – ¥1,300", desc: "加入奶油與玉米增添香甜滑順感，可搭配冰茶或飲品平衡口感。" }
+        ]
+      },
+      {
+        id: "rest-deshikaga",
+        name: "弟子屈拉麵（弟子屈ラーメン 新千歲機場店）",
+        zone: "rest3f",
+        floorLabel: "國內線航廈 3F 北海道拉麵道場",
+        hours: "09:00 – 21:00（最後點餐 20:00）",
+        mapPos: { x: 215, y: 230, color: "#b45309", short: "弟子屈拉麵" },
+        locationTip: "發源於道東摩周湖畔的知名拉麵店，位於 3F 北海道拉麵道場，以摩周湖地下水與北海道食材熬製湯頭，海鮮醬油與燒豚味噌皆具高人氣。",
+        top3: [
+          { rank: 1, name: "魚介搾汁醬油拉麵（海鮮精華醬油拉麵）", price: "約 ¥980", desc: "以鄂霍次克干貝柱等海鮮與蔬菜熬製過濾的鮮美醬汁融合湯頭，海味鮮香濃郁、醬香清爽深奧。" },
+          { rank: 2, name: "燒豚味噌拉麵", price: "約 ¥1,180", desc: "結合四種北海道味噌熬製的濃郁湯頭，鋪上大塊軟嫩炙燒五花叉燒，肉香與味噌風味十足。" },
+          { rank: 3, name: "味噌玉米奶油燒豚拉麵", price: "約 ¥1,330", desc: "在濃郁燒豚味噌拉麵中加入美瑛玉米與北海道奶油，奶香、甜玉米與厚實叉燒層次豐富。" }
         ]
       }
     ];
@@ -1632,7 +1711,7 @@
           });
         }
       } else if (driveCfg.token && driveCfg.folderId) {
-        const q = encodeSafeParam(`'${driveCfg.folderId}' in parents and trashed = false`);
+        const q = encodeURIComponent(`'${driveCfg.folderId}' in parents and trashed = false`);
         const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=100`, {
           headers: { Authorization: "Bearer " + driveCfg.token }
         });
@@ -1669,7 +1748,7 @@
           })
         });
       } else if (driveCfg.token && driveFileId) {
-        await fetch("https://www.googleapis.com/drive/v3/files/" + encodeSafeParam(driveFileId), {
+        await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveFileId), {
           method: "DELETE",
           headers: { Authorization: "Bearer " + driveCfg.token }
         });
@@ -1685,7 +1764,8 @@
       return `P${num}${Date.now().toString(36).toUpperCase()}${randCode}.jpg`;
     }
 
-    let readOnlyMode = false;
+    let readOnlyMode = true;
+    const EDIT_UNLOCK_PASS = "0939830382";
 
     function applyReadOnlyUi() {
       document.body.classList.toggle("is-readonly", readOnlyMode);
@@ -1695,7 +1775,7 @@
       const cfgBtn = document.getElementById("cloudCfgBtn");
       if (btn) {
         btn.classList.toggle("readonly-active", readOnlyMode);
-        btn.title = readOnlyMode ? "目前為只讀模式（點擊解除只讀）" : "切換為只讀模式";
+        btn.title = readOnlyMode ? "目前為唯讀模式（點擊輸入密碼解鎖修改）" : "目前為修改模式（點擊切回唯讀模式）";
       }
       if (icon) {
         icon.innerHTML = readOnlyMode
@@ -1712,12 +1792,52 @@
       }
     }
 
-    function toggleReadOnlyMode() {
-      readOnlyMode = !readOnlyMode;
+    function openUnlockModal() {
+      const modal = document.getElementById("unlockModal");
+      const input = document.getElementById("unlockPasswordInput");
+      if (modal) modal.classList.add("open");
+      if (input) {
+        input.value = "";
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function closeUnlockModal() {
+      const modal = document.getElementById("unlockModal");
+      const input = document.getElementById("unlockPasswordInput");
+      if (modal) modal.classList.remove("open");
+      if (input) input.value = "";
+    }
+
+    function confirmUnlockMode() {
+      const input = document.getElementById("unlockPasswordInput");
+      const pwd = input ? input.value.trim() : "";
+      if (pwd !== EDIT_UNLOCK_PASS) {
+        showToast("❌ 密碼錯誤，無法解鎖修改模式");
+        if (input) {
+          input.focus();
+          input.select();
+        }
+        return;
+      }
+      readOnlyMode = false;
+      closeUnlockModal();
       applyReadOnlyUi();
       renderStores();
       renderRestaurants();
-      showToast(readOnlyMode ? "🔒 已切換為只讀模式" : "🔓 已解除只讀模式");
+      showToast("🔓 密碼正確，已解鎖為修改模式");
+    }
+
+    function toggleReadOnlyMode() {
+      if (readOnlyMode) {
+        openUnlockModal();
+        return;
+      }
+      readOnlyMode = true;
+      applyReadOnlyUi();
+      renderStores();
+      renderRestaurants();
+      showToast("🔒 已切回唯讀模式");
     }
 
     function isMobileBrowser() {
@@ -1753,10 +1873,6 @@
       }
 
       showToast("⚠️ 此手機瀏覽器不支援直接讀取剪貼簿按鈕，請點選區塊後長按貼上");
-    }
-
-    function encodeSafeParam(str) {
-      return encodeURIComponent(String(str || "")).replace(/'/g, "%27");
     }
 
     function cleanCaptionText(txt) {
@@ -1814,6 +1930,7 @@
 
         updateDriveStatusBadge();
         renderStores();
+        renderRestaurants();
         renderRestaurants();
         showToast(`📦 已暫存「${productName}」（${compressed.origKB}KB → ${compressed.compKB}KB），請按「統一儲存並同步照片」`);
       } catch (err) {
@@ -2103,7 +2220,7 @@
             ? ""
             : `
                 <div class="top-right-actions">
-                  <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}')); } else { armSlot('${store.id}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
+                  <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}')); } else { armSlot('${store.id}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
                   <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${store.id}', ${item.rank});">🗑️ 刪除</button>
                 </div>
               `;
@@ -2117,7 +2234,7 @@
             mediaHtml = `
               <div class="photo-stage">
                 ${actionsHtml}
-                <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(staged.caption || item.name)}'));" />
+                <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(staged.caption || item.name)}'));" />
               </div>
               <div class="below-image-caption">
                 <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2130,7 +2247,7 @@
             mediaHtml = `
               <div class="photo-stage">
                 ${actionsHtml}
-                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(linked.caption || item.name)}'));" />
+                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
               </div>
               <div class="below-image-caption">
                 <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2143,7 +2260,7 @@
             if (isMobileBrowser()) {
               mediaHtml = `
                 <div class="upload-drop ${isArmed ? "armed" : ""}" style="display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="event.stopPropagation(); armSlot('${store.id}', ${item.rank}, false);">
-                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}'));">📋 貼上圖片</button>
+                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${store.id}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}'));">📋 貼上圖片</button>
                   <span style="font-size:0.78rem;color:var(--muted);">先複製圖片，再點擊上方按鈕送入暫存</span>
                 </div>
               `;
@@ -2313,7 +2430,7 @@
         ? ""
         : `
             <div class="top-right-actions">
-              <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}')); } else { armSlot('${placeId}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
+              <button type="button" class="icon-action-btn" title="${isMobileBrowser() ? "貼上取代圖片" : "編輯圖片"}" onclick="event.stopPropagation(); if (isMobileBrowser()) { triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}')); } else { armSlot('${placeId}', ${item.rank}, true); }">${isMobileBrowser() ? "📋 貼上" : "✏️ 編輯"}</button>
               <button type="button" class="icon-action-btn del" title="刪除圖片" onclick="event.stopPropagation(); deletePhoto('${placeId}', ${item.rank});">🗑️ 刪除</button>
             </div>
           `;
@@ -2326,7 +2443,7 @@
         return `
           <div class="photo-stage">
             ${actionsHtml}
-            <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(staged.caption || item.name)}'));" />
+            <img src="${staged.previewUrl}" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(staged.caption || item.name)}'));" />
           </div>
           <div class="below-image-caption">
             <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2340,7 +2457,7 @@
         return `
           <div class="photo-stage">
             ${actionsHtml}
-            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeSafeParam(linked.caption || item.name)}'));" />
+            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
           </div>
           <div class="below-image-caption">
             <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2354,7 +2471,7 @@
         if (isMobileBrowser()) {
           return `
             <div class="upload-drop ${isArmed ? "armed" : ""}" style="display:flex;flex-direction:column;align-items:center;gap:8px;" onclick="event.stopPropagation(); armSlot('${placeId}', ${item.rank}, false);">
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeSafeParam(item.name)}'), decodeURIComponent('${encodeSafeParam(item.price)}'));">📋 貼上圖片</button>
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;font-size:0.9rem;padding:9px 12px;" onclick="event.stopPropagation(); triggerMobileClipboardPaste('${placeId}', ${item.rank}, decodeURIComponent('${encodeURIComponent(item.name)}'), decodeURIComponent('${encodeURIComponent(item.price)}'));">📋 貼上圖片</button>
               <span style="font-size:0.78rem;color:var(--muted);">先複製圖片，再點擊上方按鈕送入暫存</span>
             </div>
           `;
