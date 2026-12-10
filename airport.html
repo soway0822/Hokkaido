@@ -379,6 +379,83 @@
       color: var(--muted);
     }
 
+
+    .fav-heart-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fav-count-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #be123c;
+      background: #ffe4e6;
+      border: 1px solid #fecdd3;
+      border-radius: 999px;
+      padding: 1px 7px;
+      line-height: 1.3;
+    }
+
+    .fav-user-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 4px 12px;
+      color: #fff;
+      font-size: 0.82rem;
+    }
+
+    .fav-user-bar select {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 116px;
+      max-width: 160px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .fav-add-user-btn {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .fav-add-user-btn:hover {
+      background: rgba(255, 255, 255, 0.36);
+    }
+
+    .fav-del-user-btn {
+      background: rgba(239, 68, 68, 0.24);
+      color: #fecdd3;
+      border: 1px solid rgba(254, 205, 211, 0.45);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .fav-del-user-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
     .fav-heart-btn {
       background: transparent;
       border: 1.5px solid #cbd5e1;
@@ -860,6 +937,11 @@
 <body>
   <nav class="top-nav-bar" aria-label="頂部返回導覽">
     <div class="top-nav-inner">
+      <div class="fav-user-bar" title="從 meals.json 選擇或新增收藏人員">
+        <span>👤 收藏身分：</span>
+        <select id="favUserSelect" aria-label="選擇收藏人員" onchange="handleFavUserSelectChange(this.value)"></select>
+        <button type="button" class="fav-del-user-btn" id="favDelUserBtn" style="display:none;" title="刪除此新增人員" onclick="confirmDeleteCustomFavUser()">🗑️ 刪除</button>
+      </div>
       <a href="index.html" class="back-itinerary-btn" title="返回行程總覽">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
         <span>返回行程</span>
@@ -884,7 +966,7 @@
       </button>
     </div>
     <div class="test-lamp-wrap" title="點擊圓點進行手動讀寫測試">
-      <button type="button" class="test-lamp testing" id="cloudTestLamp" aria-label="點擊進行手動讀寫測試" onclick="runCloudReadWriteTest(true)"></button>
+      <button type="button" class="test-lamp testing" id="cloudTestLamp" title="點擊測試讀寫；快速點選兩下清空 Cache" aria-label="點擊進行手動讀寫測試，快速點選兩下清空 Cache" onclick="handleCloudLampClick(event)" ondblclick="handleCloudLampDblClick(event)"></button>
     </div>
   </div>
 
@@ -1025,7 +1107,7 @@
     <div id="storesContainer"></div>
 
     <div class="section-group-title rest-banner" id="restaurant-section-header">
-      <h2>🍽️ 機場必吃餐廳名單 Top 3 人氣品項（共 8 間精選餐廳）</h2>
+      <h2>🍽️ 機場必吃餐廳名單 Top 3 人氣品項（共 9 間精選餐廳）</h2>
       <span>每間列出前 3 名必吃餐點／飲品、介紹資訊與參考價格</span>
     </div>
     <div id="restaurantsContainer"></div>
@@ -1068,6 +1150,18 @@
       <button type="button" class="lightbox-close" title="關閉放大檢視" aria-label="關閉放大檢視" onclick="closeLightboxModal()">✕</button>
       <img id="lightboxImg" src="" alt="商品放大圖片" />
       <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addFavUserModal">
+    <div class="modal-box" style="max-width:400px;">
+      <h3>➕ 新增收藏人員</h3>
+      <label for="newFavUserNameInput">自訂人員名稱（將寫入雲端硬碟 meals.json 與最愛紀錄）</label>
+      <input id="newFavUserNameInput" type="text" maxlength="32" placeholder="例如：Soway、Shuting、阿嬤" onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmAddFavUser(); }" />
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeAddFavUserModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmAddFavUser()">確認新增並切換</button>
+      </div>
     </div>
   </div>
 
@@ -1413,7 +1507,119 @@
     };
 
     const FAV_STORE_KEY = "ncs_2026_favorites_v1";
+    const FAV_USER_KEY = "ncs_2026_fav_user_id_v1";
+    const FAV_USER_COOKIE_NAME = "ncs_2026_selected_fav_user";
+    const FAV_USERS_LIST_KEY = "ncs_2026_fav_users_list_v1";
+    const FAV_CLOUD_CACHE_KEY = "ncs_2026_multi_fav_cache_v1";
+    const MEALS_FILE_NAME = "meals.json";
+    const ADD_USER_OPTION_VALUE = "__ADD_CUSTOM_USER__";
+
+    function setFavUserCookie(uid) {
+      const clean = String(uid || "").trim();
+      if (!clean) {
+        document.cookie = `${FAV_USER_COOKIE_NAME}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+        return;
+      }
+      const maxAgeSec = 60 * 60 * 24 * 365; // 保存 1 年
+      document.cookie = `${FAV_USER_COOKIE_NAME}=${encodeURIComponent(clean)}; max-age=${maxAgeSec}; path=/; SameSite=Lax`;
+    }
+
+    function getFavUserCookie() {
+      try {
+        const cookies = document.cookie ? document.cookie.split(";") : [];
+        for (let i = 0; i < cookies.length; i++) {
+          const parts = cookies[i].split("=");
+          const name = parts.shift().trim();
+          if (name === FAV_USER_COOKIE_NAME) {
+            return decodeURIComponent(parts.join("=").trim());
+          }
+        }
+      } catch {}
+      return "";
+    }
+
+    // meals.json 內直接定義的人員鍵值（A: Soway, B: 阿洲, C: 阿豐, D: 阿紫）
+    let membersMap = { "A": "Soway", "B": "阿洲", "C": "阿豐", "D": "阿紫" };
+    let mealsMemberKeys = ["A", "B", "C", "D"];
+
+    // 追蹤正在等待或飛行中的最愛變更，以及使用者新增/刪除狀態，避免舊雲端快照覆蓋新操作
+    const pendingFavMutations = {};
+    const inFlightFavMutations = {};
+    const locallyDeletedUsers = new Set();
+    let favSyncQueuePromise = Promise.resolve();
+    let favSyncFlushTimer = null;
+    let isSyncingFavorites = false;
+
+    // 清理過去由舊版自動產生的「旅人_XXXX」預設代號
+    (function purgeStaleAutoTravelerId() {
+      const savedUid = (localStorage.getItem(FAV_USER_KEY) || "").trim();
+      if (/^旅人_[A-Z0-9]{4}$/i.test(savedUid)) {
+        localStorage.removeItem(FAV_USER_KEY);
+        setFavUserCookie("");
+      }
+      const cookieUid = getFavUserCookie();
+      if (/^旅人_[A-Z0-9]{4}$/i.test(cookieUid)) {
+        setFavUserCookie("");
+      }
+      try {
+        const rawList = JSON.parse(localStorage.getItem(FAV_USERS_LIST_KEY) || "[]");
+        if (Array.isArray(rawList)) {
+          const filtered = rawList.filter(u => !/^旅人_[A-Z0-9]{4}$/i.test(String(u || "").trim()));
+          localStorage.setItem(FAV_USERS_LIST_KEY, JSON.stringify(filtered));
+        }
+      } catch {}
+    })();
+
+    function getMemberDisplayName(codeOrName) {
+      const k = String(codeOrName || "").trim();
+      if (!k) return "";
+      if (membersMap && Object.prototype.hasOwnProperty.call(membersMap, k)) {
+        return String(membersMap[k] || "").trim() || k;
+      }
+      return k;
+    }
+
+    function isMealsDirectMember(uid) {
+      const clean = String(uid || "").trim();
+      if (!clean) return false;
+      return mealsMemberKeys.includes(clean);
+    }
+
+    function loadCachedUsersList() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAV_USERS_LIST_KEY) || "[]");
+        return Array.isArray(raw)
+          ? raw.filter(u => typeof u === "string" && u.trim() && !/^旅人_[A-Z0-9]{4}$/i.test(u.trim())).map(u => u.trim())
+          : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCachedUsersList(list) {
+      const uniq = Array.from(new Set(
+        (list || [])
+          .map(u => String(u || "").trim())
+          .filter(u => u && !locallyDeletedUsers.has(u) && !/^旅人_[A-Z0-9]{4}$/i.test(u))
+      ));
+      localStorage.setItem(FAV_USERS_LIST_KEY, JSON.stringify(uniq));
+      return uniq;
+    }
+
+    let favUsersList = loadCachedUsersList();
+    let currentFavUserId = (getFavUserCookie() || localStorage.getItem(FAV_USER_KEY) || "").trim();
+    if (currentFavUserId && /^旅人_[A-Z0-9]{4}$/i.test(currentFavUserId)) {
+      currentFavUserId = "";
+      localStorage.removeItem(FAV_USER_KEY);
+      setFavUserCookie("");
+    }
+    if (currentFavUserId) {
+      setFavUserCookie(currentFavUserId);
+      localStorage.setItem(FAV_USER_KEY, currentFavUserId);
+    }
     let favoritesMap = loadFavorites();
+    let multiFavUsers = {};
+    let multiFavCounts = loadCachedFavCounts();
     let onlyFavoritesMode = false;
 
     function loadFavorites() {
@@ -1425,36 +1631,713 @@
       }
     }
 
+    function loadCachedFavCounts() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAV_CLOUD_CACHE_KEY) || "{}");
+        return (raw && typeof raw.counts === "object" && raw.counts) ? raw.counts : {};
+      } catch {
+        return {};
+      }
+    }
+
     function saveFavorites() {
       localStorage.setItem(FAV_STORE_KEY, JSON.stringify(favoritesMap));
+    }
+
+    function recalculateMultiFavCounts() {
+      const recalc = {};
+      Object.keys(multiFavUsers || {}).forEach(uid => {
+        if (locallyDeletedUsers.has(uid)) return;
+        const uMap = multiFavUsers[uid] || {};
+        Object.keys(uMap).forEach(slotKey => {
+          if (uMap[slotKey]) {
+            recalc[slotKey] = (recalc[slotKey] || 0) + 1;
+          }
+        });
+      });
+      multiFavCounts = recalc;
+    }
+
+    function syncActiveFavoritesMapFromUser(uid) {
+      const clean = String(uid || "").trim();
+      if (clean && multiFavUsers[clean] && typeof multiFavUsers[clean] === "object") {
+        favoritesMap = Object.assign({}, multiFavUsers[clean]);
+      } else {
+        favoritesMap = {};
+      }
+      saveFavorites();
+    }
+
+    function persistFavCacheSnapshot() {
+      recalculateMultiFavCounts();
+      saveFavorites();
+      localStorage.setItem(FAV_CLOUD_CACHE_KEY, JSON.stringify({
+        users: multiFavUsers,
+        counts: multiFavCounts
+      }));
+    }
+
+    function updateCustomUserDeleteBtnUi() {
+      const delBtn = document.getElementById("favDelUserBtn");
+      if (!delBtn) return;
+      const canDelete = Boolean(currentFavUserId) && !isMealsDirectMember(currentFavUserId);
+      delBtn.style.display = canDelete ? "inline-flex" : "none";
+      if (canDelete) {
+        delBtn.title = `刪除新增人員「${currentFavUserId}」`;
+      }
+    }
+
+    function renderFavUserSelect() {
+      const sel = document.getElementById("favUserSelect");
+      if (!sel) return;
+
+      const merged = saveCachedUsersList([
+        ...mealsMemberKeys,
+        ...favUsersList,
+        ...Object.keys(multiFavUsers || {}),
+        ...(currentFavUserId ? [currentFavUserId] : [])
+      ]);
+      favUsersList = merged;
+
+      if ((!currentFavUserId || locallyDeletedUsers.has(currentFavUserId)) && favUsersList.length > 0) {
+        currentFavUserId = favUsersList[0];
+        localStorage.setItem(FAV_USER_KEY, currentFavUserId);
+        setFavUserCookie(currentFavUserId);
+        syncActiveFavoritesMapFromUser(currentFavUserId);
+      }
+
+      const optionsHtml = favUsersList.map(uid => {
+        const selected = uid === currentFavUserId ? "selected" : "";
+        const label = getMemberDisplayName(uid);
+        return `<option value="${uid.replace(/"/g, "&quot;")}" ${selected}>${label}</option>`;
+      });
+
+      // 將「新增人員」功能放在下拉選項的最後一個
+      optionsHtml.push(`<option value="${ADD_USER_OPTION_VALUE}">＋ 新增人員...</option>`);
+
+      sel.innerHTML = optionsHtml.join("");
+      if (currentFavUserId && favUsersList.includes(currentFavUserId)) {
+        sel.value = currentFavUserId;
+      } else if (favUsersList.length > 0) {
+        sel.value = favUsersList[0];
+      } else {
+        sel.value = ADD_USER_OPTION_VALUE;
+      }
+
+      updateCustomUserDeleteBtnUi();
+    }
+
+    function handleFavUserSelectChange(val) {
+      if (val === ADD_USER_OPTION_VALUE) {
+        const sel = document.getElementById("favUserSelect");
+        if (sel && currentFavUserId) {
+          sel.value = currentFavUserId;
+        }
+        openAddFavUserModal();
+        return;
+      }
+      updateFavUserId(val);
+    }
+
+    function extractUsersFromMealsPayload(data) {
+      if (!data || typeof data !== "object") return [];
+      const found = [];
+      const directKeys = [];
+
+      if (data.members && typeof data.members === "object" && !Array.isArray(data.members)) {
+        membersMap = Object.assign({}, membersMap, data.members);
+        Object.keys(data.members).forEach(code => {
+          const cleanCode = String(code || "").trim();
+          if (cleanCode) {
+            if (!directKeys.includes(cleanCode)) directKeys.push(cleanCode);
+            if (!found.includes(cleanCode)) found.push(cleanCode);
+          }
+        });
+        if (directKeys.length > 0) {
+          mealsMemberKeys = directKeys;
+        }
+      } else if (Array.isArray(data.members)) {
+        data.members.forEach(u => {
+          const val = typeof u === "string" ? u.trim() : String((u && (u.id || u.name || u.user)) || "").trim();
+          if (val) {
+            if (!directKeys.includes(val)) directKeys.push(val);
+            if (!found.includes(val)) found.push(val);
+          }
+        });
+        if (directKeys.length > 0) {
+          mealsMemberKeys = directKeys;
+        }
+      }
+
+      if (Array.isArray(data.users)) {
+        data.users.forEach(u => {
+          const val = typeof u === "string" ? u.trim() : String((u && (u.id || u.name || u.user)) || "").trim();
+          if (val && !locallyDeletedUsers.has(val) && !/^旅人_[A-Z0-9]{4}$/i.test(val) && !found.includes(val)) {
+            found.push(val);
+          }
+        });
+      }
+
+      if (data.favoritesByUser && typeof data.favoritesByUser === "object") {
+        Object.keys(data.favoritesByUser).forEach(k => {
+          const cleanK = String(k || "").trim();
+          if (cleanK && !locallyDeletedUsers.has(cleanK) && !/^旅人_[A-Z0-9]{4}$/i.test(cleanK) && !found.includes(cleanK)) {
+            found.push(cleanK);
+          }
+        });
+      }
+
+      return found;
+    }
+
+    function preservePendingAndDeletedStateOnServerUsers(serverUsersObj) {
+      const mergedUsers = Object.assign({}, serverUsersObj || {});
+
+      locallyDeletedUsers.forEach(delUid => {
+        delete mergedUsers[delUid];
+      });
+      delete mergedUsers["旅人_JOMS"];
+      Object.keys(mergedUsers).forEach(k => {
+        if (/^旅人_[A-Z0-9]{4}$/i.test(k)) {
+          delete mergedUsers[k];
+        }
+      });
+
+      // 保留尚未完成雲端寫入的本地變更（pending + inFlight）
+      const activeOverrides = Object.assign({}, inFlightFavMutations, pendingFavMutations);
+      Object.values(activeOverrides).forEach(mut => {
+        if (!mut || !mut.user || !mut.slotKey || locallyDeletedUsers.has(mut.user)) return;
+        if (!mergedUsers[mut.user] || typeof mergedUsers[mut.user] !== "object") {
+          mergedUsers[mut.user] = {};
+        }
+        if (mut.isFav) {
+          mergedUsers[mut.user][mut.slotKey] = true;
+        } else {
+          delete mergedUsers[mut.user][mut.slotKey];
+        }
+      });
+
+      return mergedUsers;
+    }
+
+    function applyMultiFavoritesPayload(data) {
+      if (!data || typeof data !== "object") return;
+      const incomingUsers = extractUsersFromMealsPayload(data);
+
+      // 若 GAS 回傳 photo_mapping 物件，同步寫入 linkedPhotosMap 的每個產品物件 favorites 欄位
+      const mappingObj = (data.photoMapping && typeof data.photoMapping === "object")
+        ? data.photoMapping
+        : ((data.mapping && typeof data.mapping === "object") ? data.mapping : null);
+      if (mappingObj) {
+        Object.keys(mappingObj).forEach(slotKey => {
+          const mEntry = mappingObj[slotKey];
+          if (!mEntry || typeof mEntry !== "object") return;
+          const baseEntry = linkedPhotosMap[slotKey] || EMBEDDED_PHOTO_MAPPING[slotKey] || { slotKey: slotKey };
+          linkedPhotosMap[slotKey] = Object.assign({}, baseEntry, mEntry, {
+            favorites: normalizeSlotFavList(mEntry.favorites)
+          });
+        });
+        saveLinkedPhotos();
+      }
+
+      // 若回傳 favoritesByUser 或 users 物件，也同步回各產品物件的 favorites 陣列
+      let rawServerUsers = {};
+      if (data.favoritesByUser && typeof data.favoritesByUser === "object" && !Array.isArray(data.favoritesByUser)) {
+        rawServerUsers = data.favoritesByUser;
+      } else if (data.users && typeof data.users === "object" && !Array.isArray(data.users)) {
+        rawServerUsers = data.users;
+      }
+      if (rawServerUsers && Object.keys(rawServerUsers).length > 0 && !mappingObj) {
+        const slotFavSets = {};
+        Object.keys(rawServerUsers).forEach(uid => {
+          if (locallyDeletedUsers.has(uid) || /^旅人_[A-Z0-9]{4}$/i.test(uid)) return;
+          const uMap = rawServerUsers[uid] || {};
+          Object.keys(uMap).forEach(slotKey => {
+            if (uMap[slotKey]) {
+              if (!slotFavSets[slotKey]) slotFavSets[slotKey] = [];
+              if (!slotFavSets[slotKey].includes(uid)) slotFavSets[slotKey].push(uid);
+            }
+          });
+        });
+        Object.keys(linkedPhotosMap).forEach(slotKey => {
+          linkedPhotosMap[slotKey] = Object.assign({}, linkedPhotosMap[slotKey], {
+            favorites: slotFavSets[slotKey] || []
+          });
+        });
+        saveLinkedPhotos();
+      }
+
+      if (Array.isArray(data.users) && data.users.length > 0) {
+        const cleanServerUsers = data.users
+          .map(u => typeof u === "string" ? u.trim() : String((u && (u.id || u.name || u.user)) || "").trim())
+          .filter(u => u && !locallyDeletedUsers.has(u) && !/^旅人_[A-Z0-9]{4}$/i.test(u));
+        favUsersList = saveCachedUsersList([...mealsMemberKeys, ...cleanServerUsers, ...incomingUsers]);
+      } else if (incomingUsers.length > 0) {
+        favUsersList = saveCachedUsersList([...incomingUsers, ...favUsersList]);
+      }
+
+      if (currentFavUserId && (!favUsersList.includes(currentFavUserId) || locallyDeletedUsers.has(currentFavUserId))) {
+        currentFavUserId = favUsersList[0] || "";
+        if (currentFavUserId) {
+          localStorage.setItem(FAV_USER_KEY, currentFavUserId);
+          setFavUserCookie(currentFavUserId);
+        } else {
+          localStorage.removeItem(FAV_USER_KEY);
+          setFavUserCookie("");
+        }
+      }
+
+      rebuildFavoritesFromPhotoMapping();
+      renderFavUserSelect();
+    }
+
+    async function syncMultiFavoritesFromCloud() {
+      if (!driveCfg || !driveCfg.gasUrl) {
+        renderFavUserSelect();
+        return;
+      }
+      if (isSyncingFavorites) return;
+      isSyncingFavorites = true;
+      beginCloudIo("讀取雲端最愛中");
+      let okFavRead = true;
+      try {
+        const res = await fetch(driveCfg.gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "getFavorites",
+            fileName: MEALS_FILE_NAME,
+            mappingFileName: "photo_mapping.json",
+            folderId: driveCfg.folderId,
+            folderName: "商品圖片"
+          })
+        });
+        const data = await parseJsonOrThrow(res, "讀取 meals.json 人員與最愛");
+        if (data && data.ok !== false) {
+          applyMultiFavoritesPayload(data);
+          renderStores();
+          renderRestaurants();
+        }
+      } catch (err) {
+        okFavRead = false;
+        console.warn("雲端 meals.json 同步略過：", err);
+        renderFavUserSelect();
+      } finally {
+        isSyncingFavorites = false;
+        endCloudIo(okFavRead, "雲端同步完成", "雲端同步異常");
+      }
+    }
+
+    function openAddFavUserModal() {
+      const modal = document.getElementById("addFavUserModal");
+      const input = document.getElementById("newFavUserNameInput");
+      if (modal) modal.classList.add("open");
+      if (input) {
+        input.value = "";
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function closeAddFavUserModal() {
+      const modal = document.getElementById("addFavUserModal");
+      const input = document.getElementById("newFavUserNameInput");
+      if (modal) modal.classList.remove("open");
+      if (input) input.value = "";
+      renderFavUserSelect();
+    }
+
+    async function confirmAddFavUser() {
+      const input = document.getElementById("newFavUserNameInput");
+      const cleanName = input ? input.value.trim() : "";
+      if (!cleanName) {
+        showToast("⚠️ 請先輸入人員名稱");
+        if (input) input.focus();
+        return;
+      }
+
+      locallyDeletedUsers.delete(cleanName);
+      favUsersList = saveCachedUsersList([...favUsersList, cleanName]);
+      if (!multiFavUsers[cleanName]) {
+        multiFavUsers[cleanName] = {};
+      }
+      currentFavUserId = cleanName;
+      localStorage.setItem(FAV_USER_KEY, currentFavUserId);
+      setFavUserCookie(currentFavUserId);
+      syncActiveFavoritesMapFromUser(currentFavUserId);
+      persistFavCacheSnapshot();
+      renderFavUserSelect();
+      renderStores();
+      renderRestaurants();
+      closeAddFavUserModal();
+      showToast(`✅ 已新增並切換至「${getMemberDisplayName(cleanName)}」，正在寫入雲端 meals.json...`);
+
+      if (driveCfg && driveCfg.gasUrl) {
+        favSyncQueuePromise = favSyncQueuePromise.then(async () => {
+          beginCloudIo("新增人員讀寫中");
+          let okFlag = true;
+          try {
+            const res = await fetch(driveCfg.gasUrl, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "addUser",
+                user: cleanName,
+                fileName: MEALS_FILE_NAME,
+                folderId: driveCfg.folderId
+              })
+            });
+            const data = await parseJsonOrThrow(res, "寫入新人員至 meals.json");
+            if (data && data.ok !== false) {
+              applyMultiFavoritesPayload(data);
+              renderStores();
+              renderRestaurants();
+            }
+          } catch (err) {
+            okFlag = false;
+            console.warn("寫入新人員至雲端失敗（已保留本地）：", err);
+          } finally {
+            endCloudIo(okFlag, "人員資料讀寫完成", "人員資料讀寫失敗");
+          }
+        });
+      }
+    }
+
+    function getUserFavoriteSlotKeys(uid) {
+      const clean = String(uid || "").trim();
+      if (!clean) return [];
+      const keysSet = new Set();
+      if (clean === currentFavUserId && favoritesMap && typeof favoritesMap === "object") {
+        Object.keys(favoritesMap).forEach(k => {
+          if (favoritesMap[k]) keysSet.add(k);
+        });
+      }
+      const userCloudMap = multiFavUsers && multiFavUsers[clean];
+      if (userCloudMap && typeof userCloudMap === "object") {
+        Object.keys(userCloudMap).forEach(k => {
+          if (userCloudMap[k]) keysSet.add(k);
+        });
+      }
+      return Array.from(keysSet);
+    }
+
+    async function confirmDeleteCustomFavUser() {
+      const targetUser = String(currentFavUserId || "").trim();
+      if (!targetUser || isMealsDirectMember(targetUser)) {
+        showToast("⚠️ meals.json 內建人員無法刪除");
+        return;
+      }
+
+      const activeFavKeys = getUserFavoriteSlotKeys(targetUser);
+      if (activeFavKeys.length > 0) {
+        if (!onlyFavoritesMode) {
+          onlyFavoritesMode = true;
+          updateFavFilterUi();
+          renderStores();
+          renderRestaurants();
+        }
+        const errMsg = `❌ 無法刪除「${targetUser}」：目前還有 ${activeFavKeys.length} 筆最愛項目，已為您開啟「只顯示我的最愛」方便瀏覽與清空。`;
+        showToast(errMsg);
+        window.alert(errMsg);
+        return;
+      }
+
+      const confirmed = window.confirm(`確定要刪除新增人員「${targetUser}」嗎？此動作無法復原。`);
+      if (!confirmed) {
+        return;
+      }
+
+      locallyDeletedUsers.add(targetUser);
+      Object.keys(pendingFavMutations).forEach(k => {
+        if (k.startsWith(targetUser + "::")) delete pendingFavMutations[k];
+      });
+      Object.keys(inFlightFavMutations).forEach(k => {
+        if (k.startsWith(targetUser + "::")) delete inFlightFavMutations[k];
+      });
+
+      favUsersList = favUsersList.filter(u => u !== targetUser);
+      saveCachedUsersList(favUsersList);
+      delete multiFavUsers[targetUser];
+      Object.keys(linkedPhotosMap).forEach(slotKey => {
+        const entry = linkedPhotosMap[slotKey];
+        if (entry && Array.isArray(entry.favorites)) {
+          entry.favorites = entry.favorites.filter(u => u !== targetUser);
+        }
+      });
+      Object.keys(EMBEDDED_PHOTO_MAPPING).forEach(slotKey => {
+        const entry = EMBEDDED_PHOTO_MAPPING[slotKey];
+        if (entry && Array.isArray(entry.favorites)) {
+          entry.favorites = entry.favorites.filter(u => u !== targetUser);
+        }
+      });
+
+      const fallbackUser = favUsersList.find(u => isMealsDirectMember(u)) || favUsersList[0] || "";
+      currentFavUserId = fallbackUser;
+      if (currentFavUserId) {
+        localStorage.setItem(FAV_USER_KEY, currentFavUserId);
+        setFavUserCookie(currentFavUserId);
+      } else {
+        localStorage.removeItem(FAV_USER_KEY);
+        setFavUserCookie("");
+      }
+      syncActiveFavoritesMapFromUser(currentFavUserId);
+      persistFavCacheSnapshot();
+
+      renderFavUserSelect();
+      renderStores();
+      renderRestaurants();
+      showToast(`🗑️ 已刪除人員「${targetUser}」`);
+
+      if (driveCfg && driveCfg.gasUrl) {
+        favSyncQueuePromise = favSyncQueuePromise.then(async () => {
+          beginCloudIo("刪除人員讀寫中");
+          let okFlag = true;
+          try {
+            const res = await fetch(driveCfg.gasUrl, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "deleteUser",
+                user: targetUser,
+                fileName: MEALS_FILE_NAME,
+                folderId: driveCfg.folderId
+              })
+            });
+            const data = await parseJsonOrThrow(res, "從雲端刪除人員");
+            if (data && data.ok !== false) {
+              applyMultiFavoritesPayload(data);
+              renderStores();
+              renderRestaurants();
+            }
+          } catch (err) {
+            okFlag = false;
+            console.warn("雲端刪除人員失敗（已更新本地）：", err);
+          } finally {
+            endCloudIo(okFlag, "人員資料讀寫完成", "人員資料讀寫失敗");
+          }
+        });
+      }
+    }
+
+    function updateFavUserId(newVal) {
+      const clean = String(newVal || "").trim();
+      if (!clean || clean === ADD_USER_OPTION_VALUE) return;
+      currentFavUserId = clean;
+      locallyDeletedUsers.delete(currentFavUserId);
+      localStorage.setItem(FAV_USER_KEY, currentFavUserId);
+      setFavUserCookie(currentFavUserId);
+      favUsersList = saveCachedUsersList([...favUsersList, currentFavUserId]);
+      if (!multiFavUsers[currentFavUserId] || typeof multiFavUsers[currentFavUserId] !== "object") {
+        multiFavUsers[currentFavUserId] = {};
+      }
+      syncActiveFavoritesMapFromUser(currentFavUserId);
+      persistFavCacheSnapshot();
+      renderFavUserSelect();
+      renderStores();
+      renderRestaurants();
+      showToast(`👤 已切換收藏身分為「${getMemberDisplayName(currentFavUserId)}」`);
+    }
+
+    function normalizeSlotFavList(favArr) {
+      if (!Array.isArray(favArr)) return [];
+      const seen = new Set();
+      const out = [];
+      favArr.forEach(u => {
+        const clean = String(u || "").trim();
+        if (clean && !locallyDeletedUsers.has(clean) && !/^旅人_[A-Z0-9]{4}$/i.test(clean) && !seen.has(clean)) {
+          seen.add(clean);
+          out.push(clean);
+        }
+      });
+      return out;
+    }
+
+    function rebuildFavoritesFromPhotoMapping() {
+      const nextMultiFavUsers = {};
+      const nextFavCounts = {};
+
+      favUsersList.forEach(uid => {
+        if (!locallyDeletedUsers.has(uid)) {
+          nextMultiFavUsers[uid] = {};
+        }
+      });
+
+      const allSlots = new Set([
+        ...Object.keys(EMBEDDED_PHOTO_MAPPING || {}),
+        ...Object.keys(linkedPhotosMap || {})
+      ]);
+
+      allSlots.forEach(slotKey => {
+        const entry = (linkedPhotosMap && linkedPhotosMap[slotKey]) || (EMBEDDED_PHOTO_MAPPING && EMBEDDED_PHOTO_MAPPING[slotKey]);
+        const favList = normalizeSlotFavList(entry && entry.favorites);
+        if (favList.length > 0) {
+          nextFavCounts[slotKey] = favList.length;
+        }
+        favList.forEach(uid => {
+          if (!nextMultiFavUsers[uid]) {
+            nextMultiFavUsers[uid] = {};
+          }
+          nextMultiFavUsers[uid][slotKey] = true;
+        });
+      });
+
+      // 套用尚未完成雲端寫入的本地變更（pending + inFlight）
+      const activeOverrides = Object.assign({}, inFlightFavMutations, pendingFavMutations);
+      Object.values(activeOverrides).forEach(mut => {
+        if (!mut || !mut.user || !mut.slotKey || locallyDeletedUsers.has(mut.user)) return;
+        if (!nextMultiFavUsers[mut.user]) nextMultiFavUsers[mut.user] = {};
+        if (mut.isFav) {
+          nextMultiFavUsers[mut.user][mut.slotKey] = true;
+        } else {
+          delete nextMultiFavUsers[mut.user][mut.slotKey];
+        }
+      });
+
+      // 依彙整後的各人員最愛重新計算 counts
+      const recalcCounts = {};
+      Object.keys(nextMultiFavUsers).forEach(uid => {
+        const uMap = nextMultiFavUsers[uid] || {};
+        Object.keys(uMap).forEach(slotKey => {
+          if (uMap[slotKey]) {
+            recalcCounts[slotKey] = (recalcCounts[slotKey] || 0) + 1;
+          }
+        });
+      });
+
+      multiFavUsers = nextMultiFavUsers;
+      multiFavCounts = recalcCounts;
+      syncActiveFavoritesMapFromUser(currentFavUserId);
+      persistFavCacheSnapshot();
+    }
+
+    function applySlotFavoritesToMappingEntry(slotKey, uid, isFav) {
+      const cleanUid = String(uid || "").trim();
+      if (!slotKey || !cleanUid) return;
+      const existing = linkedPhotosMap[slotKey] || EMBEDDED_PHOTO_MAPPING[slotKey] || {
+        slotKey: slotKey,
+        imageUrl: "",
+        driveFileId: "",
+        fileName: "",
+        caption: "",
+        favorites: []
+      };
+      const curList = normalizeSlotFavList(existing.favorites).filter(u => u !== cleanUid);
+      if (isFav) {
+        curList.push(cleanUid);
+      }
+      const updatedEntry = Object.assign({}, existing, {
+        slotKey: slotKey,
+        favorites: curList
+      });
+      linkedPhotosMap[slotKey] = updatedEntry;
+      if (EMBEDDED_PHOTO_MAPPING[slotKey]) {
+        EMBEDDED_PHOTO_MAPPING[slotKey].favorites = curList.slice();
+      }
+      saveLinkedPhotos();
     }
 
     function isFavoriteItem(placeId, rank) {
       return Boolean(favoritesMap[photoKey(placeId, rank)]);
     }
 
+    function enqueueFavoriteCloudSync(userId, slotKey, isFav) {
+      if (!driveCfg || !driveCfg.gasUrl || !userId || !slotKey) return;
+      const opKey = `${userId}::${slotKey}`;
+      pendingFavMutations[opKey] = {
+        user: userId,
+        slotKey: slotKey,
+        isFav: Boolean(isFav)
+      };
+
+      clearTimeout(favSyncFlushTimer);
+      favSyncFlushTimer = setTimeout(() => {
+        const batch = Object.values(pendingFavMutations);
+        Object.keys(pendingFavMutations).forEach(k => {
+          inFlightFavMutations[k] = pendingFavMutations[k];
+          delete pendingFavMutations[k];
+        });
+        if (!batch.length) return;
+
+        favSyncQueuePromise = favSyncQueuePromise.then(async () => {
+          beginCloudIo("最愛資料讀寫中");
+          let batchOk = true;
+          for (const item of batch) {
+            const itemOpKey = `${item.user}::${item.slotKey}`;
+            try {
+              const res = await fetch(driveCfg.gasUrl, {
+                method: "POST",
+                body: JSON.stringify({
+                  action: "setFavorite",
+                  user: item.user,
+                  slotKey: item.slotKey,
+                  isFav: item.isFav,
+                  fileName: MEALS_FILE_NAME,
+                  folderId: driveCfg.folderId
+                })
+              });
+              const data = await parseJsonOrThrow(res, "同步最愛至 meals.json");
+              delete inFlightFavMutations[itemOpKey];
+
+              if (data && data.ok !== false) {
+                let serverUsers = {};
+                if (data.favoritesByUser && typeof data.favoritesByUser === "object" && !Array.isArray(data.favoritesByUser)) {
+                  serverUsers = data.favoritesByUser;
+                } else if (data.users && typeof data.users === "object" && !Array.isArray(data.users)) {
+                  serverUsers = data.users;
+                } else {
+                  serverUsers = multiFavUsers || {};
+                }
+
+                multiFavUsers = preservePendingAndDeletedStateOnServerUsers(serverUsers);
+                syncActiveFavoritesMapFromUser(currentFavUserId);
+                persistFavCacheSnapshot();
+              }
+            } catch (err) {
+              batchOk = false;
+              delete inFlightFavMutations[itemOpKey];
+              console.warn("雲端最愛非同步寫入略過（已保留本地狀態）：", err);
+            }
+          }
+          endCloudIo(batchOk, "最愛讀寫同步完成", "最愛讀寫同步失敗");
+        });
+      }, 120);
+    }
+
     function toggleFavoriteItem(placeId, rank, itemName) {
+      if (!currentFavUserId) {
+        openAddFavUserModal();
+        showToast("⚠️ 請先選擇或新增收藏人員名稱");
+        return;
+      }
+
       const key = photoKey(placeId, rank);
       const nextVal = !favoritesMap[key];
-      if (nextVal) {
-        favoritesMap[key] = true;
-      } else {
-        delete favoritesMap[key];
-      }
-      saveFavorites();
+      const activeUser = currentFavUserId;
+
+      applySlotFavoritesToMappingEntry(key, activeUser, nextVal);
+      rebuildFavoritesFromPhotoMapping();
       updateFavFilterUi();
       renderStores();
       renderRestaurants();
-      showToast(nextVal ? `❤️ 已加入我的最愛：${itemName}` : `🤍 已取消我的最愛：${itemName}`);
+
+      const dispUser = getMemberDisplayName(activeUser);
+      showToast(nextVal ? `❤️ [${dispUser}] 已加入最愛：${itemName}` : `🤍 [${dispUser}] 已取消最愛：${itemName}`);
+
+      enqueueFavoriteCloudSync(activeUser, key, nextVal);
     }
 
     function buildFavoriteBtnHtml(placeId, rank, itemName) {
-      const fav = isFavoriteItem(placeId, rank);
+      const key = photoKey(placeId, rank);
+      const fav = Boolean(favoritesMap[key]);
+      const count = Number(multiFavCounts[key] || (fav ? 1 : 0));
       const safeName = encodeURIComponent(itemName || "");
+      const usersWhoLiked = Object.keys(multiFavUsers || {})
+        .filter(uid => !locallyDeletedUsers.has(uid) && multiFavUsers[uid] && multiFavUsers[uid][key])
+        .map(uid => getMemberDisplayName(uid));
+      const whoTitle = usersWhoLiked.length > 0 ? `（收藏者：${usersWhoLiked.join("、")}）` : "";
       return `
-        <button type="button" class="fav-heart-btn ${fav ? "is-fav" : ""}" title="${fav ? "取消我的最愛" : "加入我的最愛"}" aria-label="${fav ? "取消我的最愛" : "加入我的最愛"}" onclick="event.stopPropagation(); toggleFavoriteItem('${placeId}', ${rank}, decodeURIComponent('${safeName}'));">
-          <svg viewBox="0 0 24 24" fill="${fav ? "currentColor" : "none"}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
+        <span class="fav-heart-wrap">
+          <button type="button" class="fav-heart-btn ${fav ? "is-fav" : ""}" title="${fav ? "取消我的最愛" : "加入我的最愛"}${whoTitle}" aria-label="${fav ? "取消我的最愛" : "加入我的最愛"}" onclick="event.stopPropagation(); toggleFavoriteItem('${placeId}', ${rank}, decodeURIComponent('${safeName}'));">
+            <svg viewBox="0 0 24 24" fill="${fav ? "currentColor" : "none"}"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          ${count > 0 ? `<span class="fav-count-pill" title="共 ${count} 人收藏${whoTitle}">♥ ${count}</span>` : ""}
+        </span>
       `;
     }
 
@@ -1487,7 +2370,856 @@
     const LINK_STORE_KEY = "ncs_2026_drive_linked_photos_v1";
     const CFG_KEY = "ncs_2026_drive_cfg_v3";
 
-    let linkedPhotosMap = loadLinkedPhotos();
+    const EMBEDDED_PHOTO_MAPPING = {
+  "rokkatei__r5": {
+    "slotKey": "rokkatei__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1amSs10sAgwhSkywoehUWmJ3v4K1yrlQN",
+    "driveFileId": "1amSs10sAgwhSkywoehUWmJ3v4K1yrlQN",
+    "fileName": "P0006MXESXF3MVQXF.jpg",
+    "dims": "500×500",
+    "origKB": 51,
+    "compKB": 51,
+    "caption": "霜だたみ（千層酥派夾心）（約 ¥750）"
+  },
+  "rokkatei__r3": {
+    "slotKey": "rokkatei__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1AhkoCcXml1LYPxci0SjyB2ZKywGNAaQk",
+    "driveFileId": "1AhkoCcXml1LYPxci0SjyB2ZKywGNAaQk",
+    "fileName": "P0007MXESXJMHP9YY.jpg",
+    "dims": "447×447",
+    "origKB": 70,
+    "compKB": 70,
+    "caption": "六花のつゆ（Rokka no Tsuyu 酒糖禮盒）（約 ¥1,019）"
+  },
+  "rokkatei__r1": {
+    "slotKey": "rokkatei__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1qIPlc9jIOPc5nnAEKU2DYadOebb0XH9_",
+    "driveFileId": "1qIPlc9jIOPc5nnAEKU2DYadOebb0XH9_",
+    "fileName": "P0009MXESXVGI5K93.jpg",
+    "dims": "427×486",
+    "origKB": 72,
+    "compKB": 72,
+    "caption": "Marusei 蘭姆葡萄奶油夾心餅乾（5入 / 10入）（約 ¥870（5入））"
+  },
+  "rokkatei__r2": {
+    "slotKey": "rokkatei__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1X7utLsl-HBeASigjnTgeh6wnmZDcgbPp",
+    "driveFileId": "1X7utLsl-HBeASigjnTgeh6wnmZDcgbPp",
+    "fileName": "P0010MXESXYX6ISLJ.jpg",
+    "dims": "457×457",
+    "origKB": 42,
+    "compKB": 42,
+    "caption": "草莓巧克力（白巧克力／黑巧克力杯裝）（約 ¥850）"
+  },
+  "rokkatei__r4": {
+    "slotKey": "rokkatei__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1P6767jJuLw7aVeAHHgHci6Hd7lozHkGN",
+    "driveFileId": "1P6767jJuLw7aVeAHHgHci6Hd7lozHkGN",
+    "fileName": "P0011MXESY23DUM7B.jpg",
+    "dims": "300×284",
+    "origKB": 30,
+    "compKB": 29,
+    "caption": "Marusei 焦糖餅乾（Marusei Caramel）（約 ¥650）"
+  },
+  "kitakaro__r1": {
+    "slotKey": "kitakaro__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/16JWZlVWJWtDCPfS4h9vu_nrY-LL1CtJb",
+    "driveFileId": "16JWZlVWJWtDCPfS4h9vu_nrY-LL1CtJb",
+    "fileName": "P0006MXEVDKXX8NXR.jpg",
+    "dims": "551×551",
+    "origKB": 58,
+    "compKB": 58,
+    "caption": "夢不思議泡芙／夢風船（機場限定款／5入盒裝）（約 ¥1,350（5入））"
+  },
+  "kitakaro__r2": {
+    "slotKey": "kitakaro__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1FOCRcXa7PLaQt6OowWRWwaOHkds7mGBN",
+    "driveFileId": "1FOCRcXa7PLaQt6OowWRWwaOHkds7mGBN",
+    "fileName": "P0007MXEVEA969I86.jpg",
+    "dims": "676×571",
+    "origKB": 76,
+    "compKB": 97,
+    "caption": "北海道開拓米菓（帆立貝／增毛甘蝦／枝幸蟹等口味）（約 ¥600 – ¥700）"
+  },
+  "kitakaro__r3": {
+    "slotKey": "kitakaro__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1jPJwgrUU5_w7uYGTStlhMQYGqlWpS9nW",
+    "driveFileId": "1jPJwgrUU5_w7uYGTStlhMQYGqlWpS9nW",
+    "fileName": "P0008MXEVG33HQMCT.jpg",
+    "dims": "520×520",
+    "origKB": 373,
+    "compKB": 65,
+    "caption": "妖精之森 年輪蛋糕（約 ¥1,620）"
+  },
+  "kitakaro__r4": {
+    "slotKey": "kitakaro__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1nnLrQ8loMZAmMk0v9qi5yDQ2-57rEEQa",
+    "driveFileId": "1nnLrQ8loMZAmMk0v9qi5yDQ2-57rEEQa",
+    "fileName": "P0009MXEVGE9F2OWG.jpg",
+    "dims": "686×490",
+    "origKB": 273,
+    "compKB": 51,
+    "caption": "天然水 夕張哈密瓜果凍（約 ¥648（10入））"
+  },
+  "kitakaro__r5": {
+    "slotKey": "kitakaro__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1EQoN8f88NoVAVSO_oQ7tyxHVv-1FXcMl",
+    "driveFileId": "1EQoN8f88NoVAVSO_oQ7tyxHVv-1FXcMl",
+    "fileName": "P0010MXEVIAA8ON6N.jpg",
+    "dims": "400×334",
+    "origKB": 109,
+    "compKB": 49,
+    "caption": "北海道限定 餅乾與烤點心禮盒（約 ¥1,200 – ¥1,800）"
+  },
+  "letao__r1": {
+    "slotKey": "letao__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1LdmMZBky1UlfEzMlqWi6O93gjnanBtTk",
+    "driveFileId": "1LdmMZBky1UlfEzMlqWi6O93gjnanBtTk",
+    "fileName": "P0011MXEVJJJ00Y8F.jpg",
+    "dims": "1280×1107",
+    "origKB": 1925,
+    "compKB": 157,
+    "caption": "Double Fromage 雙層起司蛋糕（約 ¥2,376）"
+  },
+  "letao__r2": {
+    "slotKey": "letao__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1sxmoQdXOUFU7I37l9aUOjFrMugL5NhwL",
+    "driveFileId": "1sxmoQdXOUFU7I37l9aUOjFrMugL5NhwL",
+    "fileName": "P0012MXEVKEP0UXAT.jpg",
+    "dims": "447×447",
+    "origKB": 22,
+    "compKB": 37,
+    "caption": "Niagara ナイアガラ 白葡萄巧克力（約 ¥1,188）"
+  },
+  "letao__r3": {
+    "slotKey": "letao__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/18RymB2SmID6oeZV5HN3HOad1gt_Zpf5p",
+    "driveFileId": "18RymB2SmID6oeZV5HN3HOad1gt_Zpf5p",
+    "fileName": "P0013MXEVKT65XXVR.jpg",
+    "dims": "1000×666",
+    "origKB": 42,
+    "compKB": 62,
+    "caption": "Royal Montagne 皇家蒙塔尼巧克力／布朗尼（約 ¥1,080）"
+  },
+  "letao__r4": {
+    "slotKey": "letao__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1hgbWgW4BzANI9_g9ayolOFmPcMD4ORNy",
+    "driveFileId": "1hgbWgW4BzANI9_g9ayolOFmPcMD4ORNy",
+    "fileName": "P0014MXEVLCNWFEP2.jpg",
+    "dims": "500×499",
+    "origKB": 435,
+    "compKB": 74,
+    "caption": "小樽色內通 起司夾心餅乾（9入 / 18入）（約 ¥1,080（9入））"
+  },
+  "letao__r5": {
+    "slotKey": "letao__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1qxTTHpS0XJAWgspwlXbhnjgzgwoScwvu",
+    "driveFileId": "1qxTTHpS0XJAWgspwlXbhnjgzgwoScwvu",
+    "fileName": "P0015MXEVNDOV874K.jpg",
+    "dims": "600×450",
+    "origKB": 273,
+    "compKB": 56,
+    "caption": "乳酪蛋糕冰淇淋聖代／現切起司蛋糕（約 ¥650 – ¥900）"
+  },
+  "sapporo-nougakko__r1": {
+    "slotKey": "sapporo-nougakko__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1ifeNu_6mNe4-p1gWSb7rnVi4Ga7DqzUa",
+    "driveFileId": "1ifeNu_6mNe4-p1gWSb7rnVi4Ga7DqzUa",
+    "fileName": "P0016MXEVO2WHQK3N.jpg",
+    "dims": "700×427",
+    "origKB": 481,
+    "compKB": 121,
+    "caption": "北海道牛奶餅乾（12入 / 24入）（約 ¥675（12入））"
+  },
+  "sapporo-nougakko__r2": {
+    "slotKey": "sapporo-nougakko__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1jVOEnRVbonKHw7Djg3d7CFADS15jHUJ_",
+    "driveFileId": "1jVOEnRVbonKHw7Djg3d7CFADS15jHUJ_",
+    "fileName": "P0017MXEVOE8E1WIF.jpg",
+    "dims": "580×375",
+    "origKB": 34,
+    "compKB": 58,
+    "caption": "現烤酪農起司蛋糕／起司塔（約 ¥1,480）"
+  },
+  "sapporo-nougakko__r3": {
+    "slotKey": "sapporo-nougakko__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1_qfJBI011Aggu33luP3oXp3m17727Vab",
+    "driveFileId": "1_qfJBI011Aggu33luP3oXp3m17727Vab",
+    "fileName": "P0018MXEVOVJFJHBP.jpg",
+    "dims": "447×447",
+    "origKB": 40,
+    "compKB": 68,
+    "caption": "現烤北海道蘋果派（約 ¥540）"
+  },
+  "sapporo-nougakko__r4": {
+    "slotKey": "sapporo-nougakko__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/10HXuCAL28fcHirPIhwF9XA_wY--UxDMc",
+    "driveFileId": "10HXuCAL28fcHirPIhwF9XA_wY--UxDMc",
+    "fileName": "P0019MXEVP8PGHDJU.jpg",
+    "dims": "700×700",
+    "origKB": 114,
+    "compKB": 149,
+    "caption": "3種起司烤餅乾（8片入）（約 ¥799）"
+  },
+  "sapporo-nougakko__r5": {
+    "slotKey": "sapporo-nougakko__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1dWg9AWwOBxxlPzg73cnNjzjUMrgeutRH",
+    "driveFileId": "1dWg9AWwOBxxlPzg73cnNjzjUMrgeutRH",
+    "fileName": "P0020MXEVPWEUAFW2.jpg",
+    "dims": "478×641",
+    "origKB": 27,
+    "compKB": 49,
+    "caption": "酪農牛奶霜淇淋（約 ¥572）"
+  },
+  "calbee__r4": {
+    "slotKey": "calbee__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1i-5DthUrhxXASSOHR1UiNtX1I7PFnPOn",
+    "driveFileId": "1i-5DthUrhxXASSOHR1UiNtX1I7PFnPOn",
+    "fileName": "P0007MXFI50P9W2EC.jpg",
+    "dims": "1280×1242",
+    "origKB": 2494,
+    "compKB": 289,
+    "caption": "現炸北海道奶油薯條／洋芋片（約 ¥450 – ¥600）"
+  },
+  "calbee__r2": {
+    "slotKey": "calbee__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1ZiWIdiABzfafal2QZG-sMQ0sqbdIwqXq",
+    "driveFileId": "1ZiWIdiABzfafal2QZG-sMQ0sqbdIwqXq",
+    "fileName": "P0009MXFI6HET0NWD.jpg",
+    "dims": "1003×1280",
+    "origKB": 3769,
+    "compKB": 280,
+    "caption": "帆立貝醬油口味 現炸洋芋片（約 ¥450 – ¥600）"
+  },
+  "calbee__r5": {
+    "slotKey": "calbee__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/13drr2QheK-pcry83YzIZRK4jVSda_-ML",
+    "driveFileId": "13drr2QheK-pcry83YzIZRK4jVSda_-ML",
+    "fileName": "P0012MXFI96GRVG9I.jpg",
+    "dims": "1000×600",
+    "origKB": 793,
+    "compKB": 104,
+    "caption": "洋蔥脆薯餅／起司洋芋片（約 ¥712）"
+  },
+  "calbee__r1": {
+    "slotKey": "calbee__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1_etMIoUQ1Ke-6h0a7gJPh5eOyKhfbZJL",
+    "driveFileId": "1_etMIoUQ1Ke-6h0a7gJPh5eOyKhfbZJL",
+    "fileName": "P0013MXFI9I4ZELMJ.jpg",
+    "dims": "640×640",
+    "origKB": 551,
+    "compKB": 119,
+    "caption": "薯條三兄弟（10袋入）（約 ¥1,211）"
+  },
+  "calbee__r3": {
+    "slotKey": "calbee__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1dCCdpPPfQDgfOwW-kZs0msNLe3Vlusuv",
+    "driveFileId": "1dCCdpPPfQDgfOwW-kZs0msNLe3Vlusuv",
+    "fileName": "P0014MXFI9T0X63NM.jpg",
+    "dims": "500×390",
+    "origKB": 210,
+    "compKB": 47,
+    "caption": "薯塊三姐妹（6袋入）（約 ¥1,123）"
+  },
+  "ishiya__r1": {
+    "slotKey": "ishiya__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1ADMOkDjlNL7xXDLf_j_7wrhrd8qdSVqP",
+    "driveFileId": "1ADMOkDjlNL7xXDLf_j_7wrhrd8qdSVqP",
+    "fileName": "P0015MXFIBQ4O4VFF.jpg",
+    "dims": "1280×854",
+    "origKB": 2873,
+    "compKB": 236,
+    "caption": "北海道7 空港限定 戀人精選組（18入）（約 ¥2,000）"
+  },
+  "ishiya__r2": {
+    "slotKey": "ishiya__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1hoxM1aKIRm_wA7UQuLdPPERFtbmDWU_I",
+    "driveFileId": "1hoxM1aKIRm_wA7UQuLdPPERFtbmDWU_I",
+    "fileName": "P0016MXFICC11WE4B.jpg",
+    "dims": "1280×1268",
+    "origKB": 13090,
+    "compKB": 219,
+    "caption": "白色戀人 白巧克力夾心餅乾（12入 / 24入 / 36入）（約 ¥1,166 起）"
+  },
+  "ishiya__r3": {
+    "slotKey": "ishiya__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1hSKhT5O0t96Og1MAkkXPl3e6uTq2eZGI",
+    "driveFileId": "1hSKhT5O0t96Og1MAkkXPl3e6uTq2eZGI",
+    "fileName": "P0017MXFIDGAKIYYH.jpg",
+    "dims": "447×447",
+    "origKB": 366,
+    "compKB": 52,
+    "caption": "白色戀人 黑巧克力夾心餅乾（18入）（約 ¥1,749 起）"
+  },
+  "ishiya__r4": {
+    "slotKey": "ishiya__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1JChdlGJw2SHYfGSkWOGu_U_-3di_ANBZ",
+    "driveFileId": "1JChdlGJw2SHYfGSkWOGu_U_-3di_ANBZ",
+    "fileName": "P0018MXFIE5SM7CT7.jpg",
+    "dims": "1023×1023",
+    "origKB": 1482,
+    "compKB": 179,
+    "caption": "美冬（Mi-Fu）千層酥禮盒（6入 / 12入）（約 ¥1,100 起）"
+  },
+  "ishiya__r5": {
+    "slotKey": "ishiya__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1aHf8NgBs81OhFTS8ckn92-LXvP-2nNQv",
+    "driveFileId": "1aHf8NgBs81OhFTS8ckn92-LXvP-2nNQv",
+    "fileName": "P0019MXFIHUCEHT3L.jpg",
+    "dims": "686×490",
+    "origKB": 410,
+    "compKB": 42,
+    "caption": "TSUMUGI 紡 蛋糕／北海道限定烘焙點心（約 ¥1,500 起）"
+  },
+  "royce__r1": {
+    "slotKey": "royce__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1mT1QWdjPGHtQRaR6PX5vEhAwTjcwmwrW",
+    "driveFileId": "1mT1QWdjPGHtQRaR6PX5vEhAwTjcwmwrW",
+    "fileName": "P0003MXFJ50A4D4JQ.jpg",
+    "dims": "727×727",
+    "origKB": 687,
+    "compKB": 106,
+    "caption": "ROYCE' 巧克力洋芋片（Mild Bitter / Original）（約 ¥1,100（190g））"
+  },
+  "royce__r2": {
+    "slotKey": "royce__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1UZgl8A-94jLZjSm0_y5FXRPlC3tdq7k1",
+    "driveFileId": "1UZgl8A-94jLZjSm0_y5FXRPlC3tdq7k1",
+    "fileName": "P0004MXFJ5VQF2QN3.jpg",
+    "dims": "1024×1024",
+    "origKB": 1913,
+    "compKB": 270,
+    "caption": "ROYCE' 生巧克力（Au Lait 牛奶 / 抹茶 / 香檳等）（約 ¥864 – ¥1,296）"
+  },
+  "royce__r3": {
+    "slotKey": "royce__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1UhRqbVkGGHRSj_S8T6Dd7zC3ZZeu3LhE",
+    "driveFileId": "1UhRqbVkGGHRSj_S8T6Dd7zC3ZZeu3LhE",
+    "fileName": "P0005MXFJ77I1H0IP.jpg",
+    "dims": "800×800",
+    "origKB": 1285,
+    "compKB": 197,
+    "caption": "ROYCE' 棒狀餅乾（抹茶／椰子／巧克力）（約 ¥975）"
+  },
+  "royce__r4": {
+    "slotKey": "royce__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1a2jRAAOWHPJHAYLie4rb6UGIj1qhcS_K",
+    "driveFileId": "1a2jRAAOWHPJHAYLie4rb6UGIj1qhcS_K",
+    "fileName": "P0006MXFJ9GVDHMXX.jpg",
+    "dims": "800×800",
+    "origKB": 1340,
+    "compKB": 158,
+    "caption": "Pure Chocolate 純巧克力禮盒（20入 / 40入）（約 ¥1,000 – ¥2,000）"
+  },
+  "royce__r5": {
+    "slotKey": "royce__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/147bxBBUyp1lQ22gNjRs3WNLduprQ8k0l",
+    "driveFileId": "147bxBBUyp1lQ22gNjRs3WNLduprQ8k0l",
+    "fileName": "P0007MXFJA72ZUX8U.jpg",
+    "dims": "1250×693",
+    "origKB": 1950,
+    "compKB": 294,
+    "caption": "ROYCE' 機場／限定款巧克力點心（約 ¥900 – ¥1,600）"
+  },
+  "snows__r1": {
+    "slotKey": "snows__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/13ncj51KlbCxAn3q5X9DLrYoT-wiU9jSF",
+    "driveFileId": "13ncj51KlbCxAn3q5X9DLrYoT-wiU9jSF",
+    "fileName": "P0020MXFJO5A1SYG6.jpg",
+    "dims": "387×516",
+    "origKB": 336,
+    "compKB": 48,
+    "caption": "SNOWSAND 生巧克力夾心餅乾（機場包裝 8入）（約 ¥1,563）"
+  },
+  "snows__r2": {
+    "slotKey": "snows__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1UL0Y8AlQNYJC2cEKwMhg0YLACQnVFSEN",
+    "driveFileId": "1UL0Y8AlQNYJC2cEKwMhg0YLACQnVFSEN",
+    "fileName": "P0022MXFJRUNQZCGE.jpg",
+    "dims": "387×516",
+    "origKB": 356,
+    "compKB": 46,
+    "caption": "SNOWBALL 松露生巧克力（約 ¥1,350）"
+  },
+  "snows__r3": {
+    "slotKey": "snows__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1Et-KR0Dg0UT8-KqBBeQAc6BKyHKCzDy-",
+    "driveFileId": "1Et-KR0Dg0UT8-KqBBeQAc6BKyHKCzDy-",
+    "fileName": "P0023MXFJUG2LB598.jpg",
+    "dims": "1280×960",
+    "origKB": 1767,
+    "compKB": 138,
+    "caption": "森ノ木 酥脆可可餅乾點心（約 ¥1,080）"
+  },
+  "snows__r4": {
+    "slotKey": "snows__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1PFM5qncZlHHpPyt9dnaEIljGiwbSXIDA",
+    "driveFileId": "1PFM5qncZlHHpPyt9dnaEIljGiwbSXIDA",
+    "fileName": "P0024MXFJUZAYTD42.jpg",
+    "dims": "1280×960",
+    "origKB": 2893,
+    "compKB": 210,
+    "caption": "SNOWS 季節限定禮盒（約 ¥1,600 – ¥2,200）"
+  },
+  "hori__r1": {
+    "slotKey": "hori__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1G53ofWB5pUP509o1c0fLU36ZWZHuCTN7",
+    "driveFileId": "1G53ofWB5pUP509o1c0fLU36ZWZHuCTN7",
+    "fileName": "P0025MXFJYI12J7VV.jpg",
+    "dims": "780×780",
+    "origKB": 1082,
+    "compKB": 123,
+    "caption": "夕張哈密瓜果凍（12入 / 20入）（約 ¥648（12入））"
+  },
+  "hori__r3": {
+    "slotKey": "hori__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/14i-YjYZ9mVDagYCG0PBB3y9M2JCJEhGE",
+    "driveFileId": "14i-YjYZ9mVDagYCG0PBB3y9M2JCJEhGE",
+    "fileName": "P0031MXFK68GSRCC6.jpg",
+    "dims": "600×600",
+    "origKB": 544,
+    "compKB": 87,
+    "caption": "夕張哈密瓜巧克力米果棒（約 ¥600）"
+  },
+  "hori__r4": {
+    "slotKey": "hori__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1qEAFx3A1PwlCYEnyNs602gZJ8A5Kzj7-",
+    "driveFileId": "1qEAFx3A1PwlCYEnyNs602gZJ8A5Kzj7-",
+    "fileName": "P0032MXFK6ZDDPKFA.jpg",
+    "dims": "600×600",
+    "origKB": 647,
+    "compKB": 86,
+    "caption": "北海道玉米巧克力 原味（約 ¥540）"
+  },
+  "hori__r2": {
+    "slotKey": "hori__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1LIGTflfraPjX3yg6D-fjR7X7XerGQHaW",
+    "driveFileId": "1LIGTflfraPjX3yg6D-fjR7X7XerGQHaW",
+    "fileName": "P0030MXFK5HKAZDR3.jpg",
+    "dims": "600×600",
+    "origKB": 653,
+    "compKB": 91,
+    "caption": "玉米巧克力 夕張哈密瓜口味（10入）（約 ¥540）"
+  },
+  "morimoto__r1": {
+    "slotKey": "morimoto__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1SfZp6DTI__IPbfgBkWeWtMrJRJjtA5wK",
+    "driveFileId": "1SfZp6DTI__IPbfgBkWeWtMrJRJjtA5wK",
+    "fileName": "P0033MXFKDDWXB1MO.jpg",
+    "dims": "453×453",
+    "origKB": 385,
+    "compKB": 62,
+    "caption": "哈斯卡普藍靛果寶石（4入 / 6入 / 9入）（約 ¥1,280（4入））"
+  },
+  "morimoto__r2": {
+    "slotKey": "morimoto__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1y5VxytduCXJKYFLEFf6LkgXlLtpCx2CM",
+    "driveFileId": "1y5VxytduCXJKYFLEFf6LkgXlLtpCx2CM",
+    "fileName": "P0034MXFKDUOBG3JZ.jpg",
+    "dims": "500×500",
+    "origKB": 457,
+    "compKB": 72,
+    "caption": "北の散歩道 藍靛果夾心餅乾（8入）（約 ¥1,180）"
+  },
+  "morimoto__r3": {
+    "slotKey": "morimoto__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1UvinmUjnHp15MV_XJGs6dbHPQeBEwWFf",
+    "driveFileId": "1UvinmUjnHp15MV_XJGs6dbHPQeBEwWFf",
+    "fileName": "P0035MXFKFIUUUSYP.jpg",
+    "dims": "789×789",
+    "origKB": 1128,
+    "compKB": 137,
+    "caption": "藍靛果巧克力系列（約 ¥750 – ¥1,200）"
+  },
+  "morimoto__r5": {
+    "slotKey": "morimoto__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1R6_TDNwF0_2l-alIrr3Uecfkt2-G5cu6",
+    "driveFileId": "1R6_TDNwF0_2l-alIrr3Uecfkt2-G5cu6",
+    "fileName": "P0036MXFKJBJYIZNW.jpg",
+    "dims": "1280×927",
+    "origKB": 2709,
+    "compKB": 384,
+    "caption": "千歲限定點心禮盒（約 ¥1,200 – ¥2,000）"
+  },
+  "biei-senka__r1": {
+    "slotKey": "biei-senka__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/161qkYNvi1ikCnuP6OwSary21A-S_GIn5",
+    "driveFileId": "161qkYNvi1ikCnuP6OwSary21A-S_GIn5",
+    "fileName": "P0038MXFKLOA052WU.jpg",
+    "dims": "640×426",
+    "origKB": 510,
+    "compKB": 52,
+    "caption": "美瑛玉米麵包（1盒 5入）（約 ¥1,200 – ¥1,500）"
+  },
+  "biei-senka__r2": {
+    "slotKey": "biei-senka__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1x4Oe-npgbHkciXm3Ztb-6Y1rSekoK_o0",
+    "driveFileId": "1x4Oe-npgbHkciXm3Ztb-6Y1rSekoK_o0",
+    "fileName": "P0039MXFKMI0IWXBR.jpg",
+    "dims": "389×284",
+    "origKB": 171,
+    "compKB": 23,
+    "caption": "美瑛豆麵包（1盒 5入）（約 ¥1,200 – ¥1,500）"
+  },
+  "biei-senka__r3": {
+    "slotKey": "biei-senka__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1BrBtQbuWZvecDJVQSGLrWO6Skt4BZBiW",
+    "driveFileId": "1BrBtQbuWZvecDJVQSGLrWO6Skt4BZBiW",
+    "fileName": "P0040MXFKP9BGI5EP.jpg",
+    "dims": "998×1280",
+    "origKB": 4657,
+    "compKB": 503,
+    "caption": "美瑛選果 玉米／蔬菜餅乾零食（約 ¥650 – ¥900）"
+  },
+  "wakasaimo-senshu__r1": {
+    "slotKey": "wakasaimo-senshu__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1qpUphm-rUTlcGMuMhsb9SmTK1qsoCGM8",
+    "driveFileId": "1qpUphm-rUTlcGMuMhsb9SmTK1qsoCGM8",
+    "fileName": "P0041MXFL28VTFT70.jpg",
+    "dims": "800×800",
+    "origKB": 579,
+    "compKB": 70,
+    "caption": "若狹芋（Wakasaimo 6袋入 / 9袋入）（約 ¥940（6袋入））"
+  },
+  "wakasaimo-senshu__r2": {
+    "slotKey": "wakasaimo-senshu__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/16gLrpqxWHCeO5Lvci_M7h2nOob5yyAx_",
+    "driveFileId": "16gLrpqxWHCeO5Lvci_M7h2nOob5yyAx_",
+    "fileName": "P0042MXFL2UVPFPM6.jpg",
+    "dims": "650×650",
+    "origKB": 880,
+    "compKB": 130,
+    "caption": "札幌烤玉米米菓 Oh! 焼とうきび（約 ¥930（6袋入））"
+  },
+  "wakasaimo-senshu__r3": {
+    "slotKey": "wakasaimo-senshu__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1qb3se55N7iHCPhq66nWpEwKZPDY_Ajix",
+    "driveFileId": "1qb3se55N7iHCPhq66nWpEwKZPDY_Ajix",
+    "fileName": "P0043MXFL3BYXVBR4.jpg",
+    "dims": "1024×1024",
+    "origKB": 2155,
+    "compKB": 224,
+    "caption": "HOGAJA 北海道煎餅（12入）（約 ¥1,400）"
+  },
+  "wakasaimo-senshu__r4": {
+    "slotKey": "wakasaimo-senshu__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1PqDE5LXpdT1aMkZtx9_3nZRfLynKVEP6",
+    "driveFileId": "1PqDE5LXpdT1aMkZtx9_3nZRfLynKVEP6",
+    "fileName": "P0044MXFL7U2JXALU.jpg",
+    "dims": "800×607",
+    "origKB": 959,
+    "compKB": 188,
+    "caption": "生牛奶糖（原味／哈密瓜）（約 ¥800 – ¥900）"
+  },
+  "rest-ichigen__r1": {
+    "slotKey": "rest-ichigen__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1BAgdN3CUke3oeTycu5Zwj0N8oG3AWK3S",
+    "driveFileId": "1BAgdN3CUke3oeTycu5Zwj0N8oG3AWK3S",
+    "fileName": "P0045MXFLAM7PEFRZ.jpg",
+    "dims": "1112×791",
+    "origKB": 1378,
+    "compKB": 190,
+    "caption": "濃厚蝦湯拉麵（味噌／鹽味／醬油）（約 ¥1,050 – ¥1,250）"
+  },
+  "rest-ichigen__r2": {
+    "slotKey": "rest-ichigen__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1_iyPopcL63MqEbFz36teBJ4xeFj9a99Q",
+    "driveFileId": "1_iyPopcL63MqEbFz36teBJ4xeFj9a99Q",
+    "fileName": "P0046MXFLBG76642B.jpg",
+    "dims": "1280×905",
+    "origKB": 3046,
+    "compKB": 393,
+    "caption": "蝦味煎餃（約 ¥550 – ¥650）"
+  },
+  "rest-ichigen__r3": {
+    "slotKey": "rest-ichigen__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1EAB1xz0Aahgc3C5m5VAFuFwLoen_MESS",
+    "driveFileId": "1EAB1xz0Aahgc3C5m5VAFuFwLoen_MESS",
+    "fileName": "P0047MXFLCA60Q978.jpg",
+    "dims": "1280×1279",
+    "origKB": 2873,
+    "compKB": 311,
+    "caption": "蝦味飯糰（おにぎり）（約 ¥280 – ¥350）"
+  },
+  "rest-keyaki__r1": {
+    "slotKey": "rest-keyaki__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1Ovlw7Lm70nzYZjo96ERLyHMUzlyaJGBq",
+    "driveFileId": "1Ovlw7Lm70nzYZjo96ERLyHMUzlyaJGBq",
+    "fileName": "P0021MXG7E2D65F6X.jpg",
+    "dims": "480×640",
+    "origKB": 38,
+    "compKB": 74,
+    "caption": "新千歲機場限定 鱈場蟹拉麵（約 ¥1,700）"
+  },
+  "rest-keyaki__r2": {
+    "slotKey": "rest-keyaki__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1b3LK1vJqGsSEPRYECcx8UefBUwHxxUyL",
+    "driveFileId": "1b3LK1vJqGsSEPRYECcx8UefBUwHxxUyL",
+    "fileName": "P0022MXG7EXR1AJ9J.jpg",
+    "dims": "1280×960",
+    "origKB": 303,
+    "compKB": 271,
+    "caption": "奶油玉米味噌拉麵（約 ¥1,100）"
+  },
+  "rest-keyaki__r3": {
+    "slotKey": "rest-keyaki__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1eZu6ug1CncqKEupY9q1yGsrXURRgR2lM",
+    "driveFileId": "1eZu6ug1CncqKEupY9q1yGsrXURRgR2lM",
+    "fileName": "P0023MXG7F82PBRCG.jpg",
+    "dims": "1280×960",
+    "origKB": 2359,
+    "compKB": 226,
+    "caption": "特製味噌拉麵（約 ¥1,200 – ¥1,450）"
+  },
+  "rest-matsuo__r1": {
+    "slotKey": "rest-matsuo__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1klQCBcZcX2dTYRPukAk7SVDsetlt01xn",
+    "driveFileId": "1klQCBcZcX2dTYRPukAk7SVDsetlt01xn",
+    "fileName": "P0026MXG7TI5HNC1O.jpg",
+    "dims": "547×365",
+    "origKB": 42,
+    "compKB": 72,
+    "caption": "羊肋排成吉思汗套餐（約 ¥2,200 – ¥2,800）"
+  },
+  "rest-matsuo__r2": {
+    "slotKey": "rest-matsuo__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/11cDRdYPu5NPAA2QJBHN4V-VsEpRLSksM",
+    "driveFileId": "11cDRdYPu5NPAA2QJBHN4V-VsEpRLSksM",
+    "fileName": "P0025MXG7OD8GNCWA.jpg",
+    "dims": "740×450",
+    "origKB": 370,
+    "compKB": 138,
+    "caption": "特上成吉思汗套餐（約 ¥1,680 – ¥2,100）"
+  },
+  "rest-garaku__r1": {
+    "slotKey": "rest-garaku__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1u-SM1MlwHvp9hvbBsjHa-lqH_LSWhnik",
+    "driveFileId": "1u-SM1MlwHvp9hvbBsjHa-lqH_LSWhnik",
+    "fileName": "P0027MXG7U5GVYFXC.jpg",
+    "dims": "640×543",
+    "origKB": 570,
+    "compKB": 123,
+    "caption": "雞腿蔬菜湯咖哩（約 ¥1,900 – ¥2,200）"
+  },
+  "rest-garaku__r2": {
+    "slotKey": "rest-garaku__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1Vhyi4BpndmIKcf450LIxvpN2pSKwNhgq",
+    "driveFileId": "1Vhyi4BpndmIKcf450LIxvpN2pSKwNhgq",
+    "fileName": "P0028MXG7VJ3ZU1L2.jpg",
+    "dims": "728×409",
+    "origKB": 232,
+    "compKB": 127,
+    "caption": "新千歲機場限定 和牛牛排蔬菜湯咖哩（約 ¥2,300 – ¥2,600）"
+  },
+  "rest-garaku__r3": {
+    "slotKey": "rest-garaku__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1Vwy2RfUi-LwOXDmzz2zyKTDvKNWTAViA",
+    "driveFileId": "1Vwy2RfUi-LwOXDmzz2zyKTDvKNWTAViA",
+    "fileName": "P0029MXG7ZAM7EPK9.jpg",
+    "dims": "446×448",
+    "origKB": 19,
+    "compKB": 32,
+    "caption": "拉昔（Lassi）／冰飲解辣飲品（約 ¥450 – ¥650）"
+  },
+  "rest-fukutei__r1": {
+    "slotKey": "rest-fukutei__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1kkux-0eXWLpe9gkaZqCf0VY3H9wQ5pd_",
+    "driveFileId": "1kkux-0eXWLpe9gkaZqCf0VY3H9wQ5pd_",
+    "fileName": "P0030MXG7ZT6K79M0.jpg",
+    "dims": "600×400",
+    "origKB": 38,
+    "compKB": 61,
+    "caption": "海膽・鮭魚卵・鱈場蟹釜飯（約 ¥2,800 – ¥3,600）"
+  },
+  "rest-fukutei__r2": {
+    "slotKey": "rest-fukutei__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1HkcdKE2xSBYRZEOnWu3LSLpoyqUAe7zR",
+    "driveFileId": "1HkcdKE2xSBYRZEOnWu3LSLpoyqUAe7zR",
+    "fileName": "P0031MXG80QGKYUHH.jpg",
+    "dims": "800×600",
+    "origKB": 327,
+    "compKB": 233,
+    "caption": "鮭魚卵・蟹肉釜飯（約 ¥2,200 – ¥2,800）"
+  },
+  "rest-fukutei__r3": {
+    "slotKey": "rest-fukutei__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/18LR47MnS0Rt85TkmSiR6zUzoDyHvsj4C",
+    "driveFileId": "18LR47MnS0Rt85TkmSiR6zUzoDyHvsj4C",
+    "fileName": "P0032MXG82OBMD157.jpg",
+    "dims": "547×365",
+    "origKB": 27,
+    "compKB": 46,
+    "caption": "北海道在地飲品／味噌湯組合（約 ¥400 – ¥700）"
+  },
+  "rest-hanabusa__r1": {
+    "slotKey": "rest-hanabusa__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1zt0OeBebOyUnkwktCm-J8ibpMHS6ONg2",
+    "driveFileId": "1zt0OeBebOyUnkwktCm-J8ibpMHS6ONg2",
+    "fileName": "P0033MXG837XUIED2.jpg",
+    "dims": "728×409",
+    "origKB": 137,
+    "compKB": 73,
+    "caption": "特上壽司盤（9貫精選＋味噌湯）（約 ¥3,200）"
+  },
+  "rest-hanabusa__r2": {
+    "slotKey": "rest-hanabusa__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1jaqFee7vcLZahb-677GXAqOl3n6KkI8G",
+    "driveFileId": "1jaqFee7vcLZahb-677GXAqOl3n6KkI8G",
+    "fileName": "P0034MXG841MQ1KG7.jpg",
+    "dims": "640×480",
+    "origKB": 67,
+    "compKB": 68,
+    "caption": "鮭魚鮪魚海鮮丼（約 ¥2,080）"
+  },
+  "rest-hanabusa__r3": {
+    "slotKey": "rest-hanabusa__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/13_P__zP7Gn2EUw_TupNG-TLQoLM1UQcf",
+    "driveFileId": "13_P__zP7Gn2EUw_TupNG-TLQoLM1UQcf",
+    "fileName": "P0035MXG8788DHP5P.jpg",
+    "dims": "243×174",
+    "origKB": 23,
+    "compKB": 23,
+    "caption": "炙燒海鮮／茶碗蒸或飲品（約 ¥450 – ¥900）"
+  },
+  "rest-donburi__r1": {
+    "slotKey": "rest-donburi__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1wcxSE0KVPV07DXR3D34V0hn9WHW1ehhG",
+    "driveFileId": "1wcxSE0KVPV07DXR3D34V0hn9WHW1ehhG",
+    "fileName": "P0038MXG8DB1MLJJR.jpg",
+    "dims": "387×516",
+    "origKB": 37,
+    "compKB": 63,
+    "caption": "丸鮮丼（約 ¥3,480）"
+  },
+  "rest-donburi__r2": {
+    "slotKey": "rest-donburi__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1zqM5bV9NTGg6sHjZdsnKyA7L7nnLOYDB",
+    "driveFileId": "1zqM5bV9NTGg6sHjZdsnKyA7L7nnLOYDB",
+    "fileName": "P0037MXG8A5WQD5ZH.jpg",
+    "dims": "243×304",
+    "origKB": 40,
+    "compKB": 42,
+    "caption": "北之豪華丼（約 ¥3,280）"
+  },
+  "rest-yukkiakari__r3": {
+    "slotKey": "rest-yukkiakari__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1_z6gMdpa7rG7YtznIsCe63k0kkbwaTr7",
+    "driveFileId": "1_z6gMdpa7rG7YtznIsCe63k0kkbwaTr7",
+    "fileName": "P0039MXG8E9W9HHJ7.jpg",
+    "dims": "640×480",
+    "origKB": 88,
+    "compKB": 102,
+    "caption": "味噌奶油玉米拉麵／飲品（約 ¥1,050 – ¥1,300）"
+  },
+  "rest-yukkiakari__r2": {
+    "slotKey": "rest-yukkiakari__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1KNNQ-dkZn-4Um8jefu70dmZ3jDDJbR1u",
+    "driveFileId": "1KNNQ-dkZn-4Um8jefu70dmZ3jDDJbR1u",
+    "fileName": "P0040MXG8F6ZL88A4.jpg",
+    "dims": "320×320",
+    "origKB": 35,
+    "compKB": 41,
+    "caption": "細絲味噌拉麵（約 ¥918）"
+  },
+  "rest-yukkiakari__r1": {
+    "slotKey": "rest-yukkiakari__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1Pnuqx_B2TzcAsA0tkPuz-4F40KIH2TTx",
+    "driveFileId": "1Pnuqx_B2TzcAsA0tkPuz-4F40KIH2TTx",
+    "fileName": "P0042MXG8IMO5WJXY.jpg",
+    "dims": "243×203",
+    "origKB": 25,
+    "compKB": 26,
+    "caption": "【新千歲機場限定】味噌沾麵（約 ¥1,007）"
+  },
+  "tax__r1": {
+    "slotKey": "tax__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1zRUxIofzdi0_vVz81Q78HjItVheLJn4J",
+    "driveFileId": "1zRUxIofzdi0_vVz81Q78HjItVheLJn4J",
+    "fileName": "Tax01.JPEG",
+    "caption": "01/08 日本退稅新制（2026/11/1 起先付含稅、離境海關確認後退款）"
+  },
+  "tax__r2": {
+    "slotKey": "tax__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1jzG4k8HnNY0t1KwSLK8gRxW84ijcbMM1",
+    "driveFileId": "1jzG4k8HnNY0t1KwSLK8gRxW84ijcbMM1",
+    "fileName": "Tax02.JPG",
+    "caption": "02/08 日本購物結帳退稅 5 件事（滿 ¥5,000 未稅、出示護照、確認退款方式）"
+  },
+  "tax__r3": {
+    "slotKey": "tax__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1PiHlaIrfkEKs3RiRZMW2cXHpUE-PyjWx",
+    "driveFileId": "1PiHlaIrfkEKs3RiRZMW2cXHpUE-PyjWx",
+    "fileName": "Tax03.JPG",
+    "caption": "03/08 退稅公司登錄說明（退卡／電子支付需掃 QR code 登錄，領現金多數掃護照即可）"
+  },
+  "tax__r4": {
+    "slotKey": "tax__r4",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1lu2YfpGhOOpF0o-CZA5QOXGKkn7yMo4Y",
+    "driveFileId": "1lu2YfpGhOOpF0o-CZA5QOXGKkn7yMo4Y",
+    "fileName": "Tax04.JPG",
+    "caption": "04/08 抵達機場先辦海關退稅確認，再託運行李（綠燈／紅燈處理方式）"
+  },
+  "tax__r5": {
+    "slotKey": "tax__r5",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1tsCXDkxrhEvstY3_JSpmSQiNUP6FfUDT",
+    "driveFileId": "1tsCXDkxrhEvstY3_JSpmSQiNUP6FfUDT",
+    "fileName": "Tax05.JPG",
+    "caption": "05/08 機場現金退稅機台與合作退稅公司說明"
+  },
+  "tax__r6": {
+    "slotKey": "tax__r6",
+    "imageUrl": "https://lh3.googleusercontent.com/d/13pG5wQeUIiAi6BsNTZxWjHgFUuLdn5U7",
+    "driveFileId": "13pG5wQeUIiAi6BsNTZxWjHgFUuLdn5U7",
+    "fileName": "Tax06.JPG",
+    "caption": "06/08 退稅實際拿到金額差異與手續費說明"
+  },
+  "tax__r7": {
+    "slotKey": "tax__r7",
+    "imageUrl": "https://lh3.googleusercontent.com/d/10TTihXM0DR5DSw1wVd-q12GcXAHJQ3P0",
+    "driveFileId": "10TTihXM0DR5DSw1wVd-q12GcXAHJQ3P0",
+    "fileName": "Tax07.JPG",
+    "caption": "07/08 零食、藥妝退稅注意事項（可拆封但不代表可在日本境內吃光用光）"
+  },
+  "tax__r8": {
+    "slotKey": "tax__r8",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1b0OaxVmeAWZY5PyeXpnfkhZdACqPbFGA",
+    "driveFileId": "1b0OaxVmeAWZY5PyeXpnfkhZdACqPbFGA",
+    "fileName": "Tax08.JPG",
+    "caption": "08/08 退稅總結（收據收好、商品帶在身上、託運前亮綠燈、90 天內離境）"
+  },
+  "rest-deshikaga__r1": {
+    "slotKey": "rest-deshikaga__r1",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1t6UuWcLsLVQhG9nNbNJ5hENmpkzTV7_N",
+    "driveFileId": "1t6UuWcLsLVQhG9nNbNJ5hENmpkzTV7_N",
+    "fileName": "P0014MXGB5E5W0R9D.jpg",
+    "dims": "640×426",
+    "origKB": 79,
+    "compKB": 82,
+    "caption": "魚介搾汁醬油拉麵（海鮮精華醬油拉麵）（約 ¥980）"
+  },
+  "rest-deshikaga__r2": {
+    "slotKey": "rest-deshikaga__r2",
+    "imageUrl": "https://lh3.googleusercontent.com/d/1_1evjSbm2i_pEXClmFl8ZoTsRcY6ByPY",
+    "driveFileId": "1_1evjSbm2i_pEXClmFl8ZoTsRcY6ByPY",
+    "fileName": "P0018MXGBA88COHOD.jpg",
+    "dims": "1080×810",
+    "origKB": 1454,
+    "compKB": 276,
+    "caption": "燒豚味噌拉麵（約 ¥1,180）"
+  },
+  "rest-deshikaga__r3": {
+    "slotKey": "rest-deshikaga__r3",
+    "imageUrl": "https://lh3.googleusercontent.com/d/16fUTjyFL3toM2DJEIu0NC5hwM4bLPtX0",
+    "driveFileId": "16fUTjyFL3toM2DJEIu0NC5hwM4bLPtX0",
+    "fileName": "P0017MXGB9YNVR0NT.jpg",
+    "dims": "399×501",
+    "origKB": 28,
+    "compKB": 46,
+    "caption": "味噌玉米奶油燒豚拉麵（約 ¥1,330）"
+  }
+};
+
+    let linkedPhotosMap = Object.assign({}, EMBEDDED_PHOTO_MAPPING, loadLinkedPhotos());
     let driveCfg = loadDriveCfg();
 
     function loadLinkedPhotos() {
@@ -1728,6 +3460,29 @@
       return `https://lh3.googleusercontent.com/d/${fileId}`;
     }
 
+    function extractDriveFileIdFromUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const m1 = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return "";
+    }
+
+    function handleDriveImgFallback(imgEl, fileId) {
+      if (!imgEl) return;
+      const fid = fileId || extractDriveFileIdFromUrl(imgEl.src);
+      if (!fid) return;
+      const step = Number(imgEl.dataset.fallbackStep || "0");
+      if (step === 0) {
+        imgEl.dataset.fallbackStep = "1";
+        imgEl.src = `https://drive.google.com/thumbnail?id=${fid}&sz=w1200`;
+      } else if (step === 1) {
+        imgEl.dataset.fallbackStep = "2";
+        imgEl.src = `https://drive.google.com/uc?export=view&id=${fid}`;
+      }
+    }
+
     async function uploadBlobToDrive(fileName, blob, mimeType, meta = {}) {
       if (driveCfg.gasUrl) {
         const arrayBuf = await blob.arrayBuffer();
@@ -1803,13 +3558,13 @@
           throw new Error(data.error || "GAS 讀取清單失敗");
         }
 
-        const nextMap = {};
+        const nextMap = Object.assign({}, EMBEDDED_PHOTO_MAPPING, linkedPhotosMap);
         if (data && data.mapping && typeof data.mapping === "object" && !Array.isArray(data.mapping)) {
           for (const [slotKey, entry] of Object.entries(data.mapping)) {
             if (!entry || typeof entry !== "object") continue;
             const url = entry.imageUrl || (entry.driveFileId ? buildDriveImageUrl(entry.driveFileId) : "");
             if (url && !url.startsWith("data:")) {
-              nextMap[slotKey] = Object.assign({}, linkedPhotosMap[slotKey] || {}, entry, {
+              nextMap[slotKey] = Object.assign({}, nextMap[slotKey] || {}, entry, {
                 imageUrl: url
               });
             }
@@ -2051,7 +3806,6 @@
         updateDriveStatusBadge();
         renderStores();
         renderRestaurants();
-        renderRestaurants();
         showToast(`📦 已暫存「${productName}」（${compressed.origKB}KB → ${compressed.compKB}KB），請按「統一儲存並同步照片」`);
       } catch (err) {
         const isUrl = typeof source === "string";
@@ -2175,6 +3929,7 @@
           }
         }
         delete linkedPhotosMap[key];
+        if (EMBEDDED_PHOTO_MAPPING[key]) delete EMBEDDED_PHOTO_MAPPING[key];
         saveLinkedPhotos();
         updateDriveStatusBadge();
         renderStores();
@@ -2372,7 +4127,7 @@
             mediaHtml = `
               <div class="photo-stage">
                 ${actionsHtml}
-                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
+                <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onerror="handleDriveImgFallback(this, '${linked.driveFileId || ""}')" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
               </div>
               <div class="below-image-caption">
                 <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2422,16 +4177,36 @@
       });
     }
 
+    let _activeIoCount = 0;
+
+    function beginCloudIo(label) {
+      _activeIoCount += 1;
+      setCloudTestBanner("saving", label || "資料讀寫中");
+    }
+
+    function endCloudIo(success = true, okMsg = "連線正常（點擊可做寫入測試；雙擊清空 Cache）", errMsg = "連線異常") {
+      _activeIoCount = Math.max(0, _activeIoCount - 1);
+      if (_activeIoCount > 0) {
+        setCloudTestBanner("saving", "資料讀寫中");
+        return;
+      }
+      if (success) {
+        setCloudTestBanner("ok", okMsg);
+      } else {
+        endCloudIo(false, "讀寫測試成功", errMsg);
+      }
+    }
+
     function setCloudTestBanner(state, message) {
       const lamp = document.getElementById("cloudTestLamp");
       if (!lamp) return;
       lamp.className = "test-lamp";
       if (state === "saving") {
         lamp.classList.add("saving");
-        lamp.title = message || "儲存中";
+        lamp.title = message || "資料讀寫中";
       } else if (state === "ok") {
         lamp.classList.add("ok");
-        lamp.title = message || "連線正常（點擊可做寫入測試）";
+        lamp.title = message || "連線正常（點擊可做寫入測試；雙擊清空 Cache）";
       } else if (state === "err") {
         lamp.classList.add("err");
         lamp.title = message || "連線異常";
@@ -2439,6 +4214,69 @@
         lamp.classList.add("testing");
         lamp.title = message || "同步中";
       }
+    }
+
+    let _lampSingleClickTimer = null;
+
+    function clearAllLocalCache() {
+      const keysToClear = [
+        FAV_STORE_KEY,
+        FAV_USER_KEY,
+        FAV_USERS_LIST_KEY,
+        FAV_CLOUD_CACHE_KEY,
+        LINK_STORE_KEY,
+        CFG_KEY,
+        "ncs_2026_serial_seq_v1"
+      ];
+      keysToClear.forEach(k => {
+        try { localStorage.removeItem(k); } catch {}
+      });
+      setFavUserCookie("");
+
+      // 清除尚未同步的暫存圖片
+      Object.keys(stagedBlobs).forEach(k => {
+        if (stagedBlobs[k] && stagedBlobs[k].previewUrl) {
+          try { URL.revokeObjectURL(stagedBlobs[k].previewUrl); } catch {}
+        }
+        delete stagedBlobs[k];
+      });
+
+      // 重設記憶體快取狀態
+      driveCfg = loadDriveCfg();
+      locallyDeletedUsers.clear();
+      Object.keys(pendingFavMutations).forEach(k => delete pendingFavMutations[k]);
+      Object.keys(inFlightFavMutations).forEach(k => delete inFlightFavMutations[k]);
+      favUsersList = [];
+      currentFavUserId = "";
+      favoritesMap = {};
+      multiFavUsers = {};
+      multiFavCounts = {};
+      onlyFavoritesMode = false;
+      linkedPhotosMap = Object.assign({}, EMBEDDED_PHOTO_MAPPING);
+
+      updateFavFilterUi();
+      updateDriveStatusBadge();
+      renderFavUserSelect();
+      renderStores();
+      renderRestaurants();
+      showToast("🧹 已清空瀏覽器 Cache，並重新同步雲端狀態...");
+
+      syncInitialCloudState(false);
+      syncMultiFavoritesFromCloud();
+    }
+
+    function handleCloudLampClick(e) {
+      if (e) e.stopPropagation();
+      clearTimeout(_lampSingleClickTimer);
+      _lampSingleClickTimer = setTimeout(() => {
+        runCloudReadWriteTest(true);
+      }, 240);
+    }
+
+    function handleCloudLampDblClick(e) {
+      if (e) e.stopPropagation();
+      clearTimeout(_lampSingleClickTimer);
+      clearAllLocalCache();
     }
 
     async function syncInitialCloudState(showToastNotice = false) {
@@ -2451,6 +4289,7 @@
       setCloudTestBanner("testing", "同步雲端清單中");
       try {
         await listAndSyncDrivePhotos();
+        await syncMultiFavoritesFromCloud();
         renderStores();
         renderRestaurants();
         setCloudTestBanner("ok", "雲端同步完成（點擊圓點可執行讀寫測試）");
@@ -2465,7 +4304,7 @@
     }
 
     async function runCloudReadWriteTest(showToastNotice = false) {
-      setCloudTestBanner("testing", "讀寫測試中");
+      beginCloudIo("雲端讀寫測試中");
 
       const hasGas = Boolean(driveCfg.gasUrl);
       const hasToken = Boolean(driveCfg.token);
@@ -2537,7 +4376,7 @@
         saveLinkedPhotos();
         renderStores();
         renderRestaurants();
-        setCloudTestBanner("ok", "讀寫測試成功");
+        endCloudIo(true, "讀寫測試成功", "讀寫測試失敗");
         if (showToastNotice) showToast("✅ 雲端目錄讀寫測試成功");
         return true;
       } catch (err) {
@@ -2585,7 +4424,7 @@
         return `
           <div class="photo-stage">
             ${actionsHtml}
-            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
+            <img src="${linked.imageUrl}" loading="lazy" decoding="async" alt="${item.name}" onerror="handleDriveImgFallback(this, '${linked.driveFileId || ""}')" onclick="event.stopPropagation(); openLightboxModal(this.src, decodeURIComponent('${encodeURIComponent(linked.caption || item.name)}'));" />
           </div>
           <div class="below-image-caption">
             <div class="cap-title" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2670,14 +4509,20 @@
       });
     }
 
+    renderFavUserSelect();
+
     applyReadOnlyUi();
     updateDriveStatusBadge();
     renderMapAndInspector();
     renderStores();
     renderRestaurants();
+    let resizeDebounceTimer = null;
     window.addEventListener("resize", () => {
-      renderStores();
-      renderRestaurants();
+      clearTimeout(resizeDebounceTimer);
+      resizeDebounceTimer = setTimeout(() => {
+        renderStores();
+        renderRestaurants();
+      }, 180);
     });
     syncInitialCloudState(false);
   </script>
