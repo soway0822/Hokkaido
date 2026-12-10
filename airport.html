@@ -53,8 +53,10 @@
     .back-itinerary-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 18px;
+      gap: 6px;
+      padding: 7px 15px;
+      white-space: nowrap;
+      flex-shrink: 0;
       border-radius: 999px;
       background: linear-gradient(90deg, #245da6 0%, #4437c6 100%);
       color: #ffffff;
@@ -404,9 +406,10 @@
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px;
-      padding: 4px 12px;
+      padding: 4px 10px;
       color: #fff;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      white-space: nowrap;
     }
 
     .fav-user-bar select {
@@ -938,7 +941,7 @@
   <nav class="top-nav-bar" aria-label="頂部返回導覽">
     <div class="top-nav-inner">
       <div class="fav-user-bar" title="從 meals.json 選擇或新增收藏人員">
-        <span>👤 收藏身分：</span>
+        <span aria-hidden="true">👤</span>
         <select id="favUserSelect" aria-label="選擇收藏人員" onchange="handleFavUserSelectChange(this.value)"></select>
         <button type="button" class="fav-del-user-btn" id="favDelUserBtn" style="display:none;" title="刪除此新增人員" onclick="confirmDeleteCustomFavUser()">🗑️ 刪除</button>
       </div>
@@ -2255,48 +2258,67 @@
         if (!batch.length) return;
 
         favSyncQueuePromise = favSyncQueuePromise.then(async () => {
-          beginCloudIo("最愛資料讀寫中");
+          beginCloudIo(`批次寫入最愛中（${batch.length} 筆）`);
           let batchOk = true;
-          for (const item of batch) {
-            const itemOpKey = `${item.user}::${item.slotKey}`;
-            try {
-              const res = await fetch(driveCfg.gasUrl, {
-                method: "POST",
-                body: JSON.stringify({
-                  action: "setFavorite",
+          try {
+            const res = await fetch(driveCfg.gasUrl, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "batchSetFavorite",
+                mutations: batch.map(item => ({
                   user: item.user,
                   slotKey: item.slotKey,
-                  isFav: item.isFav,
-                  fileName: MEALS_FILE_NAME,
-                  folderId: driveCfg.folderId
-                })
-              });
-              const data = await parseJsonOrThrow(res, "同步最愛至 meals.json");
-              delete inFlightFavMutations[itemOpKey];
+                  isFav: item.isFav
+                })),
+                fileName: MEALS_FILE_NAME,
+                mappingFileName: "photo_mapping.json",
+                folderId: driveCfg.folderId,
+                folderName: "商品圖片"
+              })
+            });
+            const data = await parseJsonOrThrow(res, "批次同步最愛至 photo_mapping.json");
+            batch.forEach(item => {
+              delete inFlightFavMutations[`${item.user}::${item.slotKey}`];
+            });
 
-              if (data && data.ok !== false) {
-                let serverUsers = {};
-                if (data.favoritesByUser && typeof data.favoritesByUser === "object" && !Array.isArray(data.favoritesByUser)) {
-                  serverUsers = data.favoritesByUser;
-                } else if (data.users && typeof data.users === "object" && !Array.isArray(data.users)) {
-                  serverUsers = data.users;
-                } else {
-                  serverUsers = multiFavUsers || {};
+            if (data && data.ok !== false) {
+              const mappingObj = (data.photoMapping && typeof data.photoMapping === "object")
+                ? data.photoMapping
+                : ((data.mapping && typeof data.mapping === "object") ? data.mapping : null);
+
+              if (mappingObj) {
+                let updatedAny = false;
+                batch.forEach(item => {
+                  const itemOpKey = `${item.user}::${item.slotKey}`;
+                  const hasNewer = Boolean(pendingFavMutations[itemOpKey] || inFlightFavMutations[itemOpKey]);
+                  if (!hasNewer && mappingObj[item.slotKey]) {
+                    const mEntry = mappingObj[item.slotKey];
+                    const baseEntry = linkedPhotosMap[item.slotKey] || EMBEDDED_PHOTO_MAPPING[item.slotKey] || { slotKey: item.slotKey };
+                    linkedPhotosMap[item.slotKey] = Object.assign({}, baseEntry, mEntry, {
+                      favorites: normalizeSlotFavList(mEntry.favorites)
+                    });
+                    updatedAny = true;
+                  }
+                });
+                if (updatedAny) {
+                  saveLinkedPhotos();
+                  rebuildFavoritesFromPhotoMapping();
                 }
-
-                multiFavUsers = preservePendingAndDeletedStateOnServerUsers(serverUsers);
-                syncActiveFavoritesMapFromUser(currentFavUserId);
-                persistFavCacheSnapshot();
               }
-            } catch (err) {
+            } else {
               batchOk = false;
-              delete inFlightFavMutations[itemOpKey];
-              console.warn("雲端最愛非同步寫入略過（已保留本地狀態）：", err);
             }
+          } catch (err) {
+            batchOk = false;
+            batch.forEach(item => {
+              delete inFlightFavMutations[`${item.user}::${item.slotKey}`];
+            });
+            console.warn("雲端批次最愛非同步寫入略過（已保留本地狀態）：", err);
+          } finally {
+            endCloudIo(batchOk, "最愛批次同步完成", "最愛批次同步失敗");
           }
-          endCloudIo(batchOk, "最愛讀寫同步完成", "最愛讀寫同步失敗");
         });
-      }, 120);
+      }, 60);
     }
 
     function toggleFavoriteItem(placeId, rank, itemName) {
@@ -4286,18 +4308,27 @@
         setCloudTestBanner("err", "尚未設定雲端硬碟連線");
         return false;
       }
-      setCloudTestBanner("testing", "同步雲端清單中");
+      beginCloudIo("平行同步雲端資料中");
       try {
-        await listAndSyncDrivePhotos();
-        await syncMultiFavoritesFromCloud();
+        const results = await Promise.allSettled([
+          listAndSyncDrivePhotos(),
+          syncMultiFavoritesFromCloud()
+        ]);
+        const rejected = results.find(r => r.status === "rejected");
         renderStores();
         renderRestaurants();
-        setCloudTestBanner("ok", "雲端同步完成（點擊圓點可執行讀寫測試）");
-        if (showToastNotice) showToast("✅ 已同步雲端圖片清單");
+        if (rejected) {
+          const errMsg = rejected.reason && rejected.reason.message ? rejected.reason.message : String(rejected.reason);
+          endCloudIo(false, "雲端同步完成", errMsg);
+          if (showToastNotice) showToast("❌ 雲端同步部分失敗：" + errMsg);
+          return false;
+        }
+        endCloudIo(true, "雲端同步完成（點擊圓點可執行讀寫測試；雙擊清空 Cache）", "雲端同步異常");
+        if (showToastNotice) showToast("⚡ 已平行完成雲端資料同步");
         return true;
       } catch (err) {
         const errMsg = err && err.message ? err.message : String(err);
-        setCloudTestBanner("err", errMsg);
+        endCloudIo(false, "雲端同步完成", errMsg);
         if (showToastNotice) showToast("❌ 雲端同步失敗：" + errMsg);
         return false;
       }
