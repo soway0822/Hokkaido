@@ -96,19 +96,25 @@
       align-items: center;
       gap: 8px;
     }
+    .nav-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      padding-right: 4px;
+    }
     .split-manage-btn,
     .shopping-manage-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 32px;
-      min-width: 98px;
+      height: 30px;
+      min-width: 58px;
       padding: 0 12px;
       border-radius: 999px;
       text-decoration: none;
       font-weight: 900;
-      font-size: 12.5px;
+      font-size: 13px;
       line-height: 1;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1208,14 +1214,10 @@
 
     <nav class="navbar">
       <div class="nav-outer">
-        <a href="meals.html" class="split-manage-btn" title="前往分帳管理">
-          <span class="split-money-icon" aria-hidden="true">¥</span>
-          <span>分帳管理</span>
-        </a>
-        <a href="shopping.html" class="shopping-manage-btn" title="前往採購清單">
-          <span class="shopping-gift-icon" aria-hidden="true">🎁</span>
-          <span>採購清單</span>
-        </a>
+        <div class="nav-action-group">
+          <a href="meals.html" class="split-manage-btn" title="前往分帳">分帳</a>
+          <a href="shopping.html" class="shopping-manage-btn" title="前往購物">購物</a>
+        </div>
         <div class="nav-inner">
           <a class="nav-link" href="#sec-summary">一、行程摘要</a>
           <a class="nav-link" href="#sec-daily">二、每日行程細節</a>
