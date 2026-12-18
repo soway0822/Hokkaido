@@ -96,41 +96,66 @@
       align-items: center;
       gap: 8px;
     }
-    .split-manage-btn {
+    .split-manage-btn,
+    .shopping-manage-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #0b1f3a;
+      height: 32px;
+      min-width: 98px;
+      padding: 0 12px;
+      border-radius: 999px;
       text-decoration: none;
       font-weight: 900;
       font-size: 12.5px;
       line-height: 1;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid #d97706;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
       white-space: nowrap;
       flex-shrink: 0;
+      box-sizing: border-box;
       transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .split-manage-btn {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0b1f3a;
+      border: 1px solid #d97706;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
     }
     .split-manage-btn:hover {
       background: linear-gradient(135deg, #fde047 0%, #fbbf24 100%);
       box-shadow: 0 4px 12px rgba(251, 191, 36, 0.45);
       transform: translateY(-1px);
     }
-    .split-money-icon {
+    .shopping-manage-btn {
+      background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+      color: #ffffff;
+      border: 1px solid #db2777;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+    }
+    .shopping-manage-btn:hover {
+      background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%);
+      box-shadow: 0 4px 12px rgba(244, 114, 182, 0.45);
+      transform: translateY(-1px);
+    }
+    .split-money-icon,
+    .shopping-gift-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 17px;
       height: 17px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .split-money-icon {
       border-radius: 50%;
       background: #0b1f3a;
       color: #fbbf24;
       font-size: 11px;
       font-weight: 900;
-      line-height: 1;
+    }
+    .shopping-gift-icon {
+      font-size: 14px;
     }
     .nav-inner {
       flex: 1;
@@ -1186,6 +1211,10 @@
         <a href="meals.html" class="split-manage-btn" title="前往分帳管理">
           <span class="split-money-icon" aria-hidden="true">¥</span>
           <span>分帳管理</span>
+        </a>
+        <a href="shopping.html" class="shopping-manage-btn" title="前往採購清單">
+          <span class="shopping-gift-icon" aria-hidden="true">🎁</span>
+          <span>採購清單</span>
         </a>
         <div class="nav-inner">
           <a class="nav-link" href="#sec-summary">一、行程摘要</a>
