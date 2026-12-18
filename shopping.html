@@ -382,32 +382,6 @@
       font-weight: 600;
       color: #334155;
     }
-    .input-with-voice {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
-    .input-with-voice input {
-      flex: 1;
-      min-width: 0;
-    }
-    .voice-btn {
-      width: 42px;
-      padding: 0;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f1f5f9;
-      color: var(--text);
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-    .voice-btn:hover { background: #e2e8f0; }
-    .voice-btn.listening {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #dc2626;
-      animation: pulse 0.9s infinite ease-in-out;
-    }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -539,16 +513,93 @@
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.88);
+      background: rgba(0,0,0,0.92);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 200;
       padding: 16px;
-      cursor: zoom-out;
+      touch-action: pan-y;
     }
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      max-width: 96vw;
+      height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .lb-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 1.2rem;
+      border: none;
+      cursor: pointer;
+      z-index: 210;
+    }
+    .lb-close:hover { background: rgba(255,255,255,0.32); }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 1.4rem;
+      border: none;
+      cursor: pointer;
+      z-index: 210;
+      display: none;
+    }
+    .lb-nav:hover { background: rgba(255,255,255,0.32); }
+    .lb-nav.show { display: inline-flex; }
+    .lb-prev { left: 8px; }
+    .lb-next { right: 8px; }
+    .lb-counter {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .lb-dots {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .lb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .lb-dot.active {
+      background: #fff;
+      transform: scale(1.25);
+    }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -610,10 +661,7 @@
         <input type="hidden" id="editId" />
         <div class="form-group">
           <label>商品名稱 *</label>
-          <div class="input-with-voice">
-            <input type="text" id="itemName" required placeholder="例如：合利他命 EX Plus 270錠" />
-            <button type="button" class="voice-btn" id="voiceBtn" title="語音輸入商品名稱" aria-label="語音輸入商品名稱">🎤</button>
-          </div>
+          <input type="text" id="itemName" required placeholder="例如：合利他命 EX Plus 270錠" />
         </div>
         <div class="row-2">
           <div class="form-group">
@@ -656,7 +704,14 @@
 
   <!-- Lightbox -->
   <div class="lightbox" id="lightbox">
-    <img id="lightboxImg" src="" alt="preview" />
+    <button type="button" class="lb-close" id="lbClose" aria-label="關閉預覽">✕</button>
+    <div class="lightbox-stage" id="lbStage">
+      <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="上一張">‹</button>
+      <img id="lightboxImg" src="" alt="preview" />
+      <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="下一張">›</button>
+    </div>
+    <div class="lb-counter" id="lbCounter"></div>
+    <div class="lb-dots" id="lbDots"></div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -960,21 +1015,19 @@
         card.appendChild(meta);
 
         if (Array.isArray(it.images) && it.images.length) {
-          const gal = document.createElement('div');
-          gal.className = 'gallery';
-          it.images.forEach(imgObj => {
-            const src = imgObj.url || imgObj.dataUrl;
-            if (!src) return;
-            const img = document.createElement('img');
-            img.src = src;
-            img.loading = 'lazy';
-            img.onclick = () => {
-              $('lightboxImg').src = src;
-              $('lightbox').classList.add('open');
-            };
-            gal.appendChild(img);
-          });
-          card.appendChild(gal);
+          const imgList = it.images.map(x => x.url || x.dataUrl).filter(Boolean);
+          if (imgList.length) {
+            const gal = document.createElement('div');
+            gal.className = 'gallery';
+            imgList.forEach((src, imgIdx) => {
+              const img = document.createElement('img');
+              img.src = src;
+              img.loading = 'lazy';
+              img.onclick = () => openLightboxGallery(imgList, imgIdx);
+              gal.appendChild(img);
+            });
+            card.appendChild(gal);
+          }
         }
 
         const actions = document.createElement('div');
@@ -1447,8 +1500,8 @@
       };
     });
     $('addBtn').onclick = () => openItemModal(null);
-    $('closeModal').onclick = () => { stopVoice(); $('itemModal').classList.remove('open'); };
-    $('cancelBtn').onclick = () => { stopVoice(); $('itemModal').classList.remove('open'); };
+    $('closeModal').onclick = () => $('itemModal').classList.remove('open');
+    $('cancelBtn').onclick = () => $('itemModal').classList.remove('open');
     $('itemTag').oninput = e => updateTagSuggestions(e.target.value);
     $('itemTag').onblur = () => setTimeout(() => $('tagSuggestions').classList.remove('open'), 180);
 
@@ -1496,71 +1549,81 @@
       showToast('已清除本地快取');
       fetchInitialData();
     };
-    $('lightbox').onclick = () => $('lightbox').classList.remove('open');
+    let lbImages = [];
+    let lbIndex = 0;
 
+    function updateLightboxView() {
+      if (!lbImages.length) return;
+      $('lightboxImg').src = lbImages[lbIndex];
+      const hasMulti = lbImages.length > 1;
+      $('lbPrev').classList.toggle('show', hasMulti);
+      $('lbNext').classList.toggle('show', hasMulti);
+      $('lbCounter').textContent = hasMulti ? `${lbIndex + 1} / ${lbImages.length}` : '';
 
-    // Voice input for product name (Web Speech API)
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isListening = false;
-
-    function stopVoice() {
-      if (recognition && isListening) {
-        try { recognition.stop(); } catch (e) {}
+      const dots = $('lbDots');
+      dots.innerHTML = '';
+      if (hasMulti) {
+        lbImages.forEach((_, idx) => {
+          const dot = document.createElement('span');
+          dot.className = 'lb-dot' + (idx === lbIndex ? ' active' : '');
+          dot.onclick = e => { e.stopPropagation(); lbIndex = idx; updateLightboxView(); };
+          dots.appendChild(dot);
+        });
       }
-      isListening = false;
-      $('voiceBtn').classList.remove('listening');
-      $('voiceBtn').textContent = '🎤';
     }
 
-    if ($('voiceBtn')) {
-      $('voiceBtn').onclick = () => {
-        if (!SpeechRecognition) {
-          showToast('此瀏覽器不支援語音辨識，建議改用手機鍵盤內建麥克風');
-          return;
-        }
-        if (isListening) {
-          stopVoice();
-          return;
-        }
-        recognition = new SpeechRecognition();
-        recognition.lang = 'zh-TW';
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-          isListening = true;
-          $('voiceBtn').classList.add('listening');
-          $('voiceBtn').textContent = '⏹';
-          showToast('請開始說出商品名稱...');
-        };
-        recognition.onresult = event => {
-          const transcript = event.results && event.results[0] && event.results[0][0]
-            ? event.results[0][0].transcript.trim()
-            : '';
-          if (transcript) {
-            const cur = $('itemName').value.trim();
-            $('itemName').value = cur ? (cur + ' ' + transcript) : transcript;
-            showToast('已辨識：' + transcript);
-          }
-        };
-        recognition.onerror = event => {
-          if (event.error === 'not-allowed') {
-            showToast('請允許麥克風權限以使用語音輸入');
-          } else if (event.error !== 'aborted') {
-            showToast('語音辨識失敗：' + event.error);
-          }
-        };
-        recognition.onend = () => {
-          stopVoice();
-        };
-        try {
-          recognition.start();
-        } catch (e) {
-          stopVoice();
-        }
-      };
+    function openLightboxGallery(images, startIndex = 0) {
+      lbImages = images.slice();
+      lbIndex = Math.max(0, Math.min(startIndex, lbImages.length - 1));
+      updateLightboxView();
+      $('lightbox').classList.add('open');
     }
+
+    function lbStep(delta) {
+      if (lbImages.length <= 1) return;
+      lbIndex = (lbIndex + delta + lbImages.length) % lbImages.length;
+      updateLightboxView();
+    }
+
+    function closeLightbox() {
+      $('lightbox').classList.remove('open');
+      lbImages = [];
+      lbIndex = 0;
+    }
+
+    $('lbClose').onclick = e => { e.stopPropagation(); closeLightbox(); };
+    $('lbPrev').onclick = e => { e.stopPropagation(); lbStep(-1); };
+    $('lbNext').onclick = e => { e.stopPropagation(); lbStep(1); };
+    $('lightbox').onclick = e => {
+      if (e.target === $('lightbox') || e.target === $('lbStage')) closeLightbox();
+    };
+
+    // Touch swipe support for mobile lightbox
+    let lbTouchStartX = 0;
+    let lbTouchStartY = 0;
+    $('lightbox').addEventListener('touchstart', e => {
+      if (!e.touches || !e.touches.length) return;
+      lbTouchStartX = e.touches[0].clientX;
+      lbTouchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    $('lightbox').addEventListener('touchend', e => {
+      if (!e.changedTouches || !e.changedTouches.length || lbImages.length <= 1) return;
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      const dy = e.changedTouches[0].clientY - lbTouchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) lbStep(1);
+        else lbStep(-1);
+      }
+    }, { passive: true });
+
+    // Keyboard arrow support for desktop lightbox
+    document.addEventListener('keydown', e => {
+      if (!$('lightbox').classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') lbStep(-1);
+      else if (e.key === 'ArrowRight') lbStep(1);
+      else if (e.key === 'Escape') closeLightbox();
+    });
+
 
     // Init
     loadLocalCache();
