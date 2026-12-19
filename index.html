@@ -70,16 +70,19 @@
       z-index: 1;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 8px;
     }
     .hero h1 {
       font-family: 'Noto Serif TC', serif;
-      font-size: clamp(15px, 2.2vw, 19px);
+      font-size: clamp(14px, 3.8vw, 19px);
       font-weight: 700;
       line-height: 1.2;
       margin: 0;
       letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Sticky Nav */
@@ -101,7 +104,6 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
-      padding-right: 4px;
     }
     .split-manage-btn,
     .shopping-manage-btn {
@@ -1209,15 +1211,15 @@
     <header class="hero">
       <div class="hero-inner">
         <h1>2026 北海道 7 天 6 夜冬日跨年自由行</h1>
+        <div class="nav-action-group">
+          <a href="meals.html" class="split-manage-btn" title="前往分帳">分帳</a>
+          <a href="shopping.html" class="shopping-manage-btn" title="前往購物">購物</a>
+        </div>
       </div>
     </header>
 
     <nav class="navbar">
       <div class="nav-outer">
-        <div class="nav-action-group">
-          <a href="meals.html" class="split-manage-btn" title="前往分帳">分帳</a>
-          <a href="shopping.html" class="shopping-manage-btn" title="前往購物">購物</a>
-        </div>
         <div class="nav-inner">
           <a class="nav-link" href="#sec-summary">一、行程摘要</a>
           <a class="nav-link" href="#sec-daily">二、每日行程細節</a>
