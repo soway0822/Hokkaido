@@ -6,7 +6,7 @@
   <title>北海道採購清單</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #ffffff;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
@@ -25,9 +25,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      transition: background-color 0.25s ease;
-      padding-top: 72px;
-      padding-bottom: 80px;
+      padding: 72px 0 80px;
     }
     header {
       position: fixed;
@@ -41,44 +39,6 @@
       padding: 10px 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 0.88rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background 0.15s;
-      white-space: nowrap;
-    }
-    .back-btn:hover { background: #1d4ed8; }
-    .member-select-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0 6px 0 8px;
-    }
-    .member-select-wrap .user-icon {
-      font-size: 0.95rem;
-      line-height: 1;
-      user-select: none;
-    }
-    .member-select-wrap select {
-      border: none;
-      background: transparent;
-      padding: 7px 4px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-    }
     .header-inner {
       max-width: 1080px;
       margin: 0 auto;
@@ -88,12 +48,41 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand {
-      display: flex;
+    .brand, .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { gap: 10px; font-weight: 700; font-size: 1.15rem; }
+    .back-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
+      gap: 4px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .back-btn:hover { background: var(--primary-hover); }
+    .member-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 6px 0 8px;
+    }
+    .member-select-wrap .user-icon { font-size: 0.95rem; line-height: 1; user-select: none; }
+    .member-select-wrap select {
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
     }
     .status-pill {
       display: inline-flex;
@@ -115,22 +104,13 @@
       transition: background 0.2s;
     }
     .status-dot.saved { background: var(--success); }
-    .status-dot.syncing {
-      background: var(--warning);
-      animation: pulse 0.9s infinite ease-in-out;
-    }
+    .status-dot.syncing { background: var(--warning); animation: pulse 0.9s infinite ease-in-out; }
     .status-dot.error { background: var(--danger); }
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.85); }
     }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    select, input[type="text"], input[type="number"], input[type="url"], textarea {
+    select, input[type="text"], input[type="number"], input[type="url"] {
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
@@ -140,9 +120,7 @@
       outline: none;
       transition: border-color 0.15s;
     }
-    select:focus, input:focus, textarea:focus {
-      border-color: var(--primary);
-    }
+    select:focus, input:focus { border-color: var(--primary); }
     button {
       border: none;
       border-radius: 8px;
@@ -150,19 +128,17 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s, background 0.15s, transform 0.05s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: opacity 0.15s, background 0.15s, transform 0.05s;
     }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-gold {
-      background: #f59e0b;
-      color: #ffffff;
-    }
+    .btn-gold { background: var(--warning); color: #fff; }
     .btn-gold:hover { background: #d97706; }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-secondary:hover { background: #cbd5e1; }
@@ -170,11 +146,7 @@
     .btn-danger:hover { background: #fecaca; }
     .btn-icon { padding: 7px 10px; font-size: 0.9rem; }
 
-    main {
-      max-width: 1080px;
-      margin: 16px auto;
-      padding: 0 16px;
-    }
+    main { max-width: 1080px; margin: 16px auto; padding: 0 16px; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -183,28 +155,9 @@
       justify-content: space-between;
       margin-bottom: 14px;
     }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: #e2e8f0;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
-    .tag-filter {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .tabs, .tag-filter, .tag-list { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab-btn { background: #e2e8f0; color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
     .tag-chip {
       padding: 4px 10px;
       border-radius: 999px;
@@ -214,18 +167,9 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .tag-chip.active {
-      background: #dbeafe;
-      border-color: var(--primary);
-      color: var(--primary);
-      font-weight: 600;
-    }
+    .tag-chip.active { background: #dbeafe; border-color: var(--primary); color: var(--primary); font-weight: 600; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -237,81 +181,17 @@
       gap: 10px;
       transition: opacity 0.2s;
     }
-    .card.bought {
-      opacity: 0.65;
-      background: #f8fafc;
-    }
-    .card-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .check-title {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      flex: 1;
-      cursor: pointer;
-    }
-    .check-title input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      margin-top: 2px;
-      accent-color: var(--success);
-      cursor: pointer;
-    }
-    .item-title {
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1.3;
-    }
-    .card.bought .item-title {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-    .item-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .price-badge {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.82rem;
-    }
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .tag-badge {
-      background: #eff6ff;
-      color: #1d4ed8;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 500;
-    }
-    .shared-badge {
-      background: #f0fdf4;
-      color: #15803d;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-    }
-    .gallery {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .card.bought { opacity: 0.72; filter: grayscale(0.25); }
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .check-title { display: flex; align-items: flex-start; gap: 8px; flex: 1; cursor: pointer; }
+    .check-title input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--success); cursor: pointer; }
+    .item-title { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+    .card.bought .item-title { text-decoration: line-through; color: var(--muted); }
+    .item-meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .price-badge { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; }
+    .tag-badge { padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 500; flex-shrink: 0; white-space: nowrap; }
+    .shared-badge { background: #f0fdf4; color: #15803d; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .gallery { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .gallery img {
       width: 110px;
       height: 110px;
@@ -330,12 +210,13 @@
       padding-top: 8px;
       margin-top: auto;
       font-size: 0.82rem;
+      gap: 8px;
     }
-    .card-actions a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
+    .card-actions-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card-actions-right { display: flex; gap: 6px; flex-shrink: 0; }
+    .owner-text { color: var(--muted); font-weight: 600; }
+    .time-text { color: #94a3b8; font-size: 0.78rem; }
+    .card-actions a { color: var(--primary); text-decoration: none; font-weight: 600; }
     .card-actions a:hover { text-decoration: underline; }
 
     /* Modal */
@@ -363,30 +244,11 @@
       flex-direction: column;
       gap: 12px;
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
     .modal-header h2 { margin: 0; font-size: 1.1rem; }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      position: relative;
-    }
-    .form-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #334155;
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
+    .form-group label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .suggestions {
       position: absolute;
       top: 100%;
@@ -402,22 +264,11 @@
       overflow-y: auto;
     }
     .suggestions.open { display: block; }
-    .suggestion-item {
-      padding: 8px 10px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-    }
+    .suggestion-item { padding: 8px 10px; font-size: 0.88rem; cursor: pointer; display: flex; justify-content: space-between; }
     .suggestion-item:hover { background: #eff6ff; color: var(--primary); }
 
     /* Multi-image slots */
-    .image-slots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-start;
-    }
+    .image-slots { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
     .img-slot {
       width: 140px;
       border: 2px dashed #cbd5e1;
@@ -431,33 +282,11 @@
       position: relative;
       transition: border-color 0.15s, background 0.15s;
     }
-    .img-slot.dragover {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-    .img-slot img {
-      width: 120px;
-      height: 100px;
-      object-fit: cover;
-      border-radius: 6px;
-      background: #e2e8f0;
-    }
-    .img-slot .drop-hint {
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.3;
-    }
-    .slot-btns {
-      display: flex;
-      gap: 4px;
-      width: 100%;
-    }
-    .slot-btns button {
-      flex: 1;
-      padding: 5px 4px;
-      font-size: 0.74rem;
-    }
+    .img-slot.dragover { border-color: var(--primary); background: #eff6ff; }
+    .img-slot img { width: 120px; height: 100px; object-fit: cover; border-radius: 6px; background: #e2e8f0; }
+    .drop-hint { font-size: 0.72rem; color: var(--muted); text-align: center; line-height: 1.3; white-space: pre-line; padding: 20px 4px; }
+    .slot-btns { display: flex; gap: 4px; width: 100%; }
+    .slot-btns button { flex: 1; padding: 5px 4px; font-size: 0.74rem; }
     .remove-slot {
       position: absolute;
       top: -6px;
@@ -480,17 +309,8 @@
       flex-direction: column;
       font-size: 0.8rem;
     }
-    .add-slot-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: #eff6ff;
-    }
-
-    .share-checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .add-slot-btn:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .share-checks { display: flex; flex-wrap: wrap; gap: 8px; }
     .share-check {
       display: inline-flex;
       align-items: center;
@@ -510,6 +330,8 @@
       border-radius: var(--radius);
       border: 1px dashed var(--border);
     }
+
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -533,85 +355,43 @@
       justify-content: center;
       overflow: hidden;
     }
-    .lightbox img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      border-radius: 8px;
-      user-select: none;
-      -webkit-user-drag: none;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-    .lb-close {
+    .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; user-select: none; -webkit-user-drag: none; }
+    .lb-close, .lb-nav {
       position: absolute;
-      top: 14px;
-      right: 16px;
-      width: 38px;
-      height: 38px;
       border-radius: 50%;
       background: rgba(255,255,255,0.18);
       color: #fff;
-      font-size: 1.2rem;
       border: none;
       cursor: pointer;
       z-index: 210;
     }
-    .lb-close:hover { background: rgba(255,255,255,0.32); }
-    .lb-nav {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.18);
-      color: #fff;
-      font-size: 1.4rem;
-      border: none;
-      cursor: pointer;
-      z-index: 210;
-      display: none;
-    }
-    .lb-nav:hover { background: rgba(255,255,255,0.32); }
+    .lb-close:hover, .lb-nav:hover { background: rgba(255,255,255,0.32); }
+    .lb-close { top: 14px; right: 16px; width: 38px; height: 38px; font-size: 1.2rem; }
+    .lb-nav { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; font-size: 1.4rem; display: none; }
     .lb-nav.show { display: inline-flex; }
     .lb-prev { left: 8px; }
     .lb-next { right: 8px; }
-    .lb-counter {
-      color: #e2e8f0;
-      font-size: 0.9rem;
-      margin-top: 10px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-    }
-    .lb-dots {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .lb-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.35);
-      cursor: pointer;
-      transition: background 0.15s, transform 0.15s;
-    }
-    .lb-dot.active {
-      background: #fff;
-      transform: scale(1.25);
-    }
+    .lb-counter { color: #e2e8f0; font-size: 0.9rem; margin-top: 10px; font-weight: 600; letter-spacing: 0.05em; }
+    .lb-dots { display: flex; gap: 6px; margin-top: 8px; }
+    .lb-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: background 0.15s, transform 0.15s; }
+    .lb-dot.active { background: #fff; transform: scale(1.25); }
+
     .toast {
       position: fixed;
-      bottom: 20px;
+      top: 84px;
       left: 50%;
       transform: translateX(-50%);
       background: #1e293b;
       color: #fff;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
       z-index: 300;
       display: none;
+      max-width: 92vw;
+      text-align: center;
     }
     .toast.show { display: block; }
   </style>
@@ -650,7 +430,6 @@
     <div class="empty-state" id="emptyState" style="display:none;">目前沒有符合條件的商品，點選右上角「＋ 新增商品」開始建立。</div>
   </main>
 
-  <!-- Item Modal -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal">
       <div class="modal-header">
@@ -702,7 +481,6 @@
     </div>
   </div>
 
-  <!-- Lightbox -->
   <div class="lightbox" id="lightbox">
     <button type="button" class="lb-close" id="lbClose" aria-label="關閉預覽">✕</button>
     <div class="lightbox-stage" id="lbStage">
@@ -717,305 +495,260 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DEFAULT_TAGS = ['藥妝', '食品', '衣物', '零食'];
-    const STORAGE_KEY = 'hokkaido_shopping_cache_v1';
-    const MEMBER_KEY = 'hokkaido_shopping_member';
+    (() => {
+      const GAS_URL = 'https://script.google.com/macros/s/AKfycbzZ9nBzgL5sJwGWdzVV4QKRexsvmx5BIulhJyQTrL5hC1UrnQs2W4anxrXp-2OjkyLoAQ/exec';
+      const DEFAULT_TAGS = ['藥妝', '食品', '衣物', '零食'];
+      const STORAGE_KEY = 'hokkaido_shopping_cache_v1';
+      const MEMBER_KEY = 'hokkaido_shopping_member';
+      const MEALS_JSON_PATHS = ['./CostData/meals.json', '../CostData/meals.json', '/Hokkaido/CostData/meals.json', 'CostData/meals.json'];
 
-    function setCookie(name, value, days = 365) {
-      const d = new Date();
-      d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
-      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
-    }
+      const TAG_COLORS = {
+        '藥妝': { bg: '#ffe4e6', text: '#be123c', border: '#fda4af' },
+        '食品': { bg: '#fef3c7', text: '#b45309', border: '#fcd34d' },
+        '衣物': { bg: '#e0e7ff', text: '#3730a3', border: '#a5b4fc' },
+        '零食': { bg: '#ffedd5', text: '#c2410c', border: '#fdba74' }
+      };
+      const TAG_FALLBACKS = [
+        { bg: '#dcfce7', text: '#15803d', border: '#86efac' },
+        { bg: '#f3e8ff', text: '#7e22ce', border: '#d8b4fe' },
+        { bg: '#cffafe', text: '#0e7490', border: '#67e8f9' },
+        { bg: '#fae8ff', text: '#a21caf', border: '#f0abfc' },
+        { bg: '#e2e8f0', text: '#334155', border: '#cbd5e1' }
+      ];
+      const MEMBER_BGS = { A: '#f0f7ff', B: '#f0fdf4', C: '#fffbeb', D: '#fdf2f8' };
+      const MEMBER_FALLBACKS = ['#f5f3ff', '#ecfeff', '#fef2f2', '#f7fee7'];
 
-    function getCookie(name) {
-      const prefix = name + '=';
-      const parts = document.cookie.split(';');
-      for (let i = 0; i < parts.length; i++) {
-        const c = parts[i].trim();
-        if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
+      const $ = id => document.getElementById(id);
+      const state = {
+        currentUser: '',
+        members: [],
+        memberMap: {},
+        tags: [...DEFAULT_TAGS],
+        items: [],
+        scope: 'mine',
+        filterTag: 'ALL',
+        pendingOps: [],
+        syncTimer: null,
+        isSyncing: false,
+        draftImages: []
+      };
+
+      let lbImages = [];
+      let lbIndex = 0;
+
+      // Utility helpers
+      const hashStr = str => {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
+        return Math.abs(h);
+      };
+      const getTagColor = tag => {
+        const t = (tag || '').trim();
+        return TAG_COLORS[t] || TAG_FALLBACKS[hashStr(t) % TAG_FALLBACKS.length];
+      };
+      const getMemberCardColor = key => key ? (MEMBER_BGS[key] || MEMBER_FALLBACKS[hashStr(key) % MEMBER_FALLBACKS.length]) : '#fff';
+      const getMemberName = key => key ? (state.memberMap[key] || key) : '';
+      const formatTime = ts => {
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '';
+        const p = n => String(n).padStart(2, '0');
+        return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      };
+
+      function setCookie(name, value, days = 365) {
+        const d = new Date();
+        d.setTime(d.getTime() + days * 864e5);
+        document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
       }
-      return '';
-    }
-
-    let state = {
-      gasUrl: 'https://script.google.com/macros/s/AKfycbzZ9nBzgL5sJwGWdzVV4QKRexsvmx5BIulhJyQTrL5hC1UrnQs2W4anxrXp-2OjkyLoAQ/exec',
-      currentUser: getCookie(MEMBER_KEY) || localStorage.getItem(MEMBER_KEY) || '',
-      members: [], // [{ key: 'A', name: 'Soway' }, ...]
-      memberMap: {}, // { A: 'Soway', B: '阿洲', ... }
-      tags: [...DEFAULT_TAGS],
-      items: [], // { id, name, price, currency, tag, url, owner, sharedWith:[], images:[{url, fileId}], statusByUser:{}, updatedAt }
-      scope: 'mine',
-      filterTag: 'ALL',
-      pendingOps: [],
-      syncTimer: null,
-      isSyncing: false,
-      draftImages: [] // [{ id, fileId, url, dataUrl, mimeType, fileName, uploading }]
-    };
-
-    const $ = id => document.getElementById(id);
-    const TAG_COLOR_MAP = {
-      '藥妝': { bg: '#ffe4e6', text: '#be123c', border: '#fda4af' },
-      '食品': { bg: '#fef3c7', text: '#b45309', border: '#fcd34d' },
-      '衣物': { bg: '#e0e7ff', text: '#3730a3', border: '#a5b4fc' },
-      '零食': { bg: '#ffedd5', text: '#c2410c', border: '#fdba74' }
-    };
-    const TAG_FALLBACK_COLORS = [
-      { bg: '#dcfce7', text: '#15803d', border: '#86efac' },
-      { bg: '#f3e8ff', text: '#7e22ce', border: '#d8b4fe' },
-      { bg: '#cffafe', text: '#0e7490', border: '#67e8f9' },
-      { bg: '#fae8ff', text: '#a21caf', border: '#f0abfc' },
-      { bg: '#e2e8f0', text: '#334155', border: '#cbd5e1' }
-    ];
-    function getTagColor(tag) {
-      const t = (tag || '').trim();
-      if (TAG_COLOR_MAP[t]) return TAG_COLOR_MAP[t];
-      let hash = 0;
-      for (let i = 0; i < t.length; i++) hash = t.charCodeAt(i) + ((hash << 5) - hash);
-      return TAG_FALLBACK_COLORS[Math.abs(hash) % TAG_FALLBACK_COLORS.length];
-    }
-
-    const MEMBER_BG_MAP = {
-      'A': '#f0f7ff', // 淡藍色 (Soway)
-      'B': '#f0fdf4', // 淡綠色 (阿洲)
-      'C': '#fffbeb', // 淡黃色 (阿豐)
-      'D': '#fdf2f8'  // 淡粉色 (阿紫)
-    };
-    const MEMBER_FALLBACK_BGS = ['#f5f3ff', '#ecfeff', '#fef2f2', '#f7fee7'];
-    function applyMemberTheme(key) {
-      let bg = '#f4f6f9';
-      if (key) {
-        if (MEMBER_BG_MAP[key]) {
-          bg = MEMBER_BG_MAP[key];
-        } else {
-          let hash = 0;
-          for (let i = 0; i < key.length; i++) hash = key.charCodeAt(i) + ((hash << 5) - hash);
-          bg = MEMBER_FALLBACK_BGS[Math.abs(hash) % MEMBER_FALLBACK_BGS.length];
-        }
+      function getCookie(name) {
+        const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : '';
       }
-      document.documentElement.style.setProperty('--bg', bg);
-      document.body.style.backgroundColor = bg;
-    }
 
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+      }
+      function setStatus(type, text) {
+        $('statusDot').className = 'status-dot ' + (type || '');
+        $('statusText').textContent = text;
+      }
 
-    function getMemberName(key) {
-      if (!key) return '';
-      if (state.memberMap && state.memberMap[key]) return state.memberMap[key];
-      const found = (state.members || []).find(m => m && (m.key === key || m.name === key));
-      return found ? found.name : key;
-    }
-
-    function normalizeMembers(list) {
-      if (!Array.isArray(list)) return [];
-      const seen = new Set();
-      const result = [];
-      list.forEach(item => {
-        let key = '';
-        let name = '';
-        if (typeof item === 'string') {
-          key = item.trim();
-          name = item.trim();
-        } else if (item && typeof item === 'object') {
-          key = String(item.key || item.id || item.code || item.name || '').trim();
-          name = String(item.name || item.nickname || item.key || '').trim();
+      function normalizeMembers(list) {
+        if (!Array.isArray(list)) return [];
+        const seen = new Set();
+        const out = [];
+        for (const item of list) {
+          const key = typeof item === 'string' ? item.trim() : String(item?.key || item?.id || item?.code || item?.name || '').trim();
+          const name = typeof item === 'string' ? key : String(item?.name || item?.nickname || key).trim();
+          if (key && !seen.has(key)) {
+            seen.add(key);
+            out.push({ key, name: name || key });
+          }
         }
-        if (key && !seen.has(key)) {
-          seen.add(key);
-          result.push({ key, name: name || key });
-        }
-      });
-      return result;
-    }
+        return out;
+      }
+      function setMembers(rawList) {
+        const normalized = normalizeMembers(rawList);
+        if (!normalized.length) return;
+        state.members = normalized;
+        state.memberMap = Object.fromEntries(normalized.map(m => [m.key, m.name]));
+      }
 
-    function setMembers(rawList) {
-      const normalized = normalizeMembers(rawList);
-      if (!normalized.length) return;
-      state.members = normalized;
-      state.memberMap = {};
-      normalized.forEach(m => { state.memberMap[m.key] = m.name; });
-    }
+      function saveLocalCache() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ members: state.members, tags: state.tags, items: state.items }));
+        } catch (e) {}
+      }
+      function loadLocalCache() {
+        try {
+          const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (!d) return;
+          if (Array.isArray(d.members) && d.members.length) setMembers(d.members);
+          if (Array.isArray(d.tags) && d.tags.length) state.tags = [...new Set([...DEFAULT_TAGS, ...d.tags])];
+          if (Array.isArray(d.items)) state.items = d.items;
+        } catch (e) {}
+      }
 
-    function showToast(msg) {
-      const t = $('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2500);
-    }
+      function populateMembers() {
+        const sel = $('memberSelect');
+        const frag = document.createDocumentFragment();
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = '選擇人員';
+        frag.appendChild(ph);
+        state.members.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.key;
+          opt.textContent = m.name;
+          frag.appendChild(opt);
+        });
+        sel.replaceChildren(frag);
 
-    function setStatus(type, text) {
-      const dot = $('statusDot');
-      dot.className = 'status-dot ' + (type || '');
-      $('statusText').textContent = text;
-    }
-
-    function saveLocalCache() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        members: state.members,
-        tags: state.tags,
-        items: state.items
-      }));
-    }
-
-    function loadLocalCache() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (Array.isArray(d.members) && d.members.length) setMembers(d.members);
-        if (Array.isArray(d.tags) && d.tags.length) state.tags = Array.from(new Set([...DEFAULT_TAGS, ...d.tags]));
-        if (Array.isArray(d.items)) state.items = d.items;
-      } catch (e) {}
-    }
-
-    function populateMembers() {
-      const sel = $('memberSelect');
-      sel.innerHTML = '';
-
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = '選擇人員';
-      sel.appendChild(placeholder);
-
-      state.members.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.key;
-        opt.textContent = m.name;
-        sel.appendChild(opt);
-      });
-
-      const saved = getCookie(MEMBER_KEY) || localStorage.getItem(MEMBER_KEY) || '';
-      const validKeys = state.members.map(m => m.key);
-      if (saved && validKeys.includes(saved)) {
-        state.currentUser = saved;
-        sel.value = saved;
-      } else {
-        // 相容舊版 cookie 存名稱的情況，自動對應回 ABCD key
-        const byName = state.members.find(m => m.name === saved);
-        if (byName) {
-          state.currentUser = byName.key;
-          sel.value = byName.key;
-          setCookie(MEMBER_KEY, byName.key, 365);
-          localStorage.setItem(MEMBER_KEY, byName.key);
+        const saved = getCookie(MEMBER_KEY) || localStorage.getItem(MEMBER_KEY) || '';
+        const match = state.members.find(m => m.key === saved) || state.members.find(m => m.name === saved);
+        if (match) {
+          state.currentUser = match.key;
+          sel.value = match.key;
+          if (saved !== match.key) {
+            setCookie(MEMBER_KEY, match.key);
+            localStorage.setItem(MEMBER_KEY, match.key);
+          }
         } else {
           state.currentUser = '';
           sel.value = '';
         }
       }
-      applyMemberTheme(state.currentUser);
-    }
 
-    function collectTags() {
-      const set = new Set([...DEFAULT_TAGS, ...state.tags]);
-      state.items.forEach(it => { if (it.tag) set.add(it.tag.trim()); });
-      state.tags = Array.from(set).filter(Boolean);
-    }
-
-    function renderTagFilter() {
-      collectTags();
-      const wrap = $('tagFilter');
-      wrap.innerHTML = '';
-      const allBtn = document.createElement('span');
-      allBtn.className = 'tag-chip' + (state.filterTag === 'ALL' ? ' active' : '');
-      allBtn.textContent = '全部標籤';
-      allBtn.onclick = () => { state.filterTag = 'ALL'; renderTagFilter(); renderItems(); };
-      wrap.appendChild(allBtn);
-
-      state.tags.forEach(tag => {
-        const chip = document.createElement('span');
-        const c = getTagColor(tag);
-        chip.className = 'tag-chip' + (state.filterTag === tag ? ' active' : '');
-        chip.textContent = tag;
-        if (state.filterTag === tag) {
-          chip.style.background = c.text;
-          chip.style.color = '#ffffff';
-          chip.style.borderColor = c.text;
-        } else {
-          chip.style.background = c.bg;
-          chip.style.color = c.text;
-          chip.style.borderColor = c.border;
-        }
-        chip.onclick = () => { state.filterTag = tag; renderTagFilter(); renderItems(); };
-        wrap.appendChild(chip);
-      });
-    }
-
-    function renderItems() {
-      const grid = $('itemGrid');
-      grid.innerHTML = '';
-      const user = state.currentUser;
-
-      if (!user && state.scope !== 'all') {
-        $('emptyState').textContent = '請先從右上角「選擇人員」';
-        $('emptyState').style.display = 'block';
-        return;
+      function collectTags() {
+        const set = new Set([...DEFAULT_TAGS, ...state.tags]);
+        state.items.forEach(it => { if (it.tag) set.add(it.tag.trim()); });
+        state.tags = [...set].filter(Boolean);
       }
-      $('emptyState').textContent = '目前沒有符合條件的商品，點選右上角「＋ 新增商品」開始建立。';
 
-      const filtered = state.items.filter(it => {
-        const isMine = it.owner === user;
-        const isSharedToMe = Array.isArray(it.sharedWith) && it.sharedWith.includes(user) && it.owner !== user;
-        if (state.scope === 'mine' && !isMine) return false;
-        if (state.scope === 'shared' && !isSharedToMe) return false;
-        if (state.filterTag !== 'ALL' && it.tag !== state.filterTag) return false;
-        return true;
-      });
+      function renderTagFilter() {
+        collectTags();
+        const frag = document.createDocumentFragment();
+        const makeChip = (label, value, colors) => {
+          const chip = document.createElement('span');
+          const active = state.filterTag === value;
+          chip.className = 'tag-chip' + (active ? ' active' : '');
+          chip.textContent = label;
+          if (colors) {
+            chip.style.background = active ? colors.text : colors.bg;
+            chip.style.color = active ? '#fff' : colors.text;
+            chip.style.borderColor = active ? colors.text : colors.border;
+          }
+          chip.onclick = () => { state.filterTag = value; renderTagFilter(); renderItems(); };
+          return chip;
+        };
+        frag.appendChild(makeChip('全部標籤', 'ALL'));
+        state.tags.forEach(tag => frag.appendChild(makeChip(tag, tag, getTagColor(tag))));
+        $('tagFilter').replaceChildren(frag);
+      }
 
-      $('emptyState').style.display = filtered.length ? 'none' : 'block';
+      function renderItems() {
+        const grid = $('itemGrid');
+        const empty = $('emptyState');
+        const user = state.currentUser;
 
-      filtered.forEach(it => {
-        const statusByUser = it.statusByUser || {};
-        const bought = !!statusByUser[user];
-        const card = document.createElement('div');
-        card.className = 'card' + (bought ? ' bought' : '');
-
-        const header = document.createElement('div');
-        header.className = 'card-header';
-
-        const label = document.createElement('label');
-        label.className = 'check-title';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = bought;
-        cb.onchange = () => toggleBought(it.id, cb.checked);
-        const title = document.createElement('span');
-        title.className = 'item-title';
-        title.textContent = it.name;
-        label.appendChild(cb);
-        label.appendChild(title);
-        header.appendChild(label);
-        card.appendChild(header);
-
-        const meta = document.createElement('div');
-        meta.className = 'item-meta';
-        if (it.price) {
-          const pb = document.createElement('span');
-          pb.className = 'price-badge';
-          pb.textContent = (it.currency === 'TWD' ? 'NT$ ' : '¥ ') + Number(it.price).toLocaleString();
-          meta.appendChild(pb);
+        if (!user && state.scope !== 'all') {
+          grid.replaceChildren();
+          empty.textContent = '請先從右上角「選擇人員」';
+          empty.style.display = 'block';
+          return;
         }
-        if (it.tag) {
-          const tb = document.createElement('span');
-          const c = getTagColor(it.tag);
-          tb.className = 'tag-badge';
-          tb.textContent = '#' + it.tag;
-          tb.style.background = c.bg;
-          tb.style.color = c.text;
-          tb.style.border = '1px solid ' + c.border;
-          meta.appendChild(tb);
-        }
-        const ownerSpan = document.createElement('span');
-        ownerSpan.textContent = '建立：' + getMemberName(it.owner);
-        meta.appendChild(ownerSpan);
-        if (Array.isArray(it.sharedWith) && it.sharedWith.length) {
-          const sb = document.createElement('span');
-          sb.className = 'shared-badge';
-          sb.textContent = '分享：' + it.sharedWith.map(getMemberName).join(', ');
-          meta.appendChild(sb);
-        }
-        card.appendChild(meta);
+        empty.textContent = '目前沒有符合條件的商品，點選右上角「＋ 新增商品」開始建立。';
 
-        if (Array.isArray(it.images) && it.images.length) {
-          const imgList = it.images.map(x => x.url || x.dataUrl).filter(Boolean);
+        const filtered = state.items.filter(it => {
+          const isMine = it.owner === user;
+          const isShared = Array.isArray(it.sharedWith) && it.sharedWith.includes(user) && !isMine;
+          if (state.scope === 'mine' && !isMine) return false;
+          if (state.scope === 'shared' && !isShared) return false;
+          if (state.filterTag !== 'ALL' && it.tag !== state.filterTag) return false;
+          return true;
+        });
+
+        empty.style.display = filtered.length ? 'none' : 'block';
+        const frag = document.createDocumentFragment();
+
+        filtered.forEach(it => {
+          const bought = !!(it.statusByUser && it.statusByUser[user]);
+          const card = document.createElement('div');
+          card.className = 'card' + (bought ? ' bought' : '');
+          card.style.backgroundColor = getMemberCardColor(it.owner);
+
+          // Header: checkbox + title + top-right tag
+          const header = document.createElement('div');
+          header.className = 'card-header';
+          const label = document.createElement('label');
+          label.className = 'check-title';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = bought;
+          cb.onchange = () => toggleBought(it.id, cb.checked);
+          const title = document.createElement('span');
+          title.className = 'item-title';
+          title.textContent = it.name;
+          label.append(cb, title);
+          header.appendChild(label);
+
+          if (it.tag) {
+            const c = getTagColor(it.tag);
+            const tb = document.createElement('span');
+            tb.className = 'tag-badge';
+            tb.textContent = '#' + it.tag;
+            tb.style.background = c.bg;
+            tb.style.color = c.text;
+            tb.style.border = '1px solid ' + c.border;
+            header.appendChild(tb);
+          }
+          card.appendChild(header);
+
+          // Meta: price & sharedWith
+          if (it.price || (Array.isArray(it.sharedWith) && it.sharedWith.length)) {
+            const meta = document.createElement('div');
+            meta.className = 'item-meta';
+            if (it.price) {
+              const pb = document.createElement('span');
+              pb.className = 'price-badge';
+              pb.textContent = (it.currency === 'TWD' ? 'NT$ ' : '¥ ') + Number(it.price).toLocaleString();
+              meta.appendChild(pb);
+            }
+            if (Array.isArray(it.sharedWith) && it.sharedWith.length) {
+              const sb = document.createElement('span');
+              sb.className = 'shared-badge';
+              sb.textContent = '分享：' + it.sharedWith.map(getMemberName).join(', ');
+              meta.appendChild(sb);
+            }
+            card.appendChild(meta);
+          }
+
+          // Gallery
+          const imgList = Array.isArray(it.images) ? it.images.map(x => x.url || x.dataUrl).filter(Boolean) : [];
           if (imgList.length) {
             const gal = document.createElement('div');
             gal.className = 'gallery';
@@ -1023,614 +756,547 @@
               const img = document.createElement('img');
               img.src = src;
               img.loading = 'lazy';
+              img.decoding = 'async';
               img.onclick = () => openLightboxGallery(imgList, imgIdx);
               gal.appendChild(img);
             });
             card.appendChild(gal);
           }
-        }
 
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
-        const left = document.createElement('div');
-        if (it.url) {
-          const a = document.createElement('a');
-          a.href = it.url;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          a.textContent = '🔗 參考連結';
-          left.appendChild(a);
-        }
-        const right = document.createElement('div');
-        right.style.display = 'flex';
-        right.style.gap = '6px';
-        const editBtn = document.createElement('button');
-        editBtn.className = 'btn-secondary btn-icon';
-        editBtn.textContent = '編輯';
-        editBtn.onclick = () => openItemModal(it);
-        right.appendChild(editBtn);
+          // Actions: owner + updatedAt + link (left) | edit & delete (right)
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+          const left = document.createElement('div');
+          left.className = 'card-actions-left';
 
-        if (it.owner === user) {
-          const delBtn = document.createElement('button');
-          delBtn.className = 'btn-danger btn-icon';
-          delBtn.textContent = '刪除';
-          delBtn.onclick = () => deleteItem(it.id);
-          right.appendChild(delBtn);
-        }
-        actions.appendChild(left);
-        actions.appendChild(right);
-        card.appendChild(actions);
+          const ownerSpan = document.createElement('span');
+          ownerSpan.className = 'owner-text';
+          ownerSpan.textContent = '建立：' + getMemberName(it.owner);
+          left.appendChild(ownerSpan);
 
-        grid.appendChild(card);
-      });
-    }
+          if (it.updatedAt) {
+            const timeStr = formatTime(it.updatedAt);
+            if (timeStr) {
+              const timeSpan = document.createElement('span');
+              timeSpan.className = 'time-text';
+              timeSpan.textContent = timeStr;
+              left.appendChild(timeSpan);
+            }
+          }
+          if (it.url) {
+            const a = document.createElement('a');
+            a.href = it.url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = '🔗 參考連結';
+            left.appendChild(a);
+          }
 
-    function queueOp(op) {
-      state.pendingOps.push(op);
-      saveLocalCache();
-      setStatus('syncing', '待同步 (' + state.pendingOps.length + ')');
-      clearTimeout(state.syncTimer);
-      state.syncTimer = setTimeout(flushSync, 800);
-    }
+          const right = document.createElement('div');
+          right.className = 'card-actions-right';
+          const editBtn = document.createElement('button');
+          editBtn.className = 'btn-secondary btn-icon';
+          editBtn.textContent = '編輯';
+          editBtn.disabled = bought;
+          editBtn.onclick = () => { if (!bought) openItemModal(it); };
+          right.appendChild(editBtn);
 
-    async function flushSync() {
-      if (!state.gasUrl) {
-        setStatus('error', '未設定 GAS 網址');
-        return;
-      }
-      if (state.isSyncing || !state.pendingOps.length) return;
-      state.isSyncing = true;
-      const batch = state.pendingOps.splice(0, state.pendingOps.length);
-      setStatus('syncing', '儲存中...');
-      try {
-        const res = await fetch(state.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'batchUpdate', ops: batch })
+          if (it.owner === user) {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn-danger btn-icon';
+            delBtn.textContent = '刪除';
+            delBtn.disabled = bought;
+            delBtn.onclick = () => { if (!bought) deleteItem(it.id); };
+            right.appendChild(delBtn);
+          }
+
+          actions.append(left, right);
+          card.appendChild(actions);
+          frag.appendChild(card);
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || '同步失敗');
-        if (Array.isArray(data.items)) {
-          state.items = data.items;
+
+        grid.replaceChildren(frag);
+      }
+
+      function queueOp(op) {
+        state.pendingOps.push(op);
+        saveLocalCache();
+        setStatus('syncing', `待同步 (${state.pendingOps.length})`);
+        clearTimeout(state.syncTimer);
+        state.syncTimer = setTimeout(flushSync, 800);
+      }
+
+      async function flushSync() {
+        if (state.isSyncing || !state.pendingOps.length) return;
+        state.isSyncing = true;
+        const batch = state.pendingOps.splice(0);
+        setStatus('syncing', '儲存中...');
+        try {
+          const res = await fetch(GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'batchUpdate', ops: batch })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '同步失敗');
+          if (Array.isArray(data.items)) {
+            state.items = data.items;
+            saveLocalCache();
+            renderTagFilter();
+            renderItems();
+          }
+          setStatus('saved', '已儲存');
+        } catch (err) {
+          state.pendingOps.unshift(...batch);
+          setStatus('error', '儲存失敗，點此重試');
+          showToast('同步失敗：' + err.message);
+        } finally {
+          state.isSyncing = false;
+        }
+      }
+
+      function extractMembers(raw) {
+        if (!raw || typeof raw !== 'object') return [];
+        const mObj = (raw.members && typeof raw.members === 'object' && !Array.isArray(raw.members))
+          ? raw.members
+          : (raw.data?.members && typeof raw.data.members === 'object' && !Array.isArray(raw.data.members) ? raw.data.members : null);
+        if (mObj) return normalizeMembers(Object.entries(mObj).map(([k, v]) => ({ key: String(k).trim(), name: String(v).trim() })));
+        const arr = raw.members || raw.users || raw.people || raw.list || (Array.isArray(raw) ? raw : null);
+        if (Array.isArray(arr)) return normalizeMembers(arr);
+        return normalizeMembers(Object.entries(raw).map(([k, v]) => ({ key: String(k).trim(), name: typeof v === 'string' ? v.trim() : String(k).trim() })));
+      }
+
+      async function loadLocalMembers() {
+        for (const path of MEALS_JSON_PATHS) {
+          try {
+            const res = await fetch(`${path}?_=${Date.now()}`);
+            if (!res.ok) continue;
+            const list = extractMembers(await res.json());
+            if (list.length) return list;
+          } catch (e) {}
+        }
+        return [];
+      }
+
+      async function fetchInitialData() {
+        const localMembers = await loadLocalMembers();
+        if (localMembers.length) {
+          setMembers(localMembers);
+          populateMembers();
+        }
+        setStatus('syncing', '讀取中...');
+        try {
+          const res = await fetch(`${GAS_URL}?action=getData`);
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '讀取失敗');
+          if (!localMembers.length && Array.isArray(data.members) && data.members.length) setMembers(data.members);
+          if (Array.isArray(data.items)) state.items = data.items;
           saveLocalCache();
+          populateMembers();
+          renderTagFilter();
+          renderItems();
+          setStatus('saved', '已同步');
+        } catch (err) {
+          setStatus('error', '連線失敗，顯示快取');
+          populateMembers();
           renderTagFilter();
           renderItems();
         }
-        setStatus('saved', '已儲存');
-      } catch (err) {
-        console.error(err);
-        state.pendingOps.unshift(...batch);
-        setStatus('error', '儲存失敗，點此重試');
-        showToast('同步失敗：' + err.message);
-      } finally {
-        state.isSyncing = false;
-      }
-    }
-
-    function extractMembersFromJson(raw) {
-      if (!raw) return [];
-      let entries = [];
-      if (raw && typeof raw === 'object') {
-        const memberObj = raw.members && typeof raw.members === 'object' && !Array.isArray(raw.members)
-          ? raw.members
-          : (raw.data && raw.data.members && typeof raw.data.members === 'object' && !Array.isArray(raw.data.members) ? raw.data.members : null);
-        if (memberObj) {
-          entries = Object.entries(memberObj).map(([k, v]) => ({ key: String(k).trim(), name: String(v).trim() }));
-        } else if (Array.isArray(raw.members)) {
-          entries = normalizeMembers(raw.members);
-        } else if (Array.isArray(raw.users)) {
-          entries = normalizeMembers(raw.users);
-        } else if (Array.isArray(raw.people)) {
-          entries = normalizeMembers(raw.people);
-        } else if (Array.isArray(raw.list)) {
-          entries = normalizeMembers(raw.list);
-        } else if (Array.isArray(raw)) {
-          entries = normalizeMembers(raw);
-        } else {
-          entries = Object.entries(raw).map(([k, v]) => ({ key: String(k).trim(), name: typeof v === 'string' ? v.trim() : String(k).trim() }));
-        }
-      }
-      return normalizeMembers(entries);
-    }
-
-    async function loadMembersFromLocalMealsJson() {
-      const candidates = [
-        './CostData/meals.json',
-        '../CostData/meals.json',
-        '/Hokkaido/CostData/meals.json',
-        'CostData/meals.json'
-      ];
-      for (const path of candidates) {
-        try {
-          const res = await fetch(path + '?_=' + Date.now());
-          if (!res.ok) continue;
-          const raw = await res.json();
-          const list = extractMembersFromJson(raw);
-          if (list.length) {
-            console.log('[shopping_list] Loaded members from', path, list);
-            return list;
-          }
-        } catch (e) {
-          console.warn('[shopping_list] Failed loading', path, e);
-        }
-      }
-      return [];
-    }
-
-    async function fetchInitialData() {
-      const localMembers = await loadMembersFromLocalMealsJson();
-      if (localMembers.length) {
-        setMembers(localMembers);
-        populateMembers();
       }
 
-      if (!state.gasUrl) {
-        setStatus('error', '請先設定 GAS');
-        populateMembers();
-        renderTagFilter();
+      function toggleBought(id, checked) {
+        const it = state.items.find(x => x.id === id);
+        if (!it) return;
+        it.statusByUser = it.statusByUser || {};
+        it.statusByUser[state.currentUser] = checked;
+        it.updatedAt = Date.now();
         renderItems();
-        return;
+        queueOp({ type: 'setStatus', id, user: state.currentUser, bought: checked, updatedAt: it.updatedAt });
       }
-      setStatus('syncing', '讀取中...');
-      try {
-        const res = await fetch(state.gasUrl + (state.gasUrl.includes('?') ? '&' : '?') + 'action=getData');
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || '讀取失敗');
-        if (!localMembers.length && Array.isArray(data.members) && data.members.length) {
-          setMembers(data.members);
-        }
-        if (Array.isArray(data.items)) state.items = data.items;
-        saveLocalCache();
-        populateMembers();
-        renderTagFilter();
+
+      function deleteItem(id) {
+        if (!confirm('確定要刪除此商品嗎？')) return;
+        state.items = state.items.filter(x => x.id !== id);
         renderItems();
-        setStatus('saved', '已同步');
-      } catch (err) {
-        console.error(err);
-        setStatus('error', '連線失敗，顯示快取');
-        populateMembers();
-        renderTagFilter();
-        renderItems();
+        queueOp({ type: 'delete', id, user: state.currentUser });
       }
-    }
 
-    function toggleBought(id, checked) {
-      const it = state.items.find(x => x.id === id);
-      if (!it) return;
-      if (!it.statusByUser) it.statusByUser = {};
-      it.statusByUser[state.currentUser] = checked;
-      it.updatedAt = Date.now();
-      renderItems();
-      queueOp({
-        type: 'setStatus',
-        id,
-        user: state.currentUser,
-        bought: checked,
-        updatedAt: it.updatedAt
-      });
-    }
+      function updateTagSuggestions(val) {
+        const box = $('tagSuggestions');
+        const q = val.trim().toLowerCase();
+        const matches = q ? state.tags.filter(t => t.toLowerCase().includes(q) || q.includes(t.toLowerCase())) : [];
+        if (!matches.length) { box.classList.remove('open'); return; }
+        const frag = document.createDocumentFragment();
+        matches.forEach(t => {
+          const div = document.createElement('div');
+          div.className = 'suggestion-item';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = t;
+          const hintSpan = document.createElement('span');
+          hintSpan.style.cssText = 'color:#64748b;font-size:0.75rem;';
+          hintSpan.textContent = '已存在';
+          div.append(nameSpan, hintSpan);
+          div.onclick = () => { $('itemTag').value = t; box.classList.remove('open'); };
+          frag.appendChild(div);
+        });
+        box.replaceChildren(frag);
+        box.classList.add('open');
+      }
 
-    function deleteItem(id) {
-      if (!confirm('確定要刪除此商品嗎？')) return;
-      state.items = state.items.filter(x => x.id !== id);
-      renderItems();
-      queueOp({ type: 'delete', id, user: state.currentUser });
-    }
-
-    // Tag suggestion
-    function updateTagSuggestions(val) {
-      const box = $('tagSuggestions');
-      const q = val.trim().toLowerCase();
-      if (!q) { box.classList.remove('open'); return; }
-      const matches = state.tags.filter(t => t.toLowerCase().includes(q) || q.includes(t.toLowerCase()));
-      if (!matches.length) { box.classList.remove('open'); return; }
-      box.innerHTML = '';
-      matches.forEach(t => {
-        const div = document.createElement('div');
-        div.className = 'suggestion-item';
-        div.innerHTML = `<span>${t}</span><span style="color:#64748b;font-size:0.75rem;">已存在</span>`;
-        div.onclick = () => { $('itemTag').value = t; box.classList.remove('open'); };
-        box.appendChild(div);
-      });
-      box.classList.add('open');
-    }
-
-    // Image upload helpers
-    function compressImage(file, maxDim = 1280, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const r = Math.min(maxDim / width, maxDim / height);
-              width = Math.round(width * r);
-              height = Math.round(height * r);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve({ dataUrl, mimeType: 'image/jpeg', fileName: (file.name || 'item') + '.jpg' });
+      function compressImage(file, maxDim = 800, quality = 0.65) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                const r = Math.min(maxDim / width, maxDim / height);
+                width = Math.round(width * r);
+                height = Math.round(height * r);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+              resolve({ dataUrl: canvas.toDataURL('image/jpeg', quality), mimeType: 'image/jpeg', fileName: (file.name || 'item') + '.jpg' });
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
           };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadDraftImageToGas(slotIndex) {
-      const slot = state.draftImages[slotIndex];
-      if (!slot || !slot.dataUrl || !state.gasUrl) return;
-      slot.uploading = true;
-      renderImageSlots();
-      try {
-        const base64 = slot.dataUrl.split(',')[1];
-        const res = await fetch(state.gasUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'uploadImage',
-            base64,
-            mimeType: slot.mimeType || 'image/jpeg',
-            fileName: slot.fileName || ('shop_' + Date.now() + '.jpg')
-          })
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || '圖片上傳失敗');
-        slot.fileId = data.fileId;
-        slot.url = data.url;
-        slot.dataUrl = '';
-        showToast('圖片已上傳至雲端硬碟');
-      } catch (err) {
-        showToast('圖片上傳失敗：' + err.message);
-      } finally {
-        slot.uploading = false;
-        renderImageSlots();
       }
-    }
 
-    async function handleFileForSlot(slotIndex, file) {
-      try {
-        const comp = await compressImage(file);
-        state.draftImages[slotIndex] = { ...state.draftImages[slotIndex], ...comp, url: '' };
+      async function uploadDraftImage(idx) {
+        const slot = state.draftImages[idx];
+        if (!slot || !slot.dataUrl) return;
+        slot.uploading = true;
         renderImageSlots();
-        if (state.gasUrl) await uploadDraftImageToGas(slotIndex);
-      } catch (err) {
-        showToast('讀取圖片失敗');
+        try {
+          const res = await fetch(GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadImage',
+              base64: slot.dataUrl.split(',')[1],
+              mimeType: slot.mimeType || 'image/jpeg',
+              fileName: slot.fileName || `shop_${Date.now()}.jpg`
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '圖片上傳失敗');
+          slot.fileId = data.fileId;
+          slot.url = data.url;
+          slot.dataUrl = '';
+          showToast('圖片已上傳至雲端硬碟');
+        } catch (err) {
+          showToast('圖片上傳失敗：' + err.message);
+        } finally {
+          slot.uploading = false;
+          renderImageSlots();
+        }
       }
-    }
 
-    function renderImageSlots() {
-      const wrap = $('imageSlots');
-      wrap.innerHTML = '';
-      if (!state.draftImages.length) state.draftImages.push({ id: Date.now() });
+      async function handleFileForSlot(idx, file) {
+        try {
+          const comp = await compressImage(file);
+          state.draftImages[idx] = { ...state.draftImages[idx], ...comp, url: '' };
+          renderImageSlots();
+          await uploadDraftImage(idx);
+        } catch (e) {
+          showToast('讀取圖片失敗');
+        }
+      }
 
-      state.draftImages.forEach((slot, idx) => {
-        const box = document.createElement('div');
-        box.className = 'img-slot';
+      function renderImageSlots() {
+        const wrap = $('imageSlots');
+        if (!state.draftImages.length) state.draftImages.push({ id: Date.now() });
+        const frag = document.createDocumentFragment();
 
-        box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('dragover'); });
-        box.addEventListener('dragleave', () => box.classList.remove('dragover'));
-        box.addEventListener('drop', async e => {
-          e.preventDefault();
-          box.classList.remove('dragover');
-          const files = e.dataTransfer.files;
-          if (files && files.length && files[0].type.startsWith('image/')) {
-            await handleFileForSlot(idx, files[0]);
-            return;
+        state.draftImages.forEach((slot, idx) => {
+          const box = document.createElement('div');
+          box.className = 'img-slot';
+          box.ondragover = e => { e.preventDefault(); box.classList.add('dragover'); };
+          box.ondragleave = () => box.classList.remove('dragover');
+          box.ondrop = async e => {
+            e.preventDefault();
+            box.classList.remove('dragover');
+            const f = e.dataTransfer.files?.[0];
+            if (f && f.type.startsWith('image/')) return handleFileForSlot(idx, f);
+            const url = (e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain') || '').trim();
+            if (/^https?:\/\//i.test(url)) {
+              state.draftImages[idx] = { ...slot, url, dataUrl: '' };
+              renderImageSlots();
+              showToast('已套用拖拉的網路圖片網址');
+            }
+          };
+
+          if (state.draftImages.length > 1) {
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'remove-slot';
+            rm.textContent = '×';
+            rm.onclick = () => { state.draftImages.splice(idx, 1); renderImageSlots(); };
+            box.appendChild(rm);
           }
-          const imgUrl = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain');
-          if (imgUrl && /^https?:\/\//i.test(imgUrl.trim())) {
-            state.draftImages[idx] = { ...slot, url: imgUrl.trim(), dataUrl: '' };
-            renderImageSlots();
-            showToast('已套用拖拉的網路圖片網址');
+
+          const preview = slot.url || slot.dataUrl;
+          if (preview) {
+            const img = document.createElement('img');
+            img.src = preview;
+            box.appendChild(img);
+          } else {
+            const hint = document.createElement('div');
+            hint.className = 'drop-hint';
+            hint.textContent = '拖拉圖片至此\n或用下方按鈕';
+            box.appendChild(hint);
           }
-        });
 
-        if (state.draftImages.length > 1) {
-          const rm = document.createElement('button');
-          rm.type = 'button';
-          rm.className = 'remove-slot';
-          rm.textContent = '×';
-          rm.onclick = () => { state.draftImages.splice(idx, 1); renderImageSlots(); };
-          box.appendChild(rm);
-        }
+          if (slot.uploading) {
+            const st = document.createElement('div');
+            st.style.cssText = 'font-size:0.72rem;color:#d97706;';
+            st.textContent = '上傳雲端中...';
+            box.appendChild(st);
+          }
 
-        const preview = slot.url || slot.dataUrl;
-        if (preview) {
-          const img = document.createElement('img');
-          img.src = preview;
-          box.appendChild(img);
-        } else {
-          const hint = document.createElement('div');
-          hint.className = 'drop-hint';
-          hint.textContent = '拖拉圖片至此\n或用下方按鈕';
-          hint.style.whiteSpace = 'pre-line';
-          hint.style.padding = '20px 4px';
-          box.appendChild(hint);
-        }
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*';
+          fileInput.hidden = true;
+          fileInput.onchange = e => { if (e.target.files?.[0]) handleFileForSlot(idx, e.target.files[0]); };
 
-        if (slot.uploading) {
-          const st = document.createElement('div');
-          st.style.fontSize = '0.72rem';
-          st.style.color = '#d97706';
-          st.textContent = '上傳雲端中...';
-          box.appendChild(st);
-        }
+          const btns = document.createElement('div');
+          btns.className = 'slot-btns';
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'btn-secondary';
+          upBtn.textContent = '上傳';
+          upBtn.onclick = () => fileInput.click();
 
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = 'image/*';
-        fileInput.style.display = 'none';
-        fileInput.onchange = e => {
-          if (e.target.files && e.target.files[0]) handleFileForSlot(idx, e.target.files[0]);
-        };
-
-        const btns = document.createElement('div');
-        btns.className = 'slot-btns';
-        const uploadBtn = document.createElement('button');
-        uploadBtn.type = 'button';
-        uploadBtn.className = 'btn-secondary';
-        uploadBtn.textContent = '上傳';
-        uploadBtn.onclick = () => fileInput.click();
-
-        const pasteBtn = document.createElement('button');
-        pasteBtn.type = 'button';
-        pasteBtn.className = 'btn-secondary';
-        pasteBtn.textContent = '貼上';
-        pasteBtn.onclick = async () => {
-          try {
-            if (navigator.clipboard && navigator.clipboard.read) {
-              const items = await navigator.clipboard.read();
-              for (const item of items) {
-                const imgType = item.types.find(t => t.startsWith('image/'));
-                if (imgType) {
-                  const blob = await item.getType(imgType);
-                  await handleFileForSlot(idx, new File([blob], 'paste.png', { type: imgType }));
-                  return;
+          const pasteBtn = document.createElement('button');
+          pasteBtn.type = 'button';
+          pasteBtn.className = 'btn-secondary';
+          pasteBtn.textContent = '貼上';
+          pasteBtn.onclick = async () => {
+            try {
+              if (navigator.clipboard?.read) {
+                for (const item of await navigator.clipboard.read()) {
+                  const type = item.types.find(t => t.startsWith('image/'));
+                  if (type) return handleFileForSlot(idx, new File([await item.getType(type)], 'paste.png', { type }));
                 }
               }
+              const text = (await navigator.clipboard.readText() || '').trim();
+              if (/^https?:\/\//i.test(text)) {
+                state.draftImages[idx] = { ...slot, url: text, dataUrl: '' };
+                renderImageSlots();
+                return showToast('已貼上圖片網址');
+              }
+              showToast('剪貼簿中沒有圖片或網址');
+            } catch (e) {
+              showToast('請允許剪貼簿權限，或直接拖拉/上傳圖片');
             }
-            const text = await navigator.clipboard.readText();
-            if (text && /^https?:\/\//i.test(text.trim())) {
-              state.draftImages[idx] = { ...slot, url: text.trim(), dataUrl: '' };
-              renderImageSlots();
-              showToast('已貼上圖片網址');
-              return;
-            }
-            showToast('剪貼簿中沒有圖片或網址');
-          } catch (err) {
-            showToast('請允許剪貼簿權限，或直接拖拉/上傳圖片');
-          }
-        };
+          };
 
-        btns.appendChild(uploadBtn);
-        btns.appendChild(pasteBtn);
-        box.appendChild(fileInput);
-        box.appendChild(btns);
-        wrap.appendChild(box);
-      });
-
-      const addSlot = document.createElement('button');
-      addSlot.type = 'button';
-      addSlot.className = 'add-slot-btn';
-      addSlot.innerHTML = '<span style="font-size:1.3rem;">＋</span><span>加圖片</span>';
-      addSlot.onclick = () => {
-        state.draftImages.push({ id: Date.now() + Math.random() });
-        renderImageSlots();
-      };
-      wrap.appendChild(addSlot);
-    }
-
-    function openItemModal(item = null) {
-      $('editId').value = item ? item.id : '';
-      $('modalTitle').textContent = item ? '編輯商品' : '新增商品';
-      $('itemName').value = item ? item.name : '';
-      $('itemPrice').value = item && item.price ? item.price : '';
-      $('itemCurrency').value = item ? (item.currency || 'JPY') : 'JPY';
-      $('itemTag').value = item ? (item.tag || '') : '';
-      $('itemUrl').value = item ? (item.url || '') : '';
-      $('tagSuggestions').classList.remove('open');
-
-      const qt = $('quickTags');
-      qt.innerHTML = '';
-      DEFAULT_TAGS.forEach(t => {
-        const b = document.createElement('span');
-        const c = getTagColor(t);
-        b.className = 'tag-chip';
-        b.textContent = t;
-        b.style.background = c.bg;
-        b.style.color = c.text;
-        b.style.borderColor = c.border;
-        b.onclick = () => { $('itemTag').value = t; };
-        qt.appendChild(b);
-      });
-
-      const sc = $('shareChecks');
-      sc.innerHTML = '';
-      const others = (state.members.length ? state.members : []).filter(m => m.key !== state.currentUser);
-      const selectedShared = item && Array.isArray(item.sharedWith) ? item.sharedWith : [];
-      if (!others.length) {
-        sc.innerHTML = '<span style="font-size:0.8rem;color:#64748b;">尚未載入其他成員名單</span>';
-      } else {
-        others.forEach(m => {
-          const lab = document.createElement('label');
-          lab.className = 'share-check';
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.value = m.key;
-          cb.checked = selectedShared.includes(m.key);
-          lab.appendChild(cb);
-          lab.appendChild(document.createTextNode(m.name));
-          sc.appendChild(lab);
+          btns.append(upBtn, pasteBtn);
+          box.append(fileInput, btns);
+          frag.appendChild(box);
         });
+
+        const addSlot = document.createElement('button');
+        addSlot.type = 'button';
+        addSlot.className = 'add-slot-btn';
+        addSlot.innerHTML = '<span style="font-size:1.3rem;">＋</span><span>加圖片</span>';
+        addSlot.onclick = () => { state.draftImages.push({ id: Date.now() + Math.random() }); renderImageSlots(); };
+        frag.appendChild(addSlot);
+        wrap.replaceChildren(frag);
       }
 
-      state.draftImages = item && Array.isArray(item.images) && item.images.length
-        ? item.images.map(x => ({ ...x }))
-        : [{ id: Date.now() }];
-      renderImageSlots();
-      $('itemModal').classList.add('open');
-    }
+      function openItemModal(item = null) {
+        $('editId').value = item ? item.id : '';
+        $('modalTitle').textContent = item ? '編輯商品' : '新增商品';
+        $('itemName').value = item ? item.name : '';
+        $('itemPrice').value = item?.price || '';
+        $('itemCurrency').value = item?.currency || 'JPY';
+        $('itemTag').value = item?.tag || '';
+        $('itemUrl').value = item?.url || '';
+        $('tagSuggestions').classList.remove('open');
 
-    // Event bindings
-    $('memberSelect').onchange = e => {
-      state.currentUser = e.target.value;
-      if (state.currentUser) {
-        setCookie(MEMBER_KEY, state.currentUser, 365);
-        localStorage.setItem(MEMBER_KEY, state.currentUser);
-      } else {
-        setCookie(MEMBER_KEY, '', -1);
-        localStorage.removeItem(MEMBER_KEY);
+        const qFrag = document.createDocumentFragment();
+        DEFAULT_TAGS.forEach(t => {
+          const c = getTagColor(t);
+          const b = document.createElement('span');
+          b.className = 'tag-chip';
+          b.textContent = t;
+          b.style.cssText = `background:${c.bg};color:${c.text};border-color:${c.border};`;
+          b.onclick = () => { $('itemTag').value = t; };
+          qFrag.appendChild(b);
+        });
+        $('quickTags').replaceChildren(qFrag);
+
+        const others = state.members.filter(m => m.key !== state.currentUser);
+        const shared = Array.isArray(item?.sharedWith) ? item.sharedWith : [];
+        const sc = $('shareChecks');
+        if (!others.length) {
+          sc.innerHTML = '<span style="font-size:0.8rem;color:#64748b;">尚未載入其他成員名單</span>';
+        } else {
+          const sFrag = document.createDocumentFragment();
+          others.forEach(m => {
+            const lab = document.createElement('label');
+            lab.className = 'share-check';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = m.key;
+            cb.checked = shared.includes(m.key);
+            lab.append(cb, document.createTextNode(m.name));
+            sFrag.appendChild(lab);
+          });
+          sc.replaceChildren(sFrag);
+        }
+
+        state.draftImages = Array.isArray(item?.images) && item.images.length ? item.images.map(x => ({ ...x })) : [{ id: Date.now() }];
+        renderImageSlots();
+        $('itemModal').classList.add('open');
       }
-      applyMemberTheme(state.currentUser);
-      renderItems();
-    };
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.scope = btn.dataset.scope;
+
+      // Lightbox gallery
+      function updateLightboxView() {
+        if (!lbImages.length) return;
+        $('lightboxImg').src = lbImages[lbIndex];
+        const multi = lbImages.length > 1;
+        $('lbPrev').classList.toggle('show', multi);
+        $('lbNext').classList.toggle('show', multi);
+        $('lbCounter').textContent = multi ? `${lbIndex + 1} / ${lbImages.length}` : '';
+        const dFrag = document.createDocumentFragment();
+        if (multi) {
+          lbImages.forEach((_, idx) => {
+            const dot = document.createElement('span');
+            dot.className = 'lb-dot' + (idx === lbIndex ? ' active' : '');
+            dot.onclick = e => { e.stopPropagation(); lbIndex = idx; updateLightboxView(); };
+            dFrag.appendChild(dot);
+          });
+        }
+        $('lbDots').replaceChildren(dFrag);
+      }
+      function openLightboxGallery(images, startIndex = 0) {
+        lbImages = images.slice();
+        lbIndex = Math.max(0, Math.min(startIndex, lbImages.length - 1));
+        updateLightboxView();
+        $('lightbox').classList.add('open');
+      }
+      function lbStep(delta) {
+        if (lbImages.length <= 1) return;
+        lbIndex = (lbIndex + delta + lbImages.length) % lbImages.length;
+        updateLightboxView();
+      }
+      function closeLightbox() {
+        $('lightbox').classList.remove('open');
+        lbImages = [];
+        lbIndex = 0;
+      }
+
+      // Events
+      $('memberSelect').onchange = e => {
+        state.currentUser = e.target.value;
+        if (state.currentUser) {
+          setCookie(MEMBER_KEY, state.currentUser);
+          localStorage.setItem(MEMBER_KEY, state.currentUser);
+        } else {
+          setCookie(MEMBER_KEY, '', -1);
+          localStorage.removeItem(MEMBER_KEY);
+        }
         renderItems();
       };
-    });
-    $('addBtn').onclick = () => openItemModal(null);
-    $('closeModal').onclick = () => $('itemModal').classList.remove('open');
-    $('cancelBtn').onclick = () => $('itemModal').classList.remove('open');
-    $('itemTag').oninput = e => updateTagSuggestions(e.target.value);
-    $('itemTag').onblur = () => setTimeout(() => $('tagSuggestions').classList.remove('open'), 180);
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.scope = btn.dataset.scope;
+          renderItems();
+        };
+      });
+      $('addBtn').onclick = () => {
+        if (!state.currentUser) {
+          const wrap = $('memberSelect').closest('.member-select-wrap');
+          showToast('⚠️ 請先從右上角選擇人員後再新增商品！');
+          if (wrap) {
+            wrap.style.borderColor = '#dc2626';
+            wrap.style.boxShadow = '0 0 0 3px rgba(220, 38, 38, 0.25)';
+            wrap.style.backgroundColor = '#fef2f2';
+            setTimeout(() => {
+              wrap.style.borderColor = '';
+              wrap.style.boxShadow = '';
+              wrap.style.backgroundColor = '';
+            }, 2200);
+          }
+          $('memberSelect').focus();
+          return;
+        }
+        openItemModal(null);
+      };
+      $('closeModal').onclick = $('cancelBtn').onclick = () => $('itemModal').classList.remove('open');
+      $('itemTag').oninput = e => updateTagSuggestions(e.target.value);
+      $('itemTag').onblur = () => setTimeout(() => $('tagSuggestions').classList.remove('open'), 180);
 
-    $('itemForm').onsubmit = e => {
-      e.preventDefault();
-      const id = $('editId').value || ('item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
-      const name = $('itemName').value.trim();
-      if (!name) return;
-      const price = $('itemPrice').value ? Number($('itemPrice').value) : 0;
-      const currency = $('itemCurrency').value;
-      const tag = $('itemTag').value.trim();
-      const url = $('itemUrl').value.trim();
-      const sharedWith = Array.from(document.querySelectorAll('#shareChecks input:checked')).map(cb => cb.value);
-      const images = state.draftImages
-        .filter(s => s.url || s.dataUrl)
-        .map(s => ({ fileId: s.fileId || '', url: s.url || s.dataUrl }));
-
-      const existing = state.items.find(x => x.id === id);
-      const itemObj = existing ? {
-        ...existing, name, price, currency, tag, url, sharedWith, images, updatedAt: Date.now()
-      } : {
-        id, name, price, currency, tag, url, owner: state.currentUser, sharedWith, images, statusByUser: {}, updatedAt: Date.now()
+      $('itemForm').onsubmit = e => {
+        e.preventDefault();
+        const name = $('itemName').value.trim();
+        if (!name) return;
+        const id = $('editId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const payload = {
+          name,
+          price: $('itemPrice').value ? Number($('itemPrice').value) : 0,
+          currency: $('itemCurrency').value,
+          tag: $('itemTag').value.trim(),
+          url: $('itemUrl').value.trim(),
+          sharedWith: [...document.querySelectorAll('#shareChecks input:checked')].map(cb => cb.value),
+          images: state.draftImages.filter(s => s.url || s.dataUrl).map(s => ({ fileId: s.fileId || '', url: s.url || s.dataUrl })),
+          updatedAt: Date.now()
+        };
+        const existing = state.items.find(x => x.id === id);
+        const itemObj = existing ? Object.assign(existing, payload) : { id, ...payload, owner: state.currentUser, statusByUser: {} };
+        if (!existing) state.items.unshift(itemObj);
+        collectTags();
+        renderTagFilter();
+        renderItems();
+        $('itemModal').classList.remove('open');
+        queueOp({ type: 'upsert', item: itemObj });
       };
 
-      if (existing) {
-        Object.assign(existing, itemObj);
-      } else {
-        state.items.unshift(itemObj);
-      }
-      collectTags();
+      $('statusPill').onclick = () => state.pendingOps.length ? flushSync() : fetchInitialData();
+      $('statusPill').ondblclick = () => { localStorage.removeItem(STORAGE_KEY); showToast('已清除本地快取'); fetchInitialData(); };
+
+      $('lbClose').onclick = e => { e.stopPropagation(); closeLightbox(); };
+      $('lbPrev').onclick = e => { e.stopPropagation(); lbStep(-1); };
+      $('lbNext').onclick = e => { e.stopPropagation(); lbStep(1); };
+      $('lightbox').onclick = e => { if (e.target === $('lightbox') || e.target === $('lbStage')) closeLightbox(); };
+
+      let touchStartX = 0, touchStartY = 0;
+      $('lightbox').addEventListener('touchstart', e => {
+        if (e.touches?.[0]) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
+      }, { passive: true });
+      $('lightbox').addEventListener('touchend', e => {
+        if (!e.changedTouches?.[0] || lbImages.length <= 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) lbStep(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
+      document.addEventListener('keydown', e => {
+        if (!$('lightbox').classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') lbStep(-1);
+        else if (e.key === 'ArrowRight') lbStep(1);
+        else if (e.key === 'Escape') closeLightbox();
+      });
+
+      // Init
+      loadLocalCache();
+      populateMembers();
       renderTagFilter();
       renderItems();
-      $('itemModal').classList.remove('open');
-      queueOp({ type: 'upsert', item: itemObj });
-    };
-
-
-
-    $('statusPill').onclick = () => {
-      if (state.pendingOps.length) flushSync();
-      else fetchInitialData();
-    };
-    $('statusPill').ondblclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      showToast('已清除本地快取');
       fetchInitialData();
-    };
-    let lbImages = [];
-    let lbIndex = 0;
-
-    function updateLightboxView() {
-      if (!lbImages.length) return;
-      $('lightboxImg').src = lbImages[lbIndex];
-      const hasMulti = lbImages.length > 1;
-      $('lbPrev').classList.toggle('show', hasMulti);
-      $('lbNext').classList.toggle('show', hasMulti);
-      $('lbCounter').textContent = hasMulti ? `${lbIndex + 1} / ${lbImages.length}` : '';
-
-      const dots = $('lbDots');
-      dots.innerHTML = '';
-      if (hasMulti) {
-        lbImages.forEach((_, idx) => {
-          const dot = document.createElement('span');
-          dot.className = 'lb-dot' + (idx === lbIndex ? ' active' : '');
-          dot.onclick = e => { e.stopPropagation(); lbIndex = idx; updateLightboxView(); };
-          dots.appendChild(dot);
-        });
-      }
-    }
-
-    function openLightboxGallery(images, startIndex = 0) {
-      lbImages = images.slice();
-      lbIndex = Math.max(0, Math.min(startIndex, lbImages.length - 1));
-      updateLightboxView();
-      $('lightbox').classList.add('open');
-    }
-
-    function lbStep(delta) {
-      if (lbImages.length <= 1) return;
-      lbIndex = (lbIndex + delta + lbImages.length) % lbImages.length;
-      updateLightboxView();
-    }
-
-    function closeLightbox() {
-      $('lightbox').classList.remove('open');
-      lbImages = [];
-      lbIndex = 0;
-    }
-
-    $('lbClose').onclick = e => { e.stopPropagation(); closeLightbox(); };
-    $('lbPrev').onclick = e => { e.stopPropagation(); lbStep(-1); };
-    $('lbNext').onclick = e => { e.stopPropagation(); lbStep(1); };
-    $('lightbox').onclick = e => {
-      if (e.target === $('lightbox') || e.target === $('lbStage')) closeLightbox();
-    };
-
-    // Touch swipe support for mobile lightbox
-    let lbTouchStartX = 0;
-    let lbTouchStartY = 0;
-    $('lightbox').addEventListener('touchstart', e => {
-      if (!e.touches || !e.touches.length) return;
-      lbTouchStartX = e.touches[0].clientX;
-      lbTouchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    $('lightbox').addEventListener('touchend', e => {
-      if (!e.changedTouches || !e.changedTouches.length || lbImages.length <= 1) return;
-      const dx = e.changedTouches[0].clientX - lbTouchStartX;
-      const dy = e.changedTouches[0].clientY - lbTouchStartY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-        if (dx < 0) lbStep(1);
-        else lbStep(-1);
-      }
-    }, { passive: true });
-
-    // Keyboard arrow support for desktop lightbox
-    document.addEventListener('keydown', e => {
-      if (!$('lightbox').classList.contains('open')) return;
-      if (e.key === 'ArrowLeft') lbStep(-1);
-      else if (e.key === 'ArrowRight') lbStep(1);
-      else if (e.key === 'Escape') closeLightbox();
-    });
-
-
-    // Init
-    loadLocalCache();
-    populateMembers();
-    renderTagFilter();
-    renderItems();
-    fetchInitialData();
+    })();
   </script>
 </body>
 </html>
