@@ -3124,38 +3124,32 @@
           const isShared = it.source === 'SHARED';
           const isSettled = Boolean(it.settled);
           const histCnt = it.editHistory?.length || 0;
-          const photosHtml = it.photos.length ? `<div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2 flex-wrap">${it.photos.map((u, idx) => `<button type="button" onclick="openGallery('${it.source}','${it.id}',${idx})" class="relative w-14 h-14 rounded-xl overflow-hidden border border-slate-200 hover:border-indigo-400 shadow-2xs transition cursor-pointer shrink-0 group"><img src="${u}" alt="照片 ${idx + 1}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" /></button>`).join('')}</div>` : '';
+          const photosHtml = it.photos.length ? `<div class="mt-1 pt-1 border-t border-slate-100 flex items-center gap-1 overflow-x-auto">${it.photos.map((u, idx) => `<button type="button" onclick="openGallery('${it.source}','${it.id}',${idx})" class="relative w-7 h-7 rounded overflow-hidden border border-slate-200 hover:border-indigo-400 transition cursor-pointer shrink-0"><img src="${u}" alt="照片 ${idx + 1}" loading="lazy" decoding="async" class="w-full h-full object-cover" /></button>`).join('')}</div>` : '';
 
           const rightControls = `
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="openCardHistoryModal('${it.source}','${it.id}')" title="查看修改紀錄 (${histCnt})"
-                class="inline-flex items-center gap-0.5 p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition cursor-pointer text-xs font-mono">
-                <i data-lucide="clock-3" class="w-4 h-4"></i>
-                ${histCnt ? `<span>${histCnt}</span>` : ''}
-              </button>
+              <strong class="text-slate-900 text-xs sm:text-sm font-mono font-bold">${formatMoney(dispAmt, dispCurr)}</strong>
+              <span class="hidden sm:inline text-[10px] font-mono text-slate-400">${app.personal.listUnit === 'ORIG' ? `≈${dualHint}` : `${it.currency} ${formatMoney(it.amount, it.currency)}`}</span>
+              <button type="button" onclick="openCardHistoryModal('${it.source}','${it.id}')" title="修改紀錄 (${histCnt})" class="p-1 text-slate-400 hover:text-indigo-600 rounded cursor-pointer"><i data-lucide="clock-3" class="w-3 h-3"></i></button>
               ${isShared
-                ? `<button type="button" onclick="switchActiveTab('SHARED')" class="px-2.5 py-1.5 text-[11px] font-semibold ${isSettled ? 'text-slate-600 bg-slate-200/80 hover:bg-slate-200' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'} rounded-xl transition cursor-pointer">共同分帳頁</button>`
-                : `<button type="button" onclick="startEditPersonal('${it.id}')" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" onclick="deletePersonalRecord('${it.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`}
+                ? `<button type="button" onclick="switchActiveTab('SHARED')" class="px-2 py-0.5 text-[10px] font-semibold ${isSettled ? 'text-slate-600 bg-slate-200/80' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'} rounded-lg cursor-pointer">分帳頁</button>`
+                : `<button type="button" onclick="startEditPersonal('${it.id}')" class="p-1 text-slate-400 hover:text-indigo-600 rounded cursor-pointer"><i data-lucide="pencil" class="w-3 h-3"></i></button><button type="button" onclick="deletePersonalRecord('${it.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer"><i data-lucide="trash-2" class="w-3 h-3"></i></button>`}
             </div>`;
 
-          return `<article class="rounded-2xl border-2 ${isSettled ? 'expense-card-settled bg-slate-300/90 border-slate-500 text-slate-700 grayscale opacity-95' : (isShared ? 'expense-card-active bg-sky-50/70 border-sky-400/90 shadow-sm' : 'expense-card-active bg-white border-indigo-300 shadow-sm')} p-4 sm:p-5 transition">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(it.date)}</span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${isShared ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200'}">${isShared ? '共同分帳歸屬' : '個人自記'}</span>
-                  ${isSettled ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 border border-slate-300 shrink-0">✓ 已結清（凍結）</span>' : ''}
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(it.category)}</span>
-                  <h4 class="font-bold text-slate-900 text-base truncate">${escapeHtml(it.title)}</h4>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                  <span>個人歸屬金額：<strong class="text-slate-900 text-sm">${formatMoney(dispAmt, dispCurr)} (${dispCurr})</strong></span>
-                  <span class="text-slate-400">${app.personal.listUnit === 'ORIG' ? `≈ ${dualHint} (${otherCurr})` : `(原幣 ${formatMoney(it.amount, it.currency)} ${it.currency})`}</span>
-                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px]">匯率 ${it.fxRate.toFixed(4)}</span>
-                </div>
-                ${isShared && it.sharedMeta ? `<div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5"><span>由 <strong>${escapeHtml(memberName(it.sharedMeta.payer))}</strong> 先墊付</span><span>•</span><span>整筆總額 ${formatMoney(it.sharedMeta.mealTotal, it.currency)}（共 ${it.sharedMeta.splitCount} 人分攤）</span></div>` : ''}
+          return `<article class="rounded-xl border ${isSettled ? 'expense-card-settled bg-slate-300/90 border-slate-500 text-slate-700 grayscale opacity-95' : (isShared ? 'expense-card-active bg-sky-50/70 border-sky-400/90 shadow-2xs' : 'expense-card-active bg-white border-indigo-300 shadow-2xs')} px-2.5 py-2 transition space-y-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(it.date.slice(5))}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${isShared ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200'} shrink-0 leading-none">${isShared ? '分帳' : '自記'}</span>
+                ${isSettled ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 shrink-0 leading-none">✓已結清</span>' : ''}
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 shrink-0 leading-none">${escapeHtml(it.category)}</span>
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm truncate">${escapeHtml(it.title)}</h4>
               </div>
               ${rightControls}
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500">
+              <span class="truncate">${isShared && it.sharedMeta ? `${escapeHtml(memberName(it.sharedMeta.payer))}墊付 · 整筆 ${formatMoney(it.sharedMeta.mealTotal, it.currency)}（${it.sharedMeta.splitCount}人分）` : `${dispCurr} 匯率 @${it.fxRate.toFixed(4)}`}</span>
+              <span class="font-mono text-slate-400 shrink-0">@${it.fxRate.toFixed(4)}</span>
             </div>
             ${photosHtml}
           </article>`;
