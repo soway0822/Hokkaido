@@ -376,6 +376,46 @@
     .lb-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: background 0.15s, transform 0.15s; }
     .lb-dot.active { background: #fff; transform: scale(1.25); }
 
+    .confirm-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 250;
+    }
+    .confirm-modal-backdrop.open { display: flex; }
+    .confirm-modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 320px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .confirm-modal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .confirm-modal h3 { margin: 0; font-size: 1.1rem; color: var(--text); }
+    .confirm-modal p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .confirm-modal button { width: 100%; margin-top: 6px; padding: 10px 14px; font-size: 0.95rem; }
+
     .toast {
       position: fixed;
       top: 84px;
@@ -490,6 +530,15 @@
     </div>
     <div class="lb-counter" id="lbCounter"></div>
     <div class="lb-dots" id="lbDots"></div>
+  </div>
+
+  <div class="confirm-modal-backdrop" id="saveDoneModal" role="dialog" aria-modal="true" aria-labelledby="saveDoneTitle">
+    <div class="confirm-modal">
+      <div class="confirm-modal-icon">✓</div>
+      <h3 id="saveDoneTitle">儲存完成</h3>
+      <p id="saveDoneMsg">商品與圖片已成功儲存至雲端！</p>
+      <button type="button" class="btn-primary" id="saveDoneOkBtn">確認</button>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -971,7 +1020,7 @@
 
       async function uploadDraftImage(idx) {
         const slot = state.draftImages[idx];
-        if (!slot || !slot.dataUrl) return;
+        if (!slot || !slot.dataUrl) return true;
         slot.uploading = true;
         renderImageSlots();
         try {
@@ -990,9 +1039,7 @@
           slot.fileId = data.fileId;
           slot.url = data.url;
           slot.dataUrl = '';
-          showToast('圖片已上傳至雲端硬碟');
-        } catch (err) {
-          showToast('圖片上傳失敗：' + err.message);
+          return true;
         } finally {
           slot.uploading = false;
           renderImageSlots();
@@ -1004,7 +1051,7 @@
           const comp = await compressImage(file);
           state.draftImages[idx] = { ...state.draftImages[idx], ...comp, url: '' };
           renderImageSlots();
-          await uploadDraftImage(idx);
+          showToast('圖片已加入預覽，按「儲存商品」時會一併上傳');
         } catch (e) {
           showToast('讀取圖片失敗');
         }
@@ -1239,29 +1286,96 @@
       $('itemTag').oninput = e => updateTagSuggestions(e.target.value);
       $('itemTag').onblur = () => setTimeout(() => $('tagSuggestions').classList.remove('open'), 180);
 
-      $('itemForm').onsubmit = e => {
+      $('itemForm').onsubmit = async e => {
         e.preventDefault();
         const name = $('itemName').value.trim();
         if (!name) return;
-        const id = $('editId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const payload = {
-          name,
-          price: $('itemPrice').value ? Number($('itemPrice').value) : 0,
-          currency: $('itemCurrency').value,
-          tag: $('itemTag').value.trim(),
-          url: $('itemUrl').value.trim(),
-          sharedWith: [...document.querySelectorAll('#shareChecks input:checked')].map(cb => cb.value),
-          images: state.draftImages.filter(s => s.url).map(s => ({ fileId: s.fileId || '', url: s.url })),
-          updatedAt: Date.now()
-        };
-        const existing = state.items.find(x => x.id === id);
-        const itemObj = existing ? Object.assign(existing, payload) : { id, ...payload, owner: state.currentUser, statusByUser: {} };
-        if (!existing) state.items.unshift(itemObj);
-        collectTags();
-        renderTagFilter();
-        renderItems();
-        $('itemModal').classList.remove('open');
-        queueOp({ type: 'upsert', item: itemObj });
+
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const cancelBtn = $('cancelBtn');
+        const closeBtn = $('closeModal');
+        const origText = submitBtn ? submitBtn.textContent : '儲存商品';
+
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '儲存上傳中...'; }
+        if (cancelBtn) cancelBtn.disabled = true;
+        if (closeBtn) closeBtn.disabled = true;
+        setStatus('syncing', '上傳並儲存中...');
+
+        try {
+          // 1. 一次上傳所有尚未上傳的本地壓縮圖片
+          const pendingIndexes = state.draftImages
+            .map((s, idx) => (s && s.dataUrl && !s.url ? idx : -1))
+            .filter(idx => idx >= 0);
+
+          if (pendingIndexes.length) {
+            for (let i = 0; i < pendingIndexes.length; i++) {
+              const idx = pendingIndexes[i];
+              if (submitBtn) submitBtn.textContent = `上傳圖片 (${i + 1}/${pendingIndexes.length})...`;
+              await uploadDraftImage(idx);
+            }
+          }
+
+          // 2. 組合商品資訊並同步儲存到雲端
+          if (submitBtn) submitBtn.textContent = '儲存商品資訊...';
+          const id = $('editId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const payload = {
+            name,
+            price: $('itemPrice').value ? Number($('itemPrice').value) : 0,
+            currency: $('itemCurrency').value,
+            tag: $('itemTag').value.trim(),
+            url: $('itemUrl').value.trim(),
+            sharedWith: [...document.querySelectorAll('#shareChecks input:checked')].map(cb => cb.value),
+            images: state.draftImages.filter(s => s.url).map(s => ({ fileId: s.fileId || '', url: s.url })),
+            updatedAt: Date.now()
+          };
+          const existing = state.items.find(x => x.id === id);
+          const itemObj = existing
+            ? Object.assign({}, existing, payload)
+            : { id, ...payload, owner: state.currentUser, statusByUser: {} };
+
+          const res = await fetch(GAS_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'batchUpdate', ops: [{ type: 'upsert', item: itemObj }] })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '雲端儲存失敗');
+
+          if (Array.isArray(data.items)) {
+            state.items = data.items;
+          } else if (existing) {
+            Object.assign(existing, itemObj);
+          } else {
+            state.items.unshift(itemObj);
+          }
+
+          saveLocalCache();
+          collectTags();
+          renderTagFilter();
+          renderItems();
+          setStatus('saved', '已儲存');
+          await new Promise(resolve => {
+            const modal = $('saveDoneModal');
+            const okBtn = $('saveDoneOkBtn');
+            const msgEl = $('saveDoneMsg');
+            if (msgEl) msgEl.textContent = existing ? '商品資訊與圖片已成功更新！' : '商品與圖片已成功儲存至雲端！';
+            modal.classList.add('open');
+            okBtn.focus();
+            okBtn.onclick = () => {
+              modal.classList.remove('open');
+              resolve();
+            };
+          });
+          $('itemModal').classList.remove('open');
+        } catch (err) {
+          console.error(err);
+          setStatus('error', '儲存失敗，請重試');
+          showToast('儲存失敗：' + err.message);
+        } finally {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origText; }
+          if (cancelBtn) cancelBtn.disabled = false;
+          if (closeBtn) closeBtn.disabled = false;
+        }
       };
 
       $('statusPill').onclick = () => state.pendingOps.length ? flushSync() : fetchInitialData();
