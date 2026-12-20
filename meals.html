@@ -334,11 +334,11 @@
         </div>
       </div>
 
-      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div id="personalBreakdownCards" class="lg:col-span-5 grid grid-cols-2 gap-2.5"></div>
-        <div class="lg:col-span-7">
-          <div class="text-xs font-bold text-slate-500 mb-2">依類別費用小計：</div>
-          <div id="personalCategorySummaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      <div class="p-3 sm:px-4 sm:py-3 space-y-2.5">
+        <div id="personalBreakdownCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5"></div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <span class="text-[11px] font-bold text-slate-400 shrink-0 mr-0.5">類別小計：</span>
+          <div id="personalCategorySummaryList" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </div>
     </section>
@@ -2999,12 +2999,12 @@
       document.getElementById('pUnitTwdBtn').className = app.personal.listUnit === 'TWD' ? act : idl;
       document.getElementById('pUnitJpyBtn').className = app.personal.listUnit === 'JPY' ? act : idl;
 
-      const selfItems = (app.personal.records[m] || []).filter(r => !r.trashed).map(r => ({ id: r.id, source: 'SELF', date: r.date, title: r.title, category: r.category || '用餐', currency: r.currency, fxRate: Number(r.fxRate || app.fxRate), amount: Number(r.amount) || 0, photos: getPhotos(r), editHistory: r.editHistory || [], sharedMeta: null }));
+      const selfItems = (app.personal.records[m] || []).filter(r => !r.trashed).map(r => ({ id: r.id, source: 'SELF', date: r.date, title: r.title, category: r.category || '用餐', currency: r.currency, fxRate: Number(r.fxRate || app.fxRate), amount: Number(r.amount) || 0, settled: false, photos: getPhotos(r), editHistory: r.editHistory || [], sharedMeta: null }));
       const sharedItems = [];
       app.shared.meals.forEach(meal => {
-        if (meal.trashed || meal.settled || !meal.splits?.includes(m)) return;
+        if (meal.trashed || !meal.splits?.includes(m)) return;
         const myShare = Number(getMealShares(meal)[m]) || 0;
-        if (myShare > 0) sharedItems.push({ id: meal.id, source: 'SHARED', date: meal.date, title: meal.place, category: meal.category || '用餐', currency: meal.currency, fxRate: Number(meal.fxRate || app.fxRate), amount: myShare, photos: getPhotos(meal), editHistory: meal.editHistory || [], sharedMeta: { payer: meal.payer, mealTotal: Number(meal.amount) || 0, splitCount: meal.splits.length } });
+        if (myShare > 0) sharedItems.push({ id: meal.id, source: 'SHARED', date: meal.date, title: meal.place, category: meal.category || '用餐', currency: meal.currency, fxRate: Number(meal.fxRate || app.fxRate), amount: myShare, settled: Boolean(meal.settled), photos: getPhotos(meal), editHistory: meal.editHistory || [], sharedMeta: { payer: meal.payer, mealTotal: Number(meal.amount) || 0, splitCount: meal.splits.length } });
       });
 
       const combined = [...selfItems, ...sharedItems].sort((a, b) => {
@@ -3012,14 +3012,21 @@
         return app.personal.sortOrder === 'asc' ? cmp : -cmp;
       });
 
-      let selfTotal = 0, sharedTotal = 0;
+      let selfTotal = 0, sharedTotal = 0, settledSharedTotal = 0;
       const catTotals = {};
       combined.forEach(it => {
         const v = convertAmount(it.amount, it.currency, it.fxRate, sCurr);
-        if (it.source === 'SELF') selfTotal += v; else sharedTotal += v;
+        if (it.source === 'SELF') {
+          selfTotal += v;
+        } else {
+          sharedTotal += v;
+          if (it.settled) settledSharedTotal += v;
+        }
         catTotals[it.category] = (catTotals[it.category] || 0) + v;
       });
-      document.getElementById('personalSummaryStats').textContent = `共 ${combined.length} 筆・${sCurr} 總支出 ${formatMoney(selfTotal + sharedTotal, sCurr)}`;
+      const originalTotal = selfTotal + sharedTotal;
+      const remainingTotal = Math.max(0, originalTotal - settledSharedTotal);
+      document.getElementById('personalSummaryStats').textContent = `共 ${combined.length} 筆・總支出 ${formatMoney(originalTotal, sCurr)}（待結清 ${formatMoney(remainingTotal, sCurr)}）(${sCurr})`;
 
       const payableByMember = { A: 0, B: 0, C: 0, D: 0 };
       const receivableByMember = { A: 0, B: 0, C: 0, D: 0 };
@@ -3043,15 +3050,61 @@
       window.__lastPersonalSettlementInfo = { memberCode: m, currency: sCurr, payableByMember, receivableByMember, totalPayable, totalReceivable };
 
       document.getElementById('personalBreakdownCards').innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80"><div class="text-[11px] font-semibold text-slate-400">個人自記支出</div><div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">${formatMoney(selfTotal, sCurr)}</div></div>
-        <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100"><div class="text-[11px] font-semibold text-indigo-600">共同分帳歸屬</div><div class="text-sm sm:text-base font-bold text-indigo-900 mt-0.5">${formatMoney(sharedTotal, sCurr)}</div></div>
-        <button type="button" onclick="openPendingSettlementModal('PAYABLE')" class="p-3 rounded-xl bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200 text-left transition cursor-pointer group"><div class="flex items-center justify-between gap-1"><span class="text-[11px] font-bold text-rose-700">待支出小計</span><span class="text-[10px] text-rose-500 group-hover:underline">明細 →</span></div><div class="text-sm sm:text-base font-bold text-rose-800 mt-0.5">${formatMoney(totalPayable, sCurr)}</div></button>
-        <button type="button" onclick="openPendingSettlementModal('RECEIVABLE')" class="p-3 rounded-xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-left transition cursor-pointer group"><div class="flex items-center justify-between gap-1"><span class="text-[11px] font-bold text-emerald-700">待收款小計</span><span class="text-[10px] text-emerald-500 group-hover:underline">明細 →</span></div><div class="text-sm sm:text-base font-bold text-emerald-800 mt-0.5">${formatMoney(totalReceivable, sCurr)}</div></button>`;
+        <div class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-900 to-slate-900 text-white border border-indigo-800 flex flex-col justify-center" title="總支出 ${formatMoney(originalTotal, sCurr)}（個人自記 ${formatMoney(selfTotal, sCurr)} + 共同分帳歸屬 ${formatMoney(sharedTotal, sCurr)}）；扣除已結清 ${formatMoney(settledSharedTotal, sCurr)} 後，待結清 ${formatMoney(remainingTotal, sCurr)}">
+          <div class="flex items-center justify-between gap-1 text-[10px] font-bold text-indigo-200 leading-tight">
+            <span class="truncate">總支出金額</span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-0.5 flex-wrap leading-tight">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-400 font-mono">${formatMoney(originalTotal, sCurr)}</span>
+            <span class="text-[10px] font-mono text-slate-300 shrink-0">（待結清 ${formatMoney(remainingTotal, sCurr)}）</span>
+          </div>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50/60 border border-indigo-100 flex flex-col justify-center">
+          <div class="flex items-center gap-1 text-[10px] font-semibold text-indigo-600 leading-tight">
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-indigo-200/80 text-indigo-900 font-black text-[10px] shrink-0">=</span>
+            <span class="truncate">共同分帳歸屬</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-indigo-900 font-mono leading-tight mt-0.5">${formatMoney(sharedTotal, sCurr)}</div>
+        </div>
+        <button type="button" onclick="openPendingSettlementModal('PAYABLE')" class="px-2.5 py-1.5 rounded-lg bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200 text-left transition cursor-pointer group flex flex-col justify-center">
+          <div class="flex items-center justify-between gap-1 leading-tight">
+            <span class="flex items-center gap-1 min-w-0">
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-rose-200/90 text-rose-800 font-black text-[10px] shrink-0">+</span>
+              <span class="text-[10px] font-bold text-rose-700 truncate">待支出</span>
+            </span>
+            <span class="text-[9px] text-rose-500 group-hover:underline shrink-0">明細→</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-rose-800 font-mono leading-tight mt-0.5">${formatMoney(totalPayable, sCurr)}</div>
+        </button>
+        <button type="button" onclick="openPendingSettlementModal('RECEIVABLE')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-left transition cursor-pointer group flex flex-col justify-center">
+          <div class="flex items-center justify-between gap-1 leading-tight">
+            <span class="flex items-center gap-1 min-w-0">
+              <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-emerald-200/90 text-emerald-800 font-black text-[10px] shrink-0">−</span>
+              <span class="text-[10px] font-bold text-emerald-700 truncate">待收款</span>
+            </span>
+            <span class="text-[9px] text-emerald-500 group-hover:underline shrink-0">明細→</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-emerald-800 font-mono leading-tight mt-0.5">${formatMoney(totalReceivable, sCurr)}</div>
+        </button>
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-col justify-center">
+          <div class="flex items-center gap-1 text-[10px] font-semibold text-slate-500 leading-tight">
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-slate-200 text-slate-700 font-black text-[10px] shrink-0">+</span>
+            <span class="truncate">個人自記</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-900 font-mono leading-tight mt-0.5">${formatMoney(selfTotal, sCurr)}</div>
+        </div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-slate-100/90 border border-slate-300/90 flex flex-col justify-center">
+          <div class="flex items-center gap-1 text-[10px] font-bold text-slate-500 leading-tight">
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-slate-300 text-slate-700 font-black text-[10px] shrink-0">−</span>
+            <span class="truncate">已結清（凍結）</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-800 font-mono leading-tight mt-0.5">${formatMoney(settledSharedTotal, sCurr)}</div>
+        </div>`;
 
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       document.getElementById('personalCategorySummaryList').innerHTML = catEntries.length
-        ? catEntries.map(([c, val]) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs"><span class="font-semibold text-slate-700">${escapeHtml(c)}</span><strong class="text-slate-900 font-mono">${formatMoney(val, sCurr)}</strong></div>`).join('')
-        : '<div class="text-xs text-slate-400 py-2">尚無費用統計資料。</div>';
+        ? catEntries.map(([c, val]) => `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] leading-none"><span class="font-semibold text-slate-600">${escapeHtml(c)}</span><strong class="text-slate-900 font-mono">${formatMoney(val, sCurr)}</strong></div>`).join('')
+        : '<div class="text-[11px] text-slate-400">尚無費用統計資料。</div>';
 
       const visible = combined.filter(it => (app.personal.sourceFilter === 'ALL' || it.source === app.personal.sourceFilter) && (app.personal.categoryFilter === 'ALL' || it.category === app.personal.categoryFilter));
       const pLimit = app.personal.visibleLimit || CONFIG.PAGE_SIZE;
@@ -3069,6 +3122,7 @@
           const otherCurr = it.currency === 'JPY' ? 'TWD' : 'JPY';
           const dualHint = formatMoney(convertAmount(it.amount, it.currency, it.fxRate, otherCurr), otherCurr);
           const isShared = it.source === 'SHARED';
+          const isSettled = Boolean(it.settled);
           const histCnt = it.editHistory?.length || 0;
           const photosHtml = it.photos.length ? `<div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-2 flex-wrap">${it.photos.map((u, idx) => `<button type="button" onclick="openGallery('${it.source}','${it.id}',${idx})" class="relative w-14 h-14 rounded-xl overflow-hidden border border-slate-200 hover:border-indigo-400 shadow-2xs transition cursor-pointer shrink-0 group"><img src="${u}" alt="照片 ${idx + 1}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition" /></button>`).join('')}</div>` : '';
 
@@ -3080,16 +3134,17 @@
                 ${histCnt ? `<span>${histCnt}</span>` : ''}
               </button>
               ${isShared
-                ? `<button type="button" onclick="switchActiveTab('SHARED')" class="px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer">共同分帳頁</button>`
+                ? `<button type="button" onclick="switchActiveTab('SHARED')" class="px-2.5 py-1.5 text-[11px] font-semibold ${isSettled ? 'text-slate-600 bg-slate-200/80 hover:bg-slate-200' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'} rounded-xl transition cursor-pointer">共同分帳頁</button>`
                 : `<button type="button" onclick="startEditPersonal('${it.id}')" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button><button type="button" onclick="deletePersonalRecord('${it.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`}
             </div>`;
 
-          return `<article class="rounded-2xl border-2 ${isShared ? 'expense-card-active bg-sky-50/70 border-sky-400/90 shadow-sm' : 'expense-card-active bg-white border-indigo-300 shadow-sm'} p-4 sm:p-5 transition">
+          return `<article class="rounded-2xl border-2 ${isSettled ? 'expense-card-settled bg-slate-300/90 border-slate-500 text-slate-700 grayscale opacity-95' : (isShared ? 'expense-card-active bg-sky-50/70 border-sky-400/90 shadow-sm' : 'expense-card-active bg-white border-indigo-300 shadow-sm')} p-4 sm:p-5 transition">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(it.date)}</span>
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${isShared ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-700 border-sky-200'}">${isShared ? '共同分帳歸屬' : '個人自記'}</span>
+                  ${isSettled ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 border border-slate-300 shrink-0">✓ 已結清（凍結）</span>' : ''}
                   <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(it.category)}</span>
                   <h4 class="font-bold text-slate-900 text-base truncate">${escapeHtml(it.title)}</h4>
                 </div>
