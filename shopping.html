@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>北海道採購清單</title>
   <style>
     :root {
@@ -342,7 +342,7 @@
       justify-content: center;
       z-index: 200;
       padding: 16px;
-      touch-action: pan-y;
+      touch-action: pinch-zoom pan-x pan-y;
     }
     .lightbox.open { display: flex; }
     .lightbox-stage {
@@ -1251,7 +1251,7 @@
           tag: $('itemTag').value.trim(),
           url: $('itemUrl').value.trim(),
           sharedWith: [...document.querySelectorAll('#shareChecks input:checked')].map(cb => cb.value),
-          images: state.draftImages.filter(s => s.url || s.dataUrl).map(s => ({ fileId: s.fileId || '', url: s.url || s.dataUrl })),
+          images: state.draftImages.filter(s => s.url).map(s => ({ fileId: s.fileId || '', url: s.url })),
           updatedAt: Date.now()
         };
         const existing = state.items.find(x => x.id === id);
@@ -1272,11 +1272,17 @@
       $('lbNext').onclick = e => { e.stopPropagation(); lbStep(1); };
       $('lightbox').onclick = e => { if (e.target === $('lightbox') || e.target === $('lbStage')) closeLightbox(); };
 
-      let touchStartX = 0, touchStartY = 0;
+      let touchStartX = 0, touchStartY = 0, isPinching = false;
       $('lightbox').addEventListener('touchstart', e => {
+        if (e.touches && e.touches.length > 1) { isPinching = true; return; }
+        isPinching = false;
         if (e.touches?.[0]) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
       }, { passive: true });
       $('lightbox').addEventListener('touchend', e => {
+        if (isPinching) {
+          if (!e.touches || e.touches.length === 0) isPinching = false;
+          return;
+        }
         if (!e.changedTouches?.[0] || lbImages.length <= 1) return;
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
